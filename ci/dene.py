@@ -204,7 +204,8 @@ class VBox:
                 "--graphicscontroller", VBOX, "--vram", "64", "--nic1", "none", "--audio-enabled", "off",
                 "--uart1", "0x3F8", "4", "--uartmode1", "file", seri, "--mouse", "ps2" if PS2 else "usbtablet",
                 *([] if PS2 else ["--usb-xhci", "on"]))
-        self.vb("setextradata", self.ad, "VBoxInternal2/EfiGraphicsResolution", "1920x1080")
+        if not PS2:  # --ps2: arayuzden acilan yeni bir makinenin varsayilanlari
+            self.vb("setextradata", self.ad, "VBoxInternal2/EfiGraphicsResolution", "1920x1080")
         self.vb("storagectl", self.ad, "--name", "SATA", "--add", "sata", "--bootable", "on")
         self.vb("storageattach", self.ad, "--storagectl", "SATA", "--port", "0", "--device", "0", "--type", "dvddrive",
                 "--medium", iso)
@@ -282,6 +283,10 @@ class VBox:
         g = f"{tmp}/{self.ad}/Logs/VBox.log"
         if os.path.exists(g):
             shutil.copy(g, f"{outdir}/{ad}-vboxlog.txt")
+            if hata:
+                ilgili = [s for s in open(g, errors="replace") if any(
+                    k in s.lower() for k in ("usb", "hid", "mouse", "tablet", "ps2", "xhci", "reset", "pm1", "poweroff", "efi:"))]
+                print("--- VBox.log (girdi ve guc satirlari)\n" + "".join(x[:200] for x in ilgili[-70:]))
         self.vb("unregistervm", self.ad, "--delete", sessiz=True)
 
 
@@ -394,12 +399,25 @@ try:
     kaydet("2-masaustu")
     fareli = not VBOX or m.fare
 
+    spotlight("terminal")
+    yazi("sysinfo")
+    m.tus("ret")
+    yazi("uname a")
+    m.tus("ret")
+    yazi("lsusb")
+    m.tus("ret")
+    if USB:
+        yazi("mkdir deneme")
+        m.tus("ret")
+    time.sleep(1.2 * m.yavas)
+    kaydet("3-terminal")
+
     if kilit[:2] == (1920, 1080) and not PS2 and fareli:
         spotlight("ekranlar")
-        kaydet("3-ekranlar")
-        tikla(812, 448)  # listenin ilk satiri: en buyuk cozunurluk
-        yeni = bekle("yeni cozunurluk", lambda g: g[:2] != kilit[:2], 40)
-        kaydet("4-cozunurluk")
+        kaydet("4-ekranlar")
+        tikla(812, 470)  # listenin ilk satiri: en buyuk cozunurluk
+        yeni = bekle("yeni cozunurluk", lambda g: g[:2] != kilit[:2] and len(set(ornek(g))) > 400, 40)
+        kaydet("5-cozunurluk")
         m.tus("ret")  # bu cozunurluk kalsin
         time.sleep(17)  # onaylanmasaydi 15 saniyede eskisine donerdi
         if m.goruntu()[:2] != yeni[:2]:
@@ -408,16 +426,6 @@ try:
         m.tus("meta_l", "w")
         time.sleep(1.5 * m.yavas)
 
-    spotlight("terminal")
-    yazi("sysinfo")
-    m.tus("ret")
-    yazi("uname a")
-    m.tus("ret")
-    if USB:
-        yazi("mkdir deneme")
-        m.tus("ret")
-    time.sleep(1.2 * m.yavas)
-    kaydet("5-terminal")
     once = m.goruntu()
     if fareli:
         if PS2:  # goreli fare: once sol ust koseye daya, sonra TALA menusune in (adim basina 1,4 piksel)

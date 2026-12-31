@@ -105,7 +105,7 @@ static void term_run(Term *t, Win *w) {
     CH full[256], full2[256], s[TC];
     if (seq(c, u"help") || seq(c, u"yardim")) {
         tput(t, u"ls [-l]   cd <klasör>   pwd   cat <dosya>   echo <metin> [> dosya]");
-        tput(t, u"mkdir   touch   cp   mv   rm [-r]   df   date   cal   uptime");
+        tput(t, u"mkdir   touch   cp   mv   rm [-r]   df   lsusb   date   cal   uptime");
         tput(t, u"whoami   uname [-a]   sysinfo   open <dosya|uygulama>   history");
         tput(t, u"clear   screenshot   exit   reboot   shutdown");
     } else if (seq(c, u"ls")) {
@@ -247,6 +247,8 @@ static void term_run(Term *t, Win *w) {
         size_text(u, 32, freeb);
         fmt(s, TC, u"TALA HD   toplam %s   kullanılan %s   boş %s", a, b, u);
         tput(t, s);
+    } else if (seq(c, u"lsusb")) {
+        for (int i = 0; i < 32 && usb_line(i, s, TC); i++) tput(t, s);
     } else if (seq(c, u"history")) {
         for (int i = 0; i < t->hn; i++) { fmt(s, TC, u"%4d  %s", i + 1, t->hist[i]); tput(t, s); }
     } else if (seq(c, u"open") && ac > 1) {

@@ -190,6 +190,40 @@ static int real_pointer(GUID *g) {
     BS->FreePool(h);
     return k;
 }
+/* Terminal'deki lsusb: i. USB arayuzunun aciklamasi; 0 ise bitti */
+static int usb_line(int i, CH *out, int cap) {
+    UINTN n = 0;
+    HANDLE *h = NULL;
+    USBIO *io;
+    DEVDESC d;
+    IFDESC f;
+    if (!i) {
+#if defined(__x86_64__) || defined(__i386__)
+        int p2 = ps2.on;
+#else
+        int p2 = 0;
+#endif
+        fmt(out, cap, u"Klavye: %d   USB fare/tablet: %d   PS/2 fare: %s   İşaretçi: %d", nkbd, nmice,
+            p2 ? u"var" : u"yok", real_pointer(&G_SPTR) + real_pointer(&G_APTR));
+        return 1;
+    }
+    if (ERR(BS->LocateHandleBuffer(2, &G_USBIO, NULL, &n, &h))) return 0;
+    int ok = (UINTN)i <= n && !ERR(BS->HandleProtocol(h[i - 1], &G_USBIO, (void **)&io)) && !ERR(io->GetDevice(io, &d)) &&
+             !ERR(io->GetInterface(io, &f));
+    BS->FreePool(h);
+    if (!ok) return 0;
+    static const CH hx[] = u"0123456789abcdef";
+    CH id[10];
+    u32 v = (u32)d.vid_hi << 24 | (u32)d.vid_lo << 16 | (u32)d.pid_hi << 8 | d.pid_lo;
+    for (int k = 0; k < 9; k++) id[k] = k == 4 ? u':' : hx[v >> (28 - (k > 4 ? k - 1 : k) * 4) & 15];
+    id[9] = 0;
+    int used = 0;
+    for (int k = 0; k < nmice; k++) used |= mice[k] == io;
+    const CH *kind = f.cls == 3 ? (f.sub == 1 && f.proto == 1 ? u"klavye" : f.sub == 1 && f.proto == 2 ? u"fare" : u"HID aygıtı")
+                   : f.cls == 8 ? u"depolama" : f.cls == 9 ? u"hub" : u"aygıt";
+    fmt(out, cap, u"%s   %s (%d/%d/%d)%s", id, kind, f.cls, f.sub, f.proto, used ? u"   kullanılıyor" : u"");
+    return 1;
+}
 static void find_devices(void) {
     nkbd = scan(&G_TIEX, (void **)kbds, NDEV);
     naps = scan(&G_APTR, (void **)aps, NDEV);

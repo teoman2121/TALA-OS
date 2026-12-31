@@ -420,7 +420,7 @@ static void build_pane(SettingsSt *s) {
         for (int i = 0; i < nvmodes; i++) {
             Row *r = radd(R_CHECK, NULL);
             int wd = vmodes[i].w, ht = vmodes[i].h;
-            const CH *asp = wd * 9 == ht * 16 ? u"16:9" : wd * 10 == ht * 16 ? u"16:10" : wd * 3 == ht * 4 ? u"4:3" : u"";
+            const CH *asp = wd * 9 == ht * 16 ? u"16:9" : wd * 10 == ht * 16 ? u"16:10" : wd * 3 == ht * 4 ? u"4:3" : wd * 4 == ht * 5 ? u"5:4" : u"";
             fmt(rbuf(r), 128, u"%d × %d   %s", wd, ht, asp);
             r->label = rbuf(r);
             r->val = wd == W && ht == H;

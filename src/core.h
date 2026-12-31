@@ -152,6 +152,8 @@ static void menu_close(void);
 static const u32 *wallpaper_pixels(void);
 static void svga_enable_traces(void);
 static void popup_choose(int i);
+static void acpi_power_off(void);
+static int usb_line(int i, CH *out, int cap);
 
 #define TALA_VERSION_ u"2.2"
 

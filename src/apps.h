@@ -277,6 +277,7 @@ static void power_off(int restart) {
     logo(96, W / 2, H / 2 - 20, RGB(0xFFFFFF));
     present_rect(rect_(0, 0, W, H));
     BS->Stall(500000);
+    if (!restart) acpi_power_off();
     RT->ResetSystem(restart ? 0 : 2, 0, 0, NULL);
 }
 static void shutdown_cb(int b, const CH *t) { (void)t; if (b == 1) power_off(0); }

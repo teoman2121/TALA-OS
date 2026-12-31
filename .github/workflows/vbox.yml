@@ -5,7 +5,7 @@ name: VirtualBox
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/vbox.yml"]
+    paths: ["src/**", "assets/**", "tools/*.py", "ci/**", ".github/workflows/vbox.yml"]
   workflow_dispatch:
 
 permissions:

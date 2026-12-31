@@ -108,6 +108,44 @@ static void svga_enable_traces(void) {
     BS->FreePool(h);
 }
 
+/* ---- guc ---- */
+#if defined(__x86_64__) || defined(__i386__)
+static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
+static const u8 *acpi_table(const u8 *root, int entry, const char *sig) {
+    for (u32 o = 36; o + entry <= rd32(root + 4); o += entry) {
+        const u8 *t = (const u8 *)(UINTN)rd32(root + o); /* tablolar 4 GB altinda */
+        if (t && !memcmp(t, sig, 4)) return t;
+    }
+    return NULL;
+}
+/* VirtualBox'in x86 aygit yazilimi ResetSystem(kapat) cagrisinda takilip kalir; orada gucu
+ * ACPI'nin PM1a yazmacindan keseriz (deger DSDT'deki _S5 paketinden). Diger makinelere dokunmaz. */
+static void acpi_power_off(void) {
+    const CONFTAB *ct = ST->tables;
+    const u8 *rsdp = NULL;
+    for (UINTN i = 0; i < ST->ntables; i++)
+        if (!memcmp(&ct[i].guid, &G_ACPI, sizeof(GUID))) rsdp = ct[i].table;
+    if (!rsdp || memcmp(rsdp + 9, "VBOX", 4)) return;
+    int x = rsdp[15] >= 2 && rd32(rsdp + 24);
+    const u8 *facp = acpi_table((const u8 *)(UINTN)rd32(rsdp + (x ? 24 : 16)), x ? 8 : 4, "FACP");
+    if (!facp) return;
+    const u8 *dsdt = (const u8 *)(UINTN)rd32(facp + 40);
+    u16 pm1a = (u16)rd32(facp + 64);
+    if (!dsdt || !pm1a) return;
+    for (u32 i = 36; i + 9 < rd32(dsdt + 4); i++) {
+        const u8 *p = dsdt + i;
+        if (memcmp(p, "_S5_", 4) || p[4] != 0x12) continue;
+        p += 5 + (p[5] >> 6) + 2; /* PkgLength ve oge sayisi */
+        u8 typ = p[0] == 0x0A ? p[1] : p[0];
+        __asm__ volatile("outw %0, %1" : : "a"((u16)((typ & 7) << 10 | 0x2000)), "Nd"(pm1a));
+        BS->Stall(1000000);
+        return;
+    }
+}
+#else
+static void acpi_power_off(void) {}
+#endif
+
 /* ---- ekran modlari ---- */
 static void list_modes(void) {
     nvmodes = 0;
