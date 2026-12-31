@@ -312,6 +312,34 @@ static void open_icons(void) {
         F_(dot_(64, 64, 9), 0x6F747E);
     }));
 
+    add_icon(@"browser", canvas_(^{ // yerkure ve imlec
+        tile_(0x5FE0CF, 0x1279B4);
+        shadow_(dot_(62, 66, 38), 0xFFFFFF);
+        [NSGraphicsContext saveGraphicsState];
+        [dot_(62, 66, 38) addClip];
+        for (int i = -1; i <= 1; i++) L_(20, 66 + i * 19, 104, 66 + i * 19, 0x1F8FB5, 3.4);
+        L_(62, 20, 62, 110, 0x1F8FB5, 3.4);
+        S_([NSBezierPath bezierPathWithOvalInRect:NSMakeRect(43, 28, 38, 76)], 0x1F8FB5, 3.4);
+        [NSGraphicsContext restoreGraphicsState];
+        double p[] = {70, 62, 104, 48, 89, 42, 82, 27};
+        NSBezierPath *ok = poly_(p, 4);
+        ok.lineJoinStyle = NSLineJoinStyleRound;
+        S_(ok, 0xFFFFFF, 9);
+        F_(ok, 0xFF7A3D);
+        S_(ok, 0xFF7A3D, 2);
+    }));
+    add_icon(@"appimage", canvas_(^{ // kutu: tek dosyalik uygulama paketi
+        tile_(0xF7F8FA, 0xC5CBD6);
+        double sol[] = {30, 82, 64, 66, 64, 26, 30, 42}, sag[] = {98, 82, 64, 66, 64, 26, 98, 42}, ust[] = {30, 82, 64, 98, 98, 82, 64, 66};
+        double bant[] = {42.5, 88, 76.5, 72, 86, 76.4, 52, 92.4}, bant2[] = {76.5, 72, 86, 76.4, 86, 64, 76.5, 59.6};
+        shadow_(poly_(sol, 4), 0xD08F42);
+        F_(poly_(sag, 4), 0xB87630);
+        F_(poly_(sol, 4), 0xD69A50);
+        F_(poly_(ust, 4), 0xF1C07E);
+        F_(poly_(bant, 4), 0xFBE3BF);
+        F_(poly_(bant2, 4), 0xE2B476);
+    }));
+
     add_icon(@"folder", canvas_(^{
         shadow_(rr_(14, 84, 44, 24, 8), 0xD98F26);
         shadow_(rr_(12, 22, 104, 80, 10), 0xD98F26);

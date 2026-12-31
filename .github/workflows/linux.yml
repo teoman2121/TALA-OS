@@ -1,0 +1,24 @@
+# Linux katmani: masaustunun Linux surumunu derler ve ekransiz dener
+name: Linux
+on:
+  push:
+    branches: [linux-katmani]
+permissions:
+  contents: write
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  basliklar:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends libwlroots-0.18-dev > /dev/null
+          cd /usr/include/wlroots-0.18
+          for f in $(find wlr -name '*.h' | grep -vE 'vulkan|gles2|input_inhibit|tablet|touch|virtual|gamma|export|foreign|security|lease|transient|constraints|relative|idle_notify|output_power|ext_|screencopy|kde|legacy|matrix|region|box|edges|addon|transform'); do
+            echo "=====DOSYA $f"
+            sed -E ':a;s@/\*([^*]|\*[^/])*\*/@@g;ta' "$f" | awk '/\/\*/{c=1} !c{print} /\*\//{c=0}' | grep -v '^[[:space:]]*$'
+          done
+          pkg-config --modversion wlroots-0.18 wayland-server xkbcommon pixman-1

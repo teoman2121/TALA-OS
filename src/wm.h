@@ -66,6 +66,7 @@ static void redraw_all_windows(void) {
 static void win_buffer(Win *w) {
     int need = w->f.w * w->f.h;
     if (need > w->cap) {
+        if (w->cap) need += need / 4; /* buyutulen pencere: her adimda yeniden ayirma */
         xfree(w->mem);
         w->mem = xalloc((u64)need * 4);
         w->cap = w->mem ? need : 0;
@@ -92,6 +93,10 @@ static Rect rect_scaled(Rect r, float k) {
 static void win_focus(Win *w) {
     Win *old = win_active();
     zo_top(win_index(w));
+#ifdef TALA_LINUX
+    for (int i = 0; i < MAXWIN; i++) /* iletisim kutulari sahiplerinin ustunde kalir */
+        if (w->dis && wins[i].used && wins[i].ust == w->dis && win_live(&wins[i])) { zo_top(i); dirty_win(&wins[i]); w = &wins[i]; i = -1; }
+#endif
     if (old != w) {
         if (old) { old->redraw = 1; dirty_win(old); }
         w->redraw = 1;
@@ -101,17 +106,8 @@ static void win_focus(Win *w) {
     }
 }
 
-static Win *open_app(int app, const CH *arg) {
-    const App *a = &APPS[app];
-    if (!a->multi) {
-        Win *w = app_window(app);
-        if (w) {
-            if (w->minimized) win_restore(w);
-            else win_focus(w);
-            if (arg && a->open) { a->open(w, arg); w->redraw = 1; }
-            return w;
-        }
-    }
+/* bos kayda pencere yerlestirir; win_show gosterir */
+static Win *win_new(int app, int ww, int wh) {
     int i = 0;
     while (i < MAXWIN && wins[i].used) i++;
     if (i == MAXWIN) {
@@ -127,7 +123,8 @@ static Win *open_app(int app, const CH *arg) {
     w->used = 1;
     w->app = app;
     w->serial = ++win_serial;
-    int ww = imin(a->w, W - 40), wh = imin(a->h, H - MENU_H - dock_space() - 40);
+    ww = imin(ww, W - 40);
+    wh = imin(wh, H - MENU_H - dock_space() - 40);
     int count = app_window_count(app) - 1 + (nz % 5);
     int x = (W - ww) / 2 + count * 26 - 40, y = MENU_H + imax((H - MENU_H - dock_space() - 24 - wh) / 2, 8) + count * 22 - 20;
     w->f = rect_(iclamp(x, 8, W - ww - 8), iclamp(y, MENU_H + 6, H - wh - 8), ww, wh);
@@ -136,24 +133,44 @@ static Win *open_app(int app, const CH *arg) {
     w->ui.h = w->hits;
     w->ui.cap = MAXHIT;
     w->ui.mx = w->ui.my = -10000;
-    scpy(w->title, a->name, 96);
+    scpy(w->title, APPS[app].name, 96);
     win_buffer(w);
     if (!w->mem) { w->used = 0; return NULL; }
     Win *old = win_active();
     zo_top(i);
     if (old) { old->redraw = 1; dirty_win(old); }
-    if (a->open) a->open(w, arg);
+    return w;
+}
+static void win_show(Win *w) {
     w->redraw = 1;
     w->from = rect_scaled(w->f, 0.88f);
     w->to = w->f;
     anim_start(w, AN_OPEN, 260);
-    launch_bounce(app);
     dirty_menubar();
     dirty_dock();
+}
+static Win *open_app(int app, const CH *arg) {
+    const App *a = &APPS[app];
+    if (app == APP_BROWSER || app >= APP_COUNT) { uyg_ac(app, arg); return NULL; }
+    if (!a->multi) {
+        Win *w = app_window(app);
+        if (w) {
+            if (w->minimized) win_restore(w);
+            else win_focus(w);
+            if (arg && a->open) { a->open(w, arg); w->redraw = 1; }
+            return w;
+        }
+    }
+    Win *w = win_new(app, a->w, a->h);
+    if (!w) return NULL;
+    if (a->open) a->open(w, arg);
+    win_show(w);
+    launch_bounce(app);
     return w;
 }
 
 static void win_destroy(Win *w) {
+    DIS(if (w->dis) k_unut(w->dis);)
     if (APPS[w->app].close) APPS[w->app].close(w);
     xfree(w->st);
     w->st = NULL;
@@ -163,8 +180,9 @@ static void win_destroy(Win *w) {
     dirty_dock();
 }
 
-static void win_close(Win *w) {
+static void win_close_now(Win *w) {
     if (w->anim == AN_CLOSE) return;
+    if (w->minimized) { win_destroy(w); return; }
     w->from = w->f;
     w->to = rect_scaled(w->f, 0.92f);
     anim_start(w, AN_CLOSE, 180);
@@ -173,11 +191,15 @@ static void win_close(Win *w) {
     dirty_menubar();
 }
 
+static void win_close(Win *w) {
+    DIS(if (w->dis) { dis_kapat_iste(w); return; }) /* Linux uygulamasi kaydetmeyi sorabilir */
+    win_close_now(w);
+}
+
 static void app_quit(int app) {
     for (int i = 0; i < MAXWIN; i++)
         if (wins[i].used && wins[i].app == app) {
-            if (wins[i].minimized) win_destroy(&wins[i]);
-            else win_close(&wins[i]);
+            win_close(&wins[i]);
         }
     dirty_menubar();
 }
@@ -207,6 +229,7 @@ static void win_restore(Win *w) {
 static Rect zoom_rect(void) { return rect_(6, MENU_H + 4, W - 12, H - MENU_H - dock_space() - (cfg.autohide ? 10 : 36)); }
 static void win_zoom(Win *w) {
     if (w->no_resize) return;
+    DIS(if (w->dis) { dis_zoom(w); return; })
     Rect to;
     if (w->zoomed) to = w->saved;
     else {
@@ -245,7 +268,38 @@ static inline void comp_span(u32 *d, const u32 *s, int x, int xe, int y) {
     for (; x < xe; x++) d[x] = vib(s[x], x, y);
 }
 
+/* Linux pencereleri: saydam yerlerde bulanik duvar kagidi degil arkadaki goruntu gorunur */
+static void comp_span_alfa(u32 *d, const u32 *s, int x, int xe) {
+    for (; x + 8 <= xe; x += 8) {
+        const u32 *p = s + x;
+        if ((p[0] & p[1] & p[2] & p[3] & p[4] & p[5] & p[6] & p[7]) >= 0xFF000000u) memcpy(d + x, p, 32);
+        else for (int k = x; k < x + 8; k++) d[k] = over(d[k], s[k]) | 0xFF000000u;
+    }
+    for (; x < xe; x++) d[x] = over(d[x], s[x]) | 0xFF000000u;
+}
+static void composite_dis(const Win *w, int focused) {
+    Rect f = w->f;
+    int r = w->tam ? 0 : w->radius;
+    if (r) shadow(f, r, focused ? 44 : 24, focused ? 16 : 8, focused ? 120 : 70);
+    int y0 = imax(f.y, G->y0), y1 = imin(f.y + f.h, G->y1), x0 = imax(f.x, G->x0), x1 = imin(f.x + f.w, G->x1);
+    float cx = f.x + f.w / 2.0f, cy = f.y + f.h / 2.0f;
+    for (int y = y0; y < y1; y++) {
+        const u32 *s = w->mem + (u64)(y - f.y) * f.w - f.x;
+        u32 *d = G->px + (u64)y * G->pitch;
+        int kose = y < f.y + r || y >= f.y + f.h - r;
+        int m0 = kose ? imin(imax(x0, f.x + r), x1) : x0, m1 = kose ? imax(imin(x1, f.x + f.w - r), m0) : x1;
+        comp_span_alfa(d, s, m0, m1);
+        for (int x = x0; x < x1; x++) {
+            if (x == m0) { x = m1; if (x >= x1) break; }
+            int k = cov_of(-sdbox(x + 0.5f, y + 0.5f, cx, cy, f.w / 2.0f, f.h / 2.0f, (float)r));
+            if (k) d[x] = lerp32(d[x], over(d[x], s[x]) | 0xFF000000u, (u32)(k + (k >> 7)));
+        }
+    }
+    if (r) rline(f.x, f.y, f.w, f.h, r, 1, cfg.dark ? RGBA(0xFFFFFF, 38) : RGBA(0x000000, 40));
+}
+
 static void composite_win(const Win *w, int focused) {
+    if (w->dis) { composite_dis(w, focused); return; }
     Rect f = w->f;
     shadow(f, w->radius, focused ? 44 : 24, focused ? 16 : 8, focused ? 120 : 70);
     int y0 = imax(f.y, G->y0), y1 = imin(f.y + f.h, G->y1);
@@ -414,9 +468,13 @@ static Rect mc_rect(const Win *w) {
 }
 
 /* tum pencereleri ciz (G: back, kirpma: kirli bolge) */
+static int tam_ekran(void) { /* one alinmis pencere tum ekrani kapliyor */
+    Win *w = win_active();
+    return w && w->tam && !mc_mode && w->anim == AN_NONE;
+}
 static void compose_windows(void) {
     Win *act = win_active();
-    for (int k = 0; k < nz; k++) {
+    for (int k = tam_ekran() ? nz - 1 : 0; k < nz; k++) {
         Win *w = &wins[zo[k]];
         if (!w->used || !w->mem) continue;
         if (w->minimized && w->anim == AN_NONE) continue;
@@ -427,6 +485,12 @@ static void compose_windows(void) {
                 composite_scaled(w, m.x, m.y, m.w, m.h, 255, focused);
                 if (mc_hover == zo[k] && mc_mode == 1) rline(m.x - 4, m.y - 4, m.w + 8, m.h + 8, 12, 4, T.accent);
             } else composite_win(w, focused);
+#ifdef TALA_LINUX
+            if (w->dis && !mc_mode) { /* uygulamanin acilir menuleri */
+                int kirp[4] = {G->x0, G->y0, G->x1 - G->x0, G->y1 - G->y0};
+                k_katman_ciz(w->dis, G->px, G->pitch, kirp, w->f.x, w->f.y + (w->tam ? 0 : w->icerik_y));
+            }
+#endif
             continue;
         }
         float t = w->t;
@@ -442,6 +506,10 @@ static void compose_windows(void) {
             composite_scaled(w, x, y, ww, hh, alpha, 1);
         }
     }
+#ifdef TALA_LINUX
+    int kirp[4] = {G->x0, G->y0, G->x1 - G->x0, G->y1 - G->y0};
+    if (!mc_mode) k_katman_ciz(0, G->px, G->pitch, kirp, 0, 0);
+#endif
 }
 
 static Rect anim_bounds(const Win *w) {
@@ -509,7 +577,7 @@ static void render_window(Win *w) {
     int focused = win_active() == w;
     fill(0, 0, w->f.w, w->f.h, T.bg);
     APPS[w->app].draw(w, w->f.w, w->f.h);
-    traffic_lights(w, focused);
+    if (!w->saydam && !w->tam) traffic_lights(w, focused);
     U = NULL;
     G = old;
     w->draw_us = (u32)(now_us() - t0);

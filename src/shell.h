@@ -35,6 +35,7 @@ static void dirty(Rect r) {
 }
 static void dirty_all(void) { ndr = 0; drects[ndr++] = rect_(0, 0, W, H); }
 static void dirty_win(Win *w) { dirty(rgrow(w->f, 60)); }
+static float mb_show = 1;   /* menu cubugu: tam ekranda 0, imlec uste degince iner */
 static int dock_reserved(void) { return cfg.autohide ? 6 : cfg.dock + 22; }
 static float dock_show = 1; /* otomatik gizlemede 0: gizli */
 static Rect dock_area(void) { int h = imax(cfg.magsize, cfg.dock) + 90; return rect_(0, H - h, W, h); }
@@ -246,6 +247,8 @@ static int is_text_ext(const CH *e) {
 }
 static int file_icon(const CH *name, int dir) {
     if (dir) return IC_FOLDER;
+    int ai = dosya_ikonu(name);
+    if (ai >= 0) return ai;
     const CH *e = ext_of(name);
     if (!sicmp(e, u"bmp")) return IC_IMGDOC;
     if (!sicmp(e, u"efi")) return IC_EXEC;
@@ -325,7 +328,7 @@ static DItem ditems[48];
 static int nditems;
 static float dock_mag;
 static int dock_hover = -1;
-static u64 bounce_t[APP_COUNT];
+static u64 bounce_t[APP_MAX];
 static Rect dock_bg;
 
 static void launch_bounce(int app) {
@@ -333,12 +336,14 @@ static void launch_bounce(int app) {
     dirty_dock();
 }
 static void dock_layout(void) {
-    static const int pinned[] = {APP_FINDER, APP_APPS, APP_NOTES, APP_CALC, APP_CALENDAR, APP_REMINDERS, APP_CLOCK,
+    static const int pinned[] = {APP_FINDER, APP_APPS, APP_BROWSER, APP_NOTES, APP_CALC, APP_CALENDAR, APP_REMINDERS, APP_CLOCK,
                                  APP_PHOTOS, APP_PREVIEW, APP_TEXTEDIT, APP_FREEFORM, APP_CHESS, APP_ACTIVITY,
                                  APP_TERMINAL, APP_SETTINGS};
     int n = 0;
-    for (int i = 0; i < 15; i++) ditems[n++] = (DItem){0, pinned[i], -1, 0, 0};
+    for (int i = 0; i < 16; i++) ditems[n++] = (DItem){0, pinned[i], -1, 0, 0};
     if (app_window_count(APP_STICKIES)) ditems[n++] = (DItem){0, APP_STICKIES, -1, 0, 0};
+    for (int a = APP_DISARI; a < napp && n < 34; a++) /* calisan Linux uygulamalari */
+        if (APPS[a].name && (app_window_count(a) || bounce_t[a])) ditems[n++] = (DItem){0, a, -1, 0, 0};
     ditems[n++] = (DItem){1, -1, -1, 0, 0};
     for (int i = 0; i < MAXWIN && n < 46; i++)
         if (wins[i].used && wins[i].minimized) ditems[n++] = (DItem){2, wins[i].app, i, 0, 0};
@@ -514,10 +519,11 @@ static void dirty_menubar(void) {
     dirty(rect_(0, 0, W, MENU_H));
 }
 static void draw_menubar_layer(void) {
-    Rect r = rect_(0, 0, W, MENU_H);
-    if (rempty(rinter(r, clip_get()))) return;
+    int y = -(int)((1 - mb_show) * MENU_H + 0.5f);
+    Rect r = rect_(0, y, W, MENU_H);
+    if (y <= -MENU_H || rempty(rinter(r, clip_get()))) return;
     backdrop(&back, r, 0, cfg.dark ? RGBA(0x1C1C1E, cfg.reduce_transp ? 255 : 90) : RGBA(0xF6F6F8, cfg.reduce_transp ? 255 : 90), 255);
-    blit(0, 0, menubar.mem, W, MENU_H, 255);
+    blit(0, y, menubar.mem, W, MENU_H, 255);
 }
 
 /* ================= acilir menuler ================= */
@@ -816,7 +822,7 @@ static void alert_finish(int button_) {
 
 /* ================= uygulama degistirici ================= */
 static Panel switcher;
-static int sw_apps[APP_COUNT], sw_n, sw_sel;
+static int sw_apps[APP_MAX], sw_n, sw_sel;
 static u64 sw_t;
 
 static void switcher_draw(Panel *p) {
@@ -862,19 +868,21 @@ static float lp_t;
 static u32 *lp_bg;
 static CH lp_query[64];
 static Editor lp_ed;
-static int lp_sel, lp_list[APP_COUNT], lp_n, lp_hover = -1;
+static int lp_sel, lp_list[APP_MAX], lp_n, lp_hover = -1;
 
 static void lp_filter(void) {
     lp_n = 0;
-    for (int a = 0; a < APP_COUNT; a++) {
-        if (a == APP_APPS || a == APP_ABOUT) continue;
-        if (scontains(APPS[a].name, lp_query)) lp_list[lp_n++] = a;
+    for (int k = 0; k < napp; k++) { /* tarayici Finder'dan hemen sonra */
+        int a = k == 1 ? APP_BROWSER : k == APP_BROWSER ? 1 : k;
+        if (uyg_listede(a) && scontains(APPS[a].name, lp_query)) lp_list[lp_n++] = a;
     }
     lp_sel = iclamp(lp_sel, 0, imax(lp_n - 1, 0));
 }
 static int lp_cols(void) { return iclamp((W - 80) / 180, 4, 6); }
 static Rect lp_cell(int i) {
-    int cols = lp_cols(), rows = (APP_COUNT - 2 + cols - 1) / cols;
+    int cols = lp_cols(), n = 0;
+    for (int a = 0; a < napp; a++) n += uyg_listede(a);
+    int rows = (n + cols - 1) / cols;
     int cw = imin(180, (W - 80) / cols), y0 = H >= 900 ? 200 : 156;
     int ch = imin(170, (H - y0 - dock_space() - 24) / rows);
     int x0 = (W - cols * cw) / 2;
@@ -1026,8 +1034,8 @@ static void spot_search(void) {
             scpy(r->sub, u"Hesap sonucu (Enter: kopyala)", 64);
         }
     }
-    for (int a = 0; a < APP_COUNT && nres < 6 && cfg.spot_apps; a++) {
-        if (a == APP_APPS || a == APP_ABOUT || !scontains(APPS[a].name, q)) continue;
+    for (int a = 0; a < napp && nres < 6 && cfg.spot_apps; a++) {
+        if (!uyg_listede(a) || !scontains(APPS[a].name, q)) continue;
         Result *r = &res[nres++];
         r->kind = 0; r->app = a; r->icon = APPS[a].icon;
         scpy(r->title, APPS[a].name, 96);
@@ -1358,10 +1366,10 @@ static void expand_for_blur(void) {
     Rect blurs[12];
     int n = 0;
     if (!saver_on && !(locked && lock_t >= 1)) {
-        blurs[n++] = rect_(0, 0, W, MENU_H);
+        if (mb_show > 0) blurs[n++] = rect_(0, 0, W, MENU_H);
         Rect d = dock_bg;
         if (dock_hover >= 0) d = runion(d, rect_(dock_bg.x, dock_bg.y - cfg.magsize - 30, dock_bg.w, cfg.magsize + 30));
-        blurs[n++] = rgrow(d, 30);
+        if (dock_show > 0 || !tam_ekran()) blurs[n++] = rgrow(d, 30);
         Panel *ps[] = {&menup, &spot, &ccp, &ncenter, &banner, &alertp, &switcher, &thumb};
         for (int i = 0; i < 8; i++)
             if (ps[i]->open) blurs[n++] = rgrow(ps[i]->r, 48);
@@ -1397,8 +1405,10 @@ static void expand_for_blur(void) {
 static void compose_layers(void) {
     if (saver_on) { draw_saver(); return; }
     if (locked == 1 && lock_t >= 1) { draw_lock(); return; }
-    draw_wallpaper();
-    draw_desktop();
+    if (!tam_ekran()) {
+        draw_wallpaper();
+        draw_desktop();
+    }
     compose_windows();
     if (mc_mode == 1 && mc_t > 0.5f) {
         for (int z = 0; z < nz; z++) {
@@ -1653,13 +1663,17 @@ static int apply_mode(u32 mode) {
         if (w->anim == AN_CLOSE) { win_destroy(w); continue; }
         if (w->anim == AN_MIN) w->minimized = 1;
         w->anim = AN_NONE;
-        if (w->zoomed) w->f = zoom_rect();
+        if (w->tam) w->f = rect_(0, 0, W, H);
+        else if (w->zoomed) w->f = zoom_rect();
         else {
             w->f.w = imin(w->f.w, W - 16);
             w->f.h = imin(w->f.h, H - MENU_H - dock_space() - 16);
             w->f.x = iclamp(w->f.x, 8, W - w->f.w - 8);
             w->f.y = iclamp(w->f.y, MENU_H + 4, imax(H - w->f.h - dock_space() - 10, MENU_H + 4));
         }
+#ifdef TALA_LINUX
+        if (w->dis) dis_boyutlandir(w, w->tam ? rect_(0, 0, W, H) : w->f, 0);
+#endif
         win_buffer(w);
         w->redraw = 1;
     }

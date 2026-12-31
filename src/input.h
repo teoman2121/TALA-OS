@@ -52,7 +52,7 @@ static STATUS mouse_report(void *data, UINTN len, void *ctx, u32 status) {
     return 0;
 }
 
-#if defined(__x86_64__) || defined(__i386__)
+#ifdef X86_KAPI
 /* PS/2 fare (i8042): x86 VirtualBox'in varsayilan isaretcisi ve cogu dizustu dokunmatik yuzeyi;
  * aygit yazilimlarinda surucusu bulunmaz. Klavye baytlari (durum biti 5 = 0) aygit yazilimina birakilir. */
 static struct { int on, n, size; u8 b[4]; } ps2;
@@ -198,7 +198,7 @@ static int usb_line(int i, CH *out, int cap) {
     DEVDESC d;
     IFDESC f;
     if (!i) {
-#if defined(__x86_64__) || defined(__i386__)
+#ifdef X86_KAPI
         int p2 = ps2.on;
 #else
         int p2 = 0;
@@ -233,7 +233,7 @@ static void find_devices(void) {
 }
 
 /* ================= olaylar ================= */
-static struct { int kind, win, act, arg, ox, oy; } drag; /* 1 pencere tasima, 2 uygulama, 3 panel kaydirici */
+static struct { int kind, win, act, arg, ox, oy; Rect kutu; } drag; /* 1 pencere tasima, 2 uygulama, 3 panel kaydirici, 4 kenardan boyutlandirma, 5 Linux penceresi */
 static u64 last_click_us;
 static int last_click_x, last_click_y, click_count;
 static int hover_win = -1;
@@ -275,21 +275,95 @@ static void hot_corner_check(void) {
 static Win *win_at(int x, int y) {
     for (int z = nz - 1; z >= 0; z--) {
         Win *w = &wins[zo[z]];
+        DIS(if (w->dis && win_live(w) && k_katman_var(w->dis, x - w->f.x, y - w->f.y - (w->tam ? 0 : w->icerik_y))) return w;)
         if (win_live(w) && rhit(w->f, x, y)) return w;
     }
     return NULL;
+}
+/* pencerenin kenarindan boyutlandirma: imlecin yakin oldugu kenarlar (KE_*) */
+static int kenar_at(const Win *w, int x, int y) {
+    if (w->no_resize || w->tam || w->anim != AN_NONE || !rhit(w->f, x, y)) return 0;
+    int l = x - w->f.x, r = w->f.x + w->f.w - 1 - x, u = y - w->f.y, a = w->f.y + w->f.h - 1 - y, k = 0;
+    if (l >= 4 && r >= 4 && u >= 3 && a >= 4) return 0;
+    if (u < 3 || (u < 14 && (l < 4 || r < 4))) k |= KE_UST;
+    if (a < 4 || (a < 14 && (l < 4 || r < 4))) k |= KE_ALT;
+    if (l < 4 || (l < 14 && (u < 3 || a < 4))) k |= KE_SOL;
+    if (r < 4 || (r < 14 && (u < 3 || a < 4))) k |= KE_SAG;
+    return k;
+}
+static void kenar_basla(Win *w, int kenar) {
+    drag.kind = 4;
+    drag.win = win_index(w);
+    drag.act = kenar;
+    drag.ox = mouse_x;
+    drag.oy = mouse_y;
+    drag.kutu = w->f;
+    w->zoomed = 0;
+}
+static void kenar_tasi(void) {
+    Win *w = &wins[drag.win];
+    Rect r = drag.kutu;
+    int dx = mouse_x - drag.ox, dy = mouse_y - drag.oy;
+    int mw = w->dis ? imax(w->min_w, 160) : APPS[w->app].w * 7 / 10, mh = w->dis ? imax(w->min_h, 80) : APPS[w->app].h * 7 / 10;
+    if (drag.act & KE_SAG) r.w = imax(r.w + dx, mw);
+    if (drag.act & KE_ALT) r.h = imax(r.h + dy, mh);
+    if (drag.act & KE_SOL) { r.w = imax(r.w - dx, mw); r.x = drag.kutu.x + drag.kutu.w - r.w; }
+    if (drag.act & KE_UST) {
+        r.h = iclamp(r.h - dy, mh, drag.kutu.y + drag.kutu.h - MENU_H);
+        r.y = drag.kutu.y + drag.kutu.h - r.h;
+    }
+    if (r.w == w->f.w && r.h == w->f.h) return;
+#ifdef TALA_LINUX
+    if (w->dis) { /* onceki istek cizilmeden yenisi gonderilmez */
+        if (!w->hedef_t || now_us() - w->hedef_t > 120000) dis_boyutlandir(w, r, 0);
+        return;
+    }
+#endif
+    dirty_win(w);
+    w->f = r;
+    win_buffer(w);
+    w->redraw = 1;
+    dirty_win(w);
+}
+static int kenar_imleci(int k) {
+    if ((k & (KE_UST | KE_SOL)) == (KE_UST | KE_SOL) || (k & (KE_ALT | KE_SAG)) == (KE_ALT | KE_SAG)) return CUR_NWSE;
+    if ((k & (KE_UST | KE_SAG)) == (KE_UST | KE_SAG) || (k & (KE_ALT | KE_SOL)) == (KE_ALT | KE_SOL)) return CUR_NESW;
+    return k & (KE_UST | KE_ALT) ? CUR_NS : CUR_EW;
 }
 static void cursor_update(void) {
     int kind = CUR_ARROW;
     const Ui *u = NULL;
     int lx = 0, ly = 0;
     if (drag.kind == 1) kind = CUR_ARROW;
+    else if (drag.kind == 4) kind = kenar_imleci(drag.act);
     else if (panel_live(&alertp) && rhit(alertp.r, mouse_x, mouse_y)) { u = &alertp.ui; lx = mouse_x - alertp.r.x; ly = mouse_y - alertp.r.y; }
     else if (panel_live(&spot) && rhit(spot.r, mouse_x, mouse_y)) { u = &spot.ui; lx = mouse_x - spot.r.x; ly = mouse_y - spot.r.y; }
     else if (!locked && !lp_open && !panel_live(&menup)) {
         Win *w = win_at(mouse_x, mouse_y);
-        if (w) { u = &w->ui; lx = mouse_x - w->f.x; ly = mouse_y - w->f.y; }
+        if (w) {
+            u = &w->ui;
+            lx = mouse_x - w->f.x;
+            ly = mouse_y - w->f.y;
+            int k = drag.kind || mc_mode || dock_item_at(mouse_x, mouse_y) >= 0 ? 0 : kenar_at(w, mouse_x, mouse_y);
+            if (k) { kind = kenar_imleci(k); u = NULL; }
+        }
     }
+#ifdef TALA_LINUX
+    cursor_hidden = 0;
+    if (dis_ustte && kind == CUR_ARROW) { /* imlecin bicimini altindaki uygulama secer */
+        int cw, ch, hx, hy, tur;
+        const u32 *px = k_imlec(&cw, &ch, &hx, &hy, &tur);
+        if (px && cw <= CUR_MAX && ch <= CUR_MAX) {
+            cursors[CUR_DIS].px = px;
+            cursors[CUR_DIS].w = cw;
+            cursors[CUR_DIS].h = ch;
+            cursors[CUR_DIS].hx = hx;
+            cursors[CUR_DIS].hy = hy;
+            kind = CUR_DIS;
+        } else if (tur < 0) cursor_hidden = 1;
+        else kind = tur < CUR_DIS ? tur : CUR_ARROW;
+    }
+#endif
     if (u)
         for (int i = 0; i < u->ntext; i++)
             if (rhit(u->trect[i], lx, ly)) kind = CUR_IBEAM;
@@ -391,6 +465,8 @@ static void on_move(void) {
         return;
     }
     if (drag.kind == 3) { cc_action(5, 0, x); return; }
+    if (drag.kind == 4) { kenar_tasi(); return; }
+    if (drag.kind == 5) return;
     panel_hover(&menup, x, y);
     if (panel_live(&menup)) {
         int h = panel_hit(&menup, x, y);
@@ -491,7 +567,7 @@ static void on_down(int button) {
         }
         return;
     }
-    if (y < MENU_H && !lp_open) {
+    if (y < MENU_H && !lp_open && mb_show > 0.5f) {
         int m = panel_hit(&menubar, x, y);
         panel_close(&spot);
         if (m < 0) { cc_close(); nc_close(); return; }
@@ -551,10 +627,22 @@ static void on_down(int button) {
     }
     if (di >= 0) { dock_click(di, button); return; }
     if (rhit(dock_bg, x, y)) return;
+#ifdef TALA_LINUX
+    if (x11_menu()) { /* X11 uygulamasinin acik menusu: ekrandaki en ust katman */
+        k_ustunde(-1, x, y);
+        k_dugme(button, 1);
+        drag.kind = 5;
+        drag.arg |= 1 << button;
+        return;
+    }
+#endif
     Win *w = win_at(x, y);
     if (w) {
+        int kenar = button == 1 ? kenar_at(w, x, y) : 0;
         win_focus(w);
         dsel = -1;
+        DIS(if (!kenar && w->dis && dis_basildi(w, button)) return;)
+        if (kenar) { kenar_basla(w, kenar); return; }
         int lx = x - w->f.x, ly = y - w->f.y;
         w->ui.mx = lx;
         w->ui.my = ly;
@@ -590,7 +678,11 @@ static void on_down(int button) {
 }
 
 static void on_up(int button) {
-    (void)button;
+#ifdef TALA_LINUX
+    if (drag.kind == 5) { dis_birakildi(button); return; }
+    if (drag.kind == 4 && wins[drag.win].used && wins[drag.win].dis) { wins[drag.win].hedef_t = 0; kenar_tasi(); }
+#endif
+    if (button != 1) return;
     if (drag.kind == 2) {
         Win *w = &wins[drag.win];
         if (w->used && APPS[w->app].drag) APPS[w->app].drag(w, drag.act, drag.arg, mouse_x - w->f.x, mouse_y - w->f.y, 2);
@@ -655,7 +747,7 @@ static void pointer_move_to(float x, float y) {
 static void set_button(int mask_, int down) {
     int was = mouse_btn & mask_;
     if (down && !was) { mouse_btn |= mask_; on_down(mask_ == 2 ? 2 : 1); dirty_dock(); }
-    else if (!down && was) { mouse_btn &= ~mask_; if (mask_ == 1) on_up(1); dirty_dock(); }
+    else if (!down && was) { mouse_btn &= ~mask_; on_up(mask_ == 2 ? 2 : 1); dirty_dock(); }
 }
 
 /* Fare Tuslari: 1 ise tus tuketildi */

@@ -248,12 +248,17 @@ static void term_run(Term *t, Win *w) {
         fmt(s, TC, u"TALA HD   toplam %s   kullanılan %s   boş %s", a, b, u);
         tput(t, s);
     } else if (seq(c, u"lsusb")) {
+#ifdef TALA_LINUX
+        char u8s[200];
+        for (int i = 0; i < 32 && k_usb(i, u8s, 200); i++) { sfrom(s, u8s, TC); tput(t, s); }
+#else
         for (int i = 0; i < 32 && usb_line(i, s, TC); i++) tput(t, s);
+#endif
     } else if (seq(c, u"history")) {
         for (int i = 0; i < t->hn; i++) { fmt(s, TC, u"%4d  %s", i + 1, t->hist[i]); tput(t, s); }
     } else if (seq(c, u"open") && ac > 1) {
-        for (int a = 0; a < APP_COUNT; a++)
-            if (!sicmp(APPS[a].name, av[1])) { if (a != APP_APPS) open_app(a, NULL); return; }
+        for (int a = 0; a < napp; a++)
+            if (uyg_listede(a) && !sicmp(APPS[a].name, av[1])) { open_app(a, NULL); return; }
         term_resolve(t, av[1], full, 256);
         if (seq(av[1], u".")) scpy(full, t->cwd, 256);
         if (fs_exists(full) || seq(full, u"\\")) open_path(full);

@@ -1,4 +1,7 @@
-/* Acilis diski (FAT) uzerinde dosya islemleri */
+/* Acilis diski (FAT) uzerinde dosya islemleri; Linux'ta linux/dosya.h */
+#ifdef TALA_LINUX
+#include "linux/dosya.h"
+#else
 static FILEP *root;
 static u32 fs_gen = 1; /* her degisiklikte artar */
 
@@ -86,6 +89,66 @@ static int fs_mkdir(const CH *path) {
     return 1;
 }
 
+/* ada gore sirala */
+static void fs_sort(Ent *out, int n) {
+    for (int i = 1; i < n; i++) {
+        static Ent t;
+        t = out[i];
+        int j = i;
+        while (j > 0 && sicmp(out[j - 1].name, t.name) > 0) { out[j] = out[j - 1]; j--; }
+        out[j] = t;
+    }
+}
+static int fs_list(const CH *path, Ent *out, int max) {
+    static u64 buf[160];
+    FILEP *d = fs_open(path, MODE_R, 0);
+    int n = 0;
+    if (!d) return 0;
+    while (n < max) {
+        UINTN sz = sizeof buf;
+        if (ERR(d->Read(d, &sz, buf)) || !sz) break;
+        FINFO *fi = (FINFO *)buf;
+        if (seq(fi->name, u".") || seq(fi->name, u"..") || sprefix(fi->name, u"._")) continue; /* macOS artiklari */
+        Ent *e = &out[n++];
+        scpy(e->name, fi->name, 96);
+        e->dir = (fi->attr & ATTR_DIR) != 0;
+        e->size = fi->fsize;
+        e->time = fi->m;
+    }
+    d->Close(d);
+    fs_sort(out, n);
+    return n;
+}
+
+/* yeniden adlandirma ve ayni diskte tasima */
+static int fs_rename(const CH *from, const CH *to) {
+    static u64 buf[160];
+    FILEP *f = fs_open(from, MODE_RW, 0);
+    if (!f) return 0;
+    UINTN n = sizeof buf;
+    if (ERR(f->GetInfo(f, &G_FILEINFO, &n, buf))) { f->Close(f); return 0; }
+    FINFO *fi = (FINFO *)buf;
+    scpy(fi->name, to, 260);
+    fi->size = (u64)((u8 *)fi->name - (u8 *)fi) + (u64)(slen(to) + 1) * 2;
+    STATUS s = f->SetInfo(f, &G_FILEINFO, (UINTN)fi->size, fi);
+    f->Flush(f);
+    f->Close(f);
+    fs_gen++;
+    return !ERR(s);
+}
+
+static void fs_space(u64 *total, u64 *freeb) {
+    static u64 buf[64];
+    UINTN n = sizeof buf;
+    *total = *freeb = 0;
+    if (root && !ERR(root->GetInfo(root, &G_FSINFO, &n, buf))) {
+        FSINFO *fi = (FSINFO *)buf;
+        *total = fi->vsize;
+        *freeb = fi->free;
+    }
+}
+#endif
+
 static void path_join(CH *out, int cap, const CH *dir, const CH *name) {
     scpy(out, dir, cap);
     if (slen(out) > 1 || out[0] != u'\\') scat(out, u"\\", cap);
@@ -105,33 +168,7 @@ static void path_parent(const CH *p, CH *out, int cap) {
     out[n] = 0;
 }
 
-static int fs_list(const CH *path, Ent *out, int max) {
-    static u64 buf[160];
-    FILEP *d = fs_open(path, MODE_R, 0);
-    int n = 0;
-    if (!d) return 0;
-    while (n < max) {
-        UINTN sz = sizeof buf;
-        if (ERR(d->Read(d, &sz, buf)) || !sz) break;
-        FINFO *fi = (FINFO *)buf;
-        if (seq(fi->name, u".") || seq(fi->name, u"..") || sprefix(fi->name, u"._")) continue; /* macOS artiklari */
-        Ent *e = &out[n++];
-        scpy(e->name, fi->name, 96);
-        e->dir = (fi->attr & ATTR_DIR) != 0;
-        e->size = fi->fsize;
-        e->time = fi->m;
-    }
-    d->Close(d);
-    for (int i = 1; i < n; i++) { /* ada gore sirala */
-        static Ent t;
-        t = out[i];
-        int j = i;
-        while (j > 0 && sicmp(out[j - 1].name, t.name) > 0) { out[j] = out[j - 1]; j--; }
-        out[j] = t;
-    }
-    return n;
-}
-
+#ifndef TALA_LINUX
 static int fs_delete(const CH *path) {
     if (fs_isdir(path)) {
         Ent *e = xalloc(sizeof(Ent) * 128);
@@ -146,23 +183,6 @@ static int fs_delete(const CH *path) {
     }
     fs_gen++;
     return fs_delete_one(path);
-}
-
-/* yeniden adlandirma ve ayni diskte tasima */
-static int fs_rename(const CH *from, const CH *to) {
-    static u64 buf[160];
-    FILEP *f = fs_open(from, MODE_RW, 0);
-    if (!f) return 0;
-    UINTN n = sizeof buf;
-    if (ERR(f->GetInfo(f, &G_FILEINFO, &n, buf))) { f->Close(f); return 0; }
-    FINFO *fi = (FINFO *)buf;
-    scpy(fi->name, to, 260);
-    fi->size = (u64)((u8 *)fi->name - (u8 *)fi) + (u64)(slen(to) + 1) * 2;
-    STATUS s = f->SetInfo(f, &G_FILEINFO, (UINTN)fi->size, fi);
-    f->Flush(f);
-    f->Close(f);
-    fs_gen++;
-    return !ERR(s);
 }
 
 static int fs_copy(const CH *from, const CH *to) {
@@ -186,17 +206,7 @@ static int fs_copy(const CH *from, const CH *to) {
     xfree(p);
     return ok;
 }
-
-static void fs_space(u64 *total, u64 *freeb) {
-    static u64 buf[64];
-    UINTN n = sizeof buf;
-    *total = *freeb = 0;
-    if (root && !ERR(root->GetInfo(root, &G_FSINFO, &n, buf))) {
-        FSINFO *fi = (FSINFO *)buf;
-        *total = fi->vsize;
-        *freeb = fi->free;
-    }
-}
+#endif
 
 /* FAT'te gecersiz karakterleri temizle */
 static void fs_clean_name(CH *s) {

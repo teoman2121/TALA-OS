@@ -13,25 +13,29 @@ static const AEntry *asset(const char *name) {
 enum {
     IC_FINDER, IC_APPS, IC_NOTES, IC_CALC, IC_REMINDERS, IC_CLOCK, IC_PHOTOS, IC_PREVIEW, IC_TEXTEDIT, IC_FREEFORM,
     IC_CHESS, IC_STICKIES, IC_ACTIVITY, IC_TERMINAL, IC_SETTINGS, IC_FOLDER, IC_DOC, IC_IMGDOC, IC_EXEC, IC_DISK,
-    IC_TRASH, IC_TRASHFULL, IC_COMPUTER, IC_USER, IC_CAUTION, IC_COUNT
+    IC_TRASH, IC_TRASHFULL, IC_COMPUTER, IC_USER, IC_CAUTION, IC_BROWSER, IC_APPIMAGE, IC_COUNT
 };
 static const char *IC_NAMES[IC_COUNT] = {
     "finder", "apps", "notes", "calc", "reminders", "clock", "photos", "preview", "textedit", "freeform",
     "chess", "stickies", "activity", "terminal", "settings", "folder", "doc", "imgdoc", "exec", "disk",
-    "trash", "trashfull", "computer", "user", "caution"};
+    "trash", "trashfull", "computer", "user", "caution", "browser", "appimage"};
 static const int MIPS[4] = {128, 64, 32, 18};
 static const u32 *icon_px[IC_COUNT][4];
 
 #define IC_CALENDAR IC_COUNT /* tarihli, calisma aninda cizilen ikon */
+#define IC_DIN (IC_COUNT + 1) /* AppImage'larin kendi ikonlari */
+#define NDIN 24
+static const u32 *din_px[NDIN][4];
 static void calendar_icon(float x, float y, float s, int op);
 static void icon_f(int id, float x, float y, float size, int op) {
     if (id < 0 || size < 2) return;
     if (id == IC_CALENDAR) { calendar_icon(x, y, size, op); return; }
     int m = size <= 18 ? 3 : size <= 32 ? 2 : size <= 64 ? 1 : 0;
-    if (!icon_px[id][m]) return;
+    const u32 *px = id >= IC_DIN ? din_px[id - IC_DIN][m] : icon_px[id][m];
+    if (!px) return;
     int s = MIPS[m];
-    if (size == (float)s && x == (int)x && y == (int)y) blit((int)x, (int)y, icon_px[id][m], s, s, op);
-    else blit_scaled(x, y, size, size, icon_px[id][m], s, s, s, op);
+    if (size == (float)s && x == (int)x && y == (int)y) blit((int)x, (int)y, px, s, s, op);
+    else blit_scaled(x, y, size, size, px, s, s, s, op);
 }
 static void icon(int id, int x, int y, int size, int op) { icon_f(id, (float)x, (float)y, (float)size, op); }
 
@@ -65,8 +69,30 @@ static const char *FONT_NAMES[F_COUNT] = {"f.r11", "f.m11", "f.r13", "f.m13", "f
 static Font fnt[F_COUNT];
 #define FT(i) (&fnt[i])
 
-enum { CUR_ARROW, CUR_IBEAM, CUR_HAND };
-static struct { const u32 *px; int w, h, hx, hy; } cursors[3];
+enum { CUR_ARROW, CUR_IBEAM, CUR_HAND, CUR_NS, CUR_EW, CUR_NWSE, CUR_NESW, CUR_DIS, CUR_COUNT };
+static struct { const u32 *px; int w, h, hx, hy; } cursors[CUR_COUNT];
+/* boyutlandirma imlecleri: iki uclu oklar, beyaz cerceveli */
+static void resize_cursors(void) {
+    static u32 px[4][25 * 25];
+    static const float d[4][2] = {{0, 1}, {1, 0}, {0.7071f, 0.7071f}, {0.7071f, -0.7071f}};
+    Surf *old = G;
+    for (int i = 0; i < 4; i++) {
+        Surf s = surf(px[i], 25, 25);
+        G = &s;
+        for (int kat = 0; kat < 2; kat++)
+            for (int u = -1; u <= 1; u += 2) {
+                float x = d[i][0] * u, y = d[i][1] * u, wd = kat ? 2.0f : 4.6f, ux = 12.5f + x * 9, uy = 12.5f + y * 9;
+                u32 c = kat ? RGB(0x000000) : RGB(0xFFFFFF);
+                line(12.5f, 12.5f, ux, uy, wd, c);
+                line(ux, uy, ux - (x + y) * 4, uy - (y - x) * 4, wd, c);
+                line(ux, uy, ux - (x - y) * 4, uy - (y + x) * 4, wd, c);
+            }
+        cursors[CUR_NS + i].px = px[i];
+        cursors[CUR_NS + i].w = cursors[CUR_NS + i].h = 25;
+        cursors[CUR_NS + i].hx = cursors[CUR_NS + i].hy = 12;
+    }
+    G = old;
+}
 static const u32 *chess_px[12];
 
 #define MAXWALL 8
@@ -119,6 +145,7 @@ static int assets_load(void) {
         cursors[i].hx = e->extra & 0xFFFF;
         cursors[i].hy = e->extra >> 16;
     }
+    resize_cursors();
     for (int i = 0; i < 12; i++) {
         char n[10] = "chess.";
         if (i >= 10) { n[6] = '1'; n[7] = '0' + i - 10; n[8] = 0; }

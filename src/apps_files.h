@@ -112,8 +112,8 @@ static const CH *folder_title(const CH *path) {
 static void finder_load(Finder *f) {
     if (f->apps) {
         f->n = 0;
-        for (int a = 0; a < APP_COUNT; a++) {
-            if (a == APP_APPS || a == APP_ABOUT || a == APP_FINDER) continue;
+        for (int a = 0; a < napp; a++) {
+            if (!uyg_listede(a) || a == APP_FINDER) continue;
             Ent *e = &f->ent[f->n++];
             scpy(e->name, APPS[a].name, 96);
             e->dir = 0;
@@ -246,7 +246,12 @@ static void finder_draw(Win *wn, int w, int h) {
     fmt(st, 64, u"%d öğe, %s boş", f->n, fs_);
     text_c(FT(F_R11), cx0 + cw / 2, bot + 8, st, T.text2);
 }
-static void finder_full(const Finder *f, int i, CH *out, int cap) { path_join(out, cap, f->path, f->ent[i].name); }
+/* secili ogenin yolu; Uygulamalar gorunumunde yalnizca AppImage'larin dosyasi vardir */
+static void finder_full(const Finder *f, int i, CH *out, int cap) {
+    out[0] = 0;
+    if (!f->apps) { path_join(out, cap, f->path, f->ent[i].name); return; }
+    DIS(if (f->ent[i].size >= APP_COUNT) uyg_yolu((int)f->ent[i].size, out, cap);)
+}
 static void finder_open_item(Win *w, int i) {
     Finder *f = w->st;
     if (i < 0 || i >= f->n) return;
@@ -299,7 +304,7 @@ static void new_folder_in(const CH *dir) {
 static int finder_command(Win *w, int cmd) {
     Finder *f = w->st;
     CH full[260];
-    if (f->sel >= 0 && f->sel < f->n && !f->apps) finder_full(f, f->sel, full, 260);
+    if (f->sel >= 0 && f->sel < f->n) finder_full(f, f->sel, full, 260);
     else full[0] = 0;
     switch (cmd) {
     case C_NEW: open_app(APP_FINDER, NULL); return 1;
@@ -307,7 +312,7 @@ static int finder_command(Win *w, int cmd) {
     case C_NEWFOLDER:
         if (!f->apps && !finder_is_trash(f)) { new_folder_in(f->path); finder_load(f); }
         break;
-    case C_RENAME: if (full[0]) rename_ask(full); break;
+    case C_RENAME: if (full[0] && !f->apps) rename_ask(full); break;
     case C_TRASH: if (full[0] && !finder_is_trash(f)) { trash_item(full); finder_load(f); f->sel = -1; } break;
     case C_INFO: if (full[0]) info_show(full); else if (!f->apps) info_show(f->path); break;
     case C_RESTORE_ITEM: if (full[0]) { trash_restore(f->ent[f->sel].name); finder_load(f); f->sel = -1; } break;
@@ -316,7 +321,7 @@ static int finder_command(Win *w, int cmd) {
     case C_VIEW_ICONS: f->view = 0; break;
     case C_VIEW_LIST: f->view = 1; break;
     case C_DUP:
-        if (full[0]) {
+        if (full[0] && !f->apps) {
             CH dst[260], stem[96], ext[16];
             scpy(stem, f->ent[f->sel].name, 96);
             ext[0] = 0;
@@ -337,7 +342,14 @@ static void finder_context(Win *w, int x, int y) {
     Finder *f = w->st;
     Menu m;
     memset(&m, 0, sizeof m);
-    if (f->sel >= 0 && f->apps) menu_add(&m, u"Aç", C_OPEN_ITEM, NULL, 0);
+    if (f->sel >= 0 && f->apps) {
+        menu_add(&m, u"Aç", C_OPEN_ITEM, NULL, 0);
+        if (f->ent[f->sel].size >= APP_COUNT) { /* AppImage: kaldirmak icin dosyasi cope atilir */
+            menu_sep(&m);
+            menu_add(&m, u"Çöp Sepetine Taşı", C_TRASH, u"⌘⌫", 0);
+            menu_add(&m, u"Bilgi Ver", C_INFO, u"⌘I", 0);
+        }
+    }
     else if (f->sel >= 0 && finder_is_trash(f)) {
         menu_add(&m, u"Geri Koy", C_RESTORE_ITEM, NULL, 0);
         menu_add(&m, u"Hemen Sil", C_DELETE_NOW, NULL, 0);

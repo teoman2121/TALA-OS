@@ -24,11 +24,11 @@ static const i8 SIDEBAR[] = {P_ACCOUNT, -1, P_WIFI, P_BT, P_NET, P_BATTERY, -1, 
 #define NSIDEBAR ((int)sizeof SIDEBAR)
 
 /* ---- ekran suresi (bugun, saniye) ---- */
-static u32 st_sec[APP_COUNT];
+static u32 st_sec[APP_MAX];
 
 static u32 st_total(void) {
     u32 t = 0;
-    for (int a = 0; a < APP_COUNT; a++) t += st_sec[a];
+    for (int a = 0; a < APP_MAX; a++) t += st_sec[a];
     return t;
 }
 static void duration_text(CH *out, int cap, u32 sec) {
@@ -476,11 +476,11 @@ static void build_pane(SettingsSt *s) {
         duration_text(a, 32, st_total());
         r_value(u"Bugün toplam", a);
         u32 max = 1;
-        for (int i = 0; i < APP_COUNT; i++) max = st_sec[i] > max ? st_sec[i] : max;
+        for (int i = 0; i < napp; i++) max = st_sec[i] > max ? st_sec[i] : max;
         r_title(u"En çok kullanılanlar");
         int any = 0;
-        for (int i = 0; i < APP_COUNT; i++) {
-            if (st_sec[i] < 1) continue;
+        for (int i = 0; i < napp; i++) {
+            if (st_sec[i] < 1 || !APPS[i].name) continue;
             any = 1;
             Row *r = radd(R_BAR, APPS[i].name);
             r->val = (int)(st_sec[i] * 1000u / max);
@@ -580,7 +580,7 @@ static void build_pane(SettingsSt *s) {
         r_link(u"Depolama", P_STORAGE);
         break;
     case P_UPDATE:
-        r_value(u"Yüklü sürüm", u"TALA-OS 2.1");
+        r_value(u"Yüklü sürüm", u"TALA-OS " TALA_VERSION);
         r_value(u"Otomatik güncelleme", u"Kullanılamıyor");
         r_note(u"Ağ desteği olmadığı için güncelleme denetlenemez. Yeni sürümler GitHub'daki sürüm sayfasında yayınlanır.");
         break;
@@ -610,7 +610,7 @@ static void build_pane(SettingsSt *s) {
     case P_LOGIN:
         r_title(u"Oturum açınca şu uygulamaları aç");
         for (int i = 0; i < APP_COUNT; i++) {
-            if (i == APP_APPS || i == APP_ABOUT) continue;
+            if (!uyg_listede(i)) continue;
             login_flags[i] = (cfg.login_mask >> i) & 1;
             r_toggle(APPS[i].name, &login_flags[i]);
         }

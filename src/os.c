@@ -1,7 +1,13 @@
 /* TALA-OS - UEFI masaustu (ARM64, x86_64, i686, ARM32, RISC-V, LoongArch) */
 #include "uefi.h"
+#ifdef TALA_LINUX
+#include "linux/konak.h"
+#endif
 #include "arch.h"
 #include "base.h"
+#ifdef TALA_LINUX
+#include "linux/taklit.h"
+#endif
 #include "gfx.h"
 #include "fs.h"
 #include "assets.h"
@@ -15,12 +21,17 @@
 #include "chess.h"
 #include "apps.h"
 #include "input.h"
+#ifdef TALA_LINUX
+#include "linux/dis.h"
+#else
+#include "disyok.h"
+#endif
 
 static void get_now(void) { now_t = time_shift(utc_now(), cfg.tz); }
 
 /* ---- hata ekrani ---- */
 static u64 image_base, image_size;
-#if defined(__aarch64__)
+#if defined(__aarch64__) && !defined(TALA_LINUX)
 static void panic_line(int y, const CH *s, u32 c) {
     if (fnt[F_R13].h) text_c(FT(F_R13), W / 2, y, s, c);
 }
@@ -67,7 +78,7 @@ static void install_panic_handler(void) {}
 #endif
 
 /* Sanal SVGA aygitlari: dogrudan yazilan kare tamponunun yenilenmesi icin izleme acik olmali */
-#if defined(__x86_64__) || defined(__i386__)
+#ifdef X86_KAPI
 static void port_out(u16 port, u32 v) { __asm__ volatile("outl %0, %1" : : "a"(v), "Nd"(port)); }
 static u32 port_in(u16 port) {
     u32 v;
@@ -90,7 +101,7 @@ static void svga_enable_traces(void) {
                 p->MemWrite(p, 2, 0, 45 * 4, 1, &v);
             }
         }
-#if defined(__x86_64__) || defined(__i386__)
+#ifdef X86_KAPI
         else if (id == 0x040515AD) { /* VMSVGA2 (x86): sira ve deger kapilari */
             u32 bar = 0;
             p->CfgRead(p, 2, 0x10, 1, &bar);
@@ -109,7 +120,7 @@ static void svga_enable_traces(void) {
 }
 
 /* ---- guc ---- */
-#if defined(__x86_64__) || defined(__i386__)
+#ifdef X86_KAPI
 static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
 static const u8 *acpi_table(const u8 *root, int entry, const char *sig) {
     for (u32 o = 36; o + entry <= rd32(root + 4); o += entry) {
@@ -199,6 +210,9 @@ static u64 max_pixels(void) {
     return m;
 }
 
+#ifdef TALA_LINUX
+static u64 total_memory_mb(void) { return (u64)k_bellek_mb(); }
+#else
 static u64 total_memory_mb(void) {
     UINTN size = 0, mkey, dsize = 0;
     u64 pages = 0;
@@ -215,6 +229,7 @@ static u64 total_memory_mb(void) {
     BS->FreePool(map);
     return pages / 256;
 }
+#endif
 
 /* ---- acilis ekrani ---- */
 static float boot_p;
@@ -256,6 +271,7 @@ static void first_run_files(void) {
     fs_mkdir(u"\\Belgeler");
     fs_mkdir(u"\\İndirilenler");
     fs_mkdir(u"\\Resimler");
+    DIS(fs_mkdir(UYG_DIR); fs_mkdir(UYG_ONBELLEK);)
 }
 static void welcome_file(void) {
     static const CH text_[] =
@@ -282,7 +298,11 @@ static int animate(u64 t) {
     static int lmx, lmy;
     /* otomatik gizlenen Dock: alt kenara gelince cikar */
     int over_dock = mouse_x >= dock_bg.x - 24 && mouse_x < dock_bg.x + dock_bg.w + 24;
-    int want = !cfg.autohide || mouse_y >= H - 3 || (menu_from_dock && panel_live(&menup)) ||
+    int tam = tam_ekran();
+    int cubuk = !tam || mouse_y < 1 || (mb_show > 0.5f && mouse_y < MENU_H + 2) || (panel_live(&menup) && !menu_from_dock) ||
+                panel_live(&ccp) || panel_live(&ncenter);
+    if (approach(&mb_show, cubuk ? 1.0f : 0.0f, 0.3f)) { dirty(rect_(0, 0, W, MENU_H)); busy = 1; }
+    int want = (!cfg.autohide && !tam) || mouse_y >= H - (tam ? 1 : 3) || (menu_from_dock && panel_live(&menup)) ||
                (dock_show > 0.5f && over_dock && mouse_y >= dock_bg.y - 10);
     if (approach(&dock_show, want ? 1.0f : 0.0f, 0.3f)) {
         dock_layout();
@@ -296,7 +316,7 @@ static int animate(u64 t) {
     else if (dock_mag > 0 && (mouse_x != lmx || mouse_y != lmy)) dirty_dock();
     lmx = mouse_x;
     lmy = mouse_y;
-    for (int a = 0; a < APP_COUNT; a++) {
+    for (int a = 0; a < APP_MAX; a++) {
         if (!bounce_t[a]) continue;
         if ((i64)(t - bounce_t[a]) > 1500000) bounce_t[a] = 0;
         dirty_dock();
@@ -363,7 +383,7 @@ static void fast_timer(void) {
 /* oturum acilinca secili uygulamalari ac */
 static void open_login_items(void) {
     for (int a = 0; a < APP_COUNT; a++) {
-        if (!(cfg.login_mask >> a & 1) || a == APP_APPS || a == APP_ABOUT || app_window_count(a)) continue;
+        if (!(cfg.login_mask >> a & 1) || a == APP_APPS || a == APP_ABOUT || a == APP_DISARI || app_window_count(a)) continue;
         if (a == APP_STICKIES) stickies_launch();
         else open_app(a, NULL);
     }
@@ -482,6 +502,7 @@ STATUS efi_main(HANDLE image, SYSTAB *st) {
     cfg_defaults();
 
     /* ayarlar (cozunurluk dahil) ekran modundan once okunur */
+#ifndef TALA_LINUX
     LOADED *li;
     SFS *fs;
     if (!ERR(BS->HandleProtocol(image, &G_LOADED, (void **)&li))) {
@@ -489,6 +510,7 @@ STATUS efi_main(HANDLE image, SYSTAB *st) {
         image_size = li->size;
         if (!ERR(BS->HandleProtocol(li->device, &G_SFS, (void **)&fs)) && ERR(fs->OpenVolume(fs, &root))) root = NULL;
     }
+#endif
     int had_settings = settings_load();
     theme_apply();
     list_modes();
@@ -596,10 +618,12 @@ STATUS efi_main(HANDLE image, SYSTAB *st) {
         u64 t0 = now_us();
         poll_keyboard();
         poll_mouse();
+        DIS(konak_olaylari();)
         u64 t = now_us(); /* girdiyle baslayan animasyonlar bu andan once baslamis olur */
         periodic(t);
         int moving = animate(t);
         cursor_update();
+        DIS(dis_esitle(t);)
         u64 r0 = now_us();
         if (render_frame()) {
             frames_count++;
@@ -616,7 +640,11 @@ STATUS efi_main(HANDLE image, SYSTAB *st) {
             stat_t = t1;
         }
         if (moving) { /* animasyon: tam 60 kare/sn */
+#ifdef TALA_LINUX
+            k_kare_bekle(t0);
+#else
             for (u64 e = now_us() - t0; e < 16667; e = now_us() - t0) BS->Stall(e < 15600 ? 1000 : 100);
+#endif
         } else { /* surukleme dahil: girdi gelir gelmez ciz */
             UINTN idx;
             BS->WaitForEvent(input_ev ? 2 : 1, wake_ev, &idx);
@@ -626,7 +654,7 @@ STATUS efi_main(HANDLE image, SYSTAB *st) {
 
 /* GCC (ELF) ile derlenen mimariler: aygit yazilimi kayan nokta birimini acik birakmayabilir.
    efi_main'in kendisi kayan nokta yazmaclari kaydedebildigi icin bu, ondan once yapilir. */
-#if defined(__ELF__)
+#if defined(__ELF__) && !defined(TALA_LINUX)
 #if defined(__riscv)
 __asm__(".section .text.start, \"ax\", @progbits\n"
         ".globl _start\n"

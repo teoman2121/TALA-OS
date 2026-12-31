@@ -333,6 +333,8 @@ int main(int argc, char **argv) {
         app_icon(@"activity", @"/System/Applications/Utilities/Activity Monitor.app");
         app_icon(@"terminal", @"/System/Applications/Utilities/Terminal.app");
         app_icon(@"settings", @"/System/Applications/System Settings.app");
+        app_icon(@"browser", @"/Applications/Safari.app");
+        add_icon(@"appimage", [ws iconForContentType:UTTypeApplicationBundle]);
 
         add_icon(@"folder", [ws iconForContentType:UTTypeFolder]);
         add_icon(@"doc", [ws iconForContentType:UTTypePlainText]);

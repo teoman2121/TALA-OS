@@ -1,12 +1,23 @@
 /* Ortak turler ve moduller arasi bildirimler */
 static int W, H;
 
+/* yalnizca Linux kipinde derlenen kisimlar */
+#ifdef TALA_LINUX
+#define DIS(...) __VA_ARGS__
+#else
+#define DIS(...)
+#endif
+
 typedef struct { u16 scan; CH ch, raw; u8 shift, ctrl, alt, cmd; } Key;
 
 enum {
     APP_FINDER, APP_APPS, APP_NOTES, APP_CALC, APP_CALENDAR, APP_REMINDERS, APP_CLOCK, APP_PHOTOS, APP_PREVIEW,
-    APP_TEXTEDIT, APP_FREEFORM, APP_CHESS, APP_STICKIES, APP_ACTIVITY, APP_TERMINAL, APP_SETTINGS, APP_ABOUT, APP_COUNT
+    APP_TEXTEDIT, APP_FREEFORM, APP_CHESS, APP_STICKIES, APP_ACTIVITY, APP_TERMINAL, APP_SETTINGS, APP_ABOUT, APP_BROWSER,
+    APP_DISARI, /* sahibi bilinmeyen Linux pencereleri */
+    APP_COUNT
 };
+#define APP_MAX (APP_COUNT + NDIN) /* sonrakiler: \Uygulamalar'daki AppImage'lar */
+static int napp = APP_COUNT;
 
 enum {
     C_NONE, C_ABOUT_PC, C_SETTINGS, C_SLEEP, C_RESTART, C_SHUTDOWN, C_LOCK, C_ABOUT_APP, C_QUIT, C_HIDE, C_NEW, C_OPEN,
@@ -14,7 +25,7 @@ enum {
     C_HELP, C_WALLPAPER, C_SCREENSHOT, C_SPOTLIGHT, C_LAUNCHPAD, C_VIEW_ICONS, C_VIEW_LIST, C_OPEN_ITEM, C_RENAME,
     C_TRASH, C_EMPTY_TRASH, C_INFO, C_UNDO, C_NEW_GAME, C_SHOW_DESKTOP, C_DOCK_OPEN, C_DOCK_QUIT, C_HIDE_OTHERS,
     C_DESK_OPEN, C_DESK_TRASH, C_DESK_RENAME, C_DESK_NEWFOLDER, C_DESK_INFO, C_SORT, C_RESTORE_ITEM, C_DELETE_NOW,
-    C_DUP, C_NEW_STICKY, C_CLEAR, C_EXPORT
+    C_DUP, C_NEW_STICKY, C_CLEAR, C_EXPORT, C_TAM
 };
 
 enum { MI_SEP = 1, MI_OFF = 2, MI_CHECK = 4 };
@@ -54,7 +65,7 @@ typedef struct {
 } App;
 
 enum { AN_NONE, AN_OPEN, AN_CLOSE, AN_MIN, AN_RESTORE, AN_ZOOM };
-#define MAXWIN 14
+#define MAXWIN 24
 #define MAXHIT 320
 
 struct Win {
@@ -82,12 +93,26 @@ struct Win {
     void *st;
     u32 draw_us;
     int radius;
+    /* Linux pencereleri */
+    int dis;           /* konaktaki numara; 0: TALA uygulamasi */
+    int icerik_y;      /* TALA'nin cizdigi baslik cubugunun boyu */
+    int saydam;        /* kendi saydamligi var, isiklarini uygulama cizer */
+    int tam;           /* tam ekran */
+    int ust, min_w, min_h, bildirilen, bx, by, hedef_anim;
+    Rect hedef;        /* istenen, uygulamanin henuz gecmedigi boy */
+    u64 hedef_t, kapat_t;
 };
+enum { KE_UST = 1, KE_ALT = 2, KE_SOL = 4, KE_SAG = 8 }; /* boyutlandirma kenarlari */
 
 static Win wins[MAXWIN];
 static int zo[MAXWIN], nz; /* arkadan one */
 
-static const App APPS[APP_COUNT];
+static App APPS[APP_MAX];
+static int uyg_listede(int a); /* Launchpad, Spotlight ve Finder'da gorunur mu */
+static void uyg_ac(int app, const CH *arg);
+static void tarayici_ac(const CH *arg);
+static void appimage_ac(const CH *path);
+static int dosya_ikonu(const CH *ad); /* AppImage'in kendi ikonu; -1: degil */
 
 /* ---- Sistem Ayarlari bolumleri ---- */
 enum {
@@ -153,6 +178,23 @@ static const u32 *wallpaper_pixels(void);
 static void svga_enable_traces(void);
 static void popup_choose(int i);
 static void acpi_power_off(void);
+#ifdef TALA_LINUX
+static void dis_kapat_iste(Win *w);
+static void dis_zoom(Win *w);
+static void dis_boyutlandir(Win *w, Rect to, int anim);
+static int dis_basildi(Win *w, int button);
+static int dis_birakildi(int button);
+static int x11_menu(void);
+static void konak_olaylari(void);
+static void dis_esitle(u64 t);
+static void list_modes(void);
+static void dis_draw(Win *w, int wd, int h);
+static void dis_menus(Win *w, Menu *file, Menu *edit, Menu *view);
+static int dis_command(Win *w, int cmd);
+static int uyg_bul(const CH *dosya);
+static void uyg_yolu(int app, CH *out, int cap);
+static int dis_ustte;      /* imlec su an bir Linux penceresinde: bicimini uygulama secer */
+#endif
 static int usb_line(int i, CH *out, int cap);
 
 #define TALA_VERSION_ u"2.2"

@@ -51,7 +51,20 @@ static inline u64 cycles(void) {
 #error "desteklenmeyen mimari"
 #endif
 
+/* x86 giris/cikis kapilari yalnizca aygit yazilimi altinda kullanilabilir */
+#if (defined(__x86_64__) || defined(__i386__)) && !defined(TALA_LINUX)
+#define X86_KAPI 1
+#endif
+
 /* islemci adi: Hakkinda ve Terminal icin */
+#ifdef TALA_LINUX
+static void sfrom(CH *d, const char *s, int cap);
+static void cpu_name(CH *out, int cap) {
+    char b[96];
+    k_islemci(b, 96);
+    sfrom(out, b, cap);
+}
+#else
 static void cpu_name(CH *out, int cap) {
     const CH *s = NULL;
 #if defined(__aarch64__) || defined(__arm__)
@@ -93,9 +106,10 @@ static void cpu_name(CH *out, int cap) {
     for (; *s && k < cap - 1; s++) out[k++] = *s;
     out[k] = 0;
 }
+#endif
 
 /* sinirlari asmayan 64 bit bolme: clang/COFF 32 bit x86 derlemesinde kutuphane yok */
-#if defined(__i386__)
+#if defined(__i386__) && !defined(TALA_LINUX)
 static inline u64 udivmod64(u64 n, u64 d, u64 *rem) {
     u64 q = 0, r = 0;
     if (!d) { if (rem) *rem = 0; return 0; }

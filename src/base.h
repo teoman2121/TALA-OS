@@ -14,6 +14,12 @@ static inline int iround(float v) { return (int)(v < 0 ? v - 0.5f : v + 0.5f); }
 
 /* Derleyici bu islevleri kendisi cagirir: boyut turu size_t olmali (32 bitte 4 bayt) */
 typedef __SIZE_TYPE__ usize;
+#ifdef TALA_LINUX
+void *memset(void *d, int c, usize n);
+void *memcpy(void *d, const void *s, usize n);
+void *memmove(void *d, const void *s, usize n);
+int memcmp(const void *a, const void *b, usize n);
+#else
 #if defined(__clang__)
 #define NB __attribute__((no_builtin("memcpy", "memset", "memmove", "memcmp")))
 #else
@@ -71,6 +77,7 @@ NB void *memmove(void *d, const void *s, usize n) {
     while (n--) p[n] = q[n];
     return d;
 }
+#endif
 
 static void *xalloc(u64 n) {
     void *p = NULL;
@@ -81,6 +88,10 @@ static void *xalloc(u64 n) {
 static void xfree(void *p) { if (p) BS->FreePool(p); }
 
 /* ---- zaman ---- */
+#ifdef TALA_LINUX
+static void timer_calibrate(void) {}
+static u64 now_us(void) { return k_us(); }
+#else
 static u64 cnt_freq = 24000000;
 static void timer_calibrate(void) {
 #if defined(__aarch64__)
@@ -93,6 +104,7 @@ static void timer_calibrate(void) {
     if (cnt_freq < 1000) cnt_freq = 1000000;
 }
 static u64 now_us(void) { return cycles() * 1000 / (cnt_freq / 1000); }
+#endif
 
 /* ---- SHA-256 (parola ozeti) ---- */
 static void sha256(const u8 *msg, u32 len, u8 out[32]) {
@@ -136,7 +148,7 @@ static void sha256(const u8 *msg, u32 len, u8 out[32]) {
     for (int i = 0; i < 32; i++) out[i] = (u8)(h[i / 4] >> (24 - (i % 4) * 8));
 }
 
-#if defined(__arm__)
+#if defined(__arm__) && !defined(TALA_LINUX)
 /* ARM EABI: derleyici bu adlarla cagirir */
 void __aeabi_memcpy(void *d, const void *s, unsigned n) { memcpy(d, s, n); }
 void __aeabi_memcpy4(void *d, const void *s, unsigned n) { memcpy(d, s, n); }
@@ -191,6 +203,11 @@ static void sfrom(CH *d, const char *s, int cap) { /* ASCII/UTF-8 -> UTF-16 */
         d[k++] = (CH)c;
     }
     d[k] = 0;
+}
+static void scopy8(char *d, const char *s, int cap) {
+    int i = 0;
+    for (; s[i] && i < cap - 1; i++) d[i] = s[i];
+    d[i] = 0;
 }
 static int seq(const CH *a, const CH *b) {
     while (*a && *a == *b) { a++; b++; }
