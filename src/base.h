@@ -12,11 +12,17 @@ static inline float fabsf_(float v) { return v < 0 ? -v : v; }
 static inline float fsqrt_(float v) { return __builtin_sqrtf(v); }
 static inline int iround(float v) { return (int)(v < 0 ? v - 0.5f : v + 0.5f); }
 
-#define NB __attribute__((no_builtin("memcpy", "memset", "memmove")))
+/* Derleyici bu islevleri kendisi cagirir: boyut turu size_t olmali (32 bitte 4 bayt) */
+typedef __SIZE_TYPE__ usize;
+#if defined(__clang__)
+#define NB __attribute__((no_builtin("memcpy", "memset", "memmove", "memcmp")))
+#else
+#define NB /* GCC: -fno-tree-loop-distribute-patterns ile derlenir */
+#endif
 
-NB void *memset(void *d, int c, u64 n) {
+NB void *memset(void *d, int c, usize n) {
     u8 *p = d;
-    while (n && ((u64)p & 7)) { *p++ = (u8)c; n--; }
+    while (n && ((usize)p & 7)) { *p++ = (u8)c; n--; }
     u64 v = (u8)c * 0x0101010101010101ULL, *q = (u64 *)p;
     for (; n >= 32; n -= 32, q += 4) { q[0] = v; q[1] = v; q[2] = v; q[3] = v; }
     for (; n >= 8; n -= 8) *q++ = v;
@@ -25,11 +31,11 @@ NB void *memset(void *d, int c, u64 n) {
     return d;
 }
 
-NB void *memcpy(void *d, const void *s, u64 n) {
+NB void *memcpy(void *d, const void *s, usize n) {
     u8 *p = d;
     const u8 *q = s;
-    if (!(((u64)p ^ (u64)q) & 7)) {
-        while (n && ((u64)p & 7)) { *p++ = *q++; n--; }
+    if (!(((usize)p ^ (usize)q) & 7)) {
+        while (n && ((usize)p & 7)) { *p++ = *q++; n--; }
         u64 *a = (u64 *)p;
         const u64 *b = (const u64 *)q;
         for (; n >= 64; n -= 64, a += 8, b += 8) {
@@ -39,8 +45,8 @@ NB void *memcpy(void *d, const void *s, u64 n) {
         for (; n >= 8; n -= 8) *a++ = *b++;
         p = (u8 *)a;
         q = (const u8 *)b;
-    } else if (!(((u64)p ^ (u64)q) & 3)) {
-        while (n && ((u64)p & 3)) { *p++ = *q++; n--; }
+    } else if (!(((usize)p ^ (usize)q) & 3)) {
+        while (n && ((usize)p & 3)) { *p++ = *q++; n--; }
         u32 *a = (u32 *)p;
         const u32 *b = (const u32 *)q;
         for (; n >= 4; n -= 4) *a++ = *b++;
@@ -51,7 +57,14 @@ NB void *memcpy(void *d, const void *s, u64 n) {
     return d;
 }
 
-NB void *memmove(void *d, const void *s, u64 n) {
+NB int memcmp(const void *a, const void *b, usize n) {
+    const u8 *x = a, *y = b;
+    for (; n; n--, x++, y++)
+        if (*x != *y) return *x - *y;
+    return 0;
+}
+
+NB void *memmove(void *d, const void *s, usize n) {
     u8 *p = d;
     const u8 *q = s;
     if (p <= q || p >= q + n) return memcpy(d, s, n);
@@ -137,6 +150,14 @@ void __aeabi_memset8(void *d, unsigned n, int c) { memset(d, c, n); }
 void __aeabi_memclr(void *d, unsigned n) { memset(d, 0, n); }
 void __aeabi_memclr4(void *d, unsigned n) { memset(d, 0, n); }
 void __aeabi_memclr8(void *d, unsigned n) { memset(d, 0, n); }
+#if defined(__ELF__)
+/* libgcc'nin 64 bit bolmesi bunlari arar; isletim sistemi (sinyal, yigin cozme) olmadigi icin bos */
+int __aeabi_idiv0(int r) { return r; }
+i64 __aeabi_ldiv0(i64 r) { return r; }
+void __aeabi_unwind_cpp_pr0(void) {}
+void __aeabi_unwind_cpp_pr1(void) {}
+void __aeabi_unwind_cpp_pr2(void) {}
+#endif
 #endif
 
 /* sinus/kosinus: saat kollari icin (radyan) */

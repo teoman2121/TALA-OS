@@ -105,6 +105,12 @@ static inline u64 udivmod64(u64 n, u64 d, u64 *rem) {
         if (rem) *rem = nl % dl;
         return nl / dl;
     }
+    if (!(d >> 32)) { /* bolen 32 bit: iki donanim bolmesi */
+        u32 dl = (u32)d, qh = (u32)(n >> 32) / dl, rh = (u32)(n >> 32) % dl, ql, rl;
+        __asm__("divl %4" : "=a"(ql), "=d"(rl) : "0"((u32)n), "1"(rh), "rm"(dl));
+        if (rem) *rem = rl;
+        return (u64)qh << 32 | ql;
+    }
     for (int i = 63; i >= 0; i--) {
         r = r << 1 | ((n >> i) & 1);
         if (r >= d) { r -= d; q |= 1ULL << i; }

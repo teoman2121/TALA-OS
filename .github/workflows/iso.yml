@@ -1,0 +1,129 @@
+name: ISO
+
+# Altı mimarinin ISO'sunu derler, her birini QEMU'da açıp dener.
+# Elle çalıştırılırken bir sürüm etiketi verilirse, denemeyi geçen ISO'lar o sürüme eklenir.
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "assets/**", "tools/*.py", "ci/**", ".github/workflows/iso.yml"]
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: "ISO'ların ekleneceği sürüm (örnek: v2.2). Boşsa yalnızca derlenir ve denenir."
+        default: ""
+      mimariler:
+        description: "Sürüme eklenecek mimariler"
+        default: "x86_64 i686 arm32 riscv64 loongarch64"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iso:
+    name: ${{ matrix.ad }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: debian:trixie-slim
+      options: --device /dev/kvm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, ad: x86_64, paket: clang ovmf qemu-system-x86 }
+          - { arch: i686, ad: i686, paket: clang ovmf-ia32 qemu-system-x86 }
+          - { arch: aarch64, ad: arm64, paket: clang qemu-efi-aarch64 qemu-system-arm }
+          - { arch: arm, ad: arm32, paket: gcc-arm-linux-gnueabihf qemu-efi-arm qemu-system-arm }
+          - { arch: riscv64, ad: riscv64, paket: gcc-riscv64-linux-gnu qemu-efi-riscv64 qemu-system-riscv }
+          - { arch: loongarch64, ad: loongarch64, paket: gcc-loongarch64-linux-gnu qemu-efi-loongarch64 qemu-system-misc }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Araçlar
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            python3 dosfstools mtools xorriso ${{ matrix.paket }} > /tmp/apt.txt 2>&1 || { tail -30 /tmp/apt.txt; exit 1; }
+      - name: Derle
+        run: |
+          mkdir -p out
+          ci/derle.sh ${{ matrix.arch }} out/boot.efi
+          ci/iso.sh ${{ matrix.arch }} out/boot.efi out/TALA-OS-${{ matrix.ad }}.iso
+      - name: CD olarak aç ve dene
+        run: python3 ci/dene.py ${{ matrix.arch }} out/TALA-OS-${{ matrix.ad }}.iso out/ekran
+      - name: USB bellek olarak aç
+        run: python3 ci/dene.py ${{ matrix.arch }} out/TALA-OS-${{ matrix.ad }}.iso out/ekran --usb --kisa
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ekran-${{ matrix.ad }}
+          path: |
+            out/ekran
+            out/boot.efi.map
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iso-${{ matrix.ad }}
+          path: out/TALA-OS-${{ matrix.ad }}.iso
+          compression-level: 0
+
+  # Ekran görüntüleri "ekran" dalında durur (her çalışmada yenilenir)
+  ekran:
+    needs: iso
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: ekran-*
+          merge-multiple: true
+          path: g
+      - name: Görüntüleri gönder
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir dal && cd dal
+          find ../g -name '*.png' -exec cp {} . \;
+          ls -l
+          git init -q -b ekran
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Deneme ekran görüntüleri (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" ekran
+
+  yayinla:
+    needs: iso
+    if: ${{ !cancelled() && inputs.surum != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: iso-*
+          merge-multiple: true
+          path: iso
+      - name: Denemeyi geçenleri sürüme ekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SURUM: ${{ inputs.surum }}
+          MIMARILER: ${{ inputs.mimariler }}
+        run: |
+          cd iso
+          gh release download "$SURUM" -p SHA256SUMS.txt || touch SHA256SUMS.txt
+          eklenecek=()
+          for m in $MIMARILER; do
+            f=TALA-OS-$m.iso
+            if [ ! -f "$f" ]; then echo "::warning::$f denemeyi geçemedi, eklenmedi"; continue; fi
+            sed -i "/ $f\$/d" SHA256SUMS.txt
+            sha256sum "$f" >> SHA256SUMS.txt
+            eklenecek+=("$f")
+          done
+          cat SHA256SUMS.txt
+          gh release upload "$SURUM" "${eklenecek[@]}" SHA256SUMS.txt --clobber

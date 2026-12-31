@@ -585,3 +585,46 @@ STATUS efi_main(HANDLE image, SYSTAB *st) {
         }
     }
 }
+
+/* GCC (ELF) ile derlenen mimariler: aygit yazilimi kayan nokta birimini acik birakmayabilir.
+   efi_main'in kendisi kayan nokta yazmaclari kaydedebildigi icin bu, ondan once yapilir. */
+#if defined(__ELF__)
+#if defined(__riscv)
+__asm__(".section .text.start, \"ax\", @progbits\n"
+        ".globl _start\n"
+        ".type _start, @function\n"
+        "_start:\n"
+        "    li t0, 0x2000\n" /* sstatus.FS = Initial */
+        "    csrs sstatus, t0\n"
+        "    fscsr zero\n"
+        "    tail efi_main\n"
+        ".previous\n");
+#elif defined(__loongarch__)
+__asm__(".section .text.start, \"ax\", @progbits\n"
+        ".globl _start\n"
+        ".type _start, @function\n"
+        "_start:\n"
+        "    li.w $t0, 1\n" /* EUEN.FPE */
+        "    csrxchg $t0, $t0, 0x2\n"
+        "    movgr2fcsr $fcsr0, $zero\n"
+        "    b efi_main\n"
+        ".previous\n");
+#elif defined(__arm__)
+__asm__(".section .text.start, \"ax\", %progbits\n"
+        ".arm\n"
+        ".fpu vfpv3-d16\n"
+        ".globl _start\n"
+        ".type _start, %function\n"
+        "_start:\n"
+        "    mrc p15, 0, r2, c1, c0, 2\n" /* CPACR: cp10/cp11 acik */
+        "    orr r2, r2, #0x00F00000\n"
+        "    mcr p15, 0, r2, c1, c0, 2\n"
+        "    isb\n"
+        "    mov r2, #0x40000000\n" /* FPEXC.EN */
+        "    vmsr fpexc, r2\n"
+        "    mov r2, #0\n"
+        "    vmsr fpscr, r2\n"
+        "    b efi_main\n"
+        ".previous\n");
+#endif
+#endif

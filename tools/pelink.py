@@ -1,24 +1,48 @@
 #!/usr/bin/env python3
-"""Tek bir ARM64 COFF nesnesini PE32+ UEFI uygulamasina baglar (lld-link gerektirmez)."""
+"""Tek bir COFF nesnesini (clang; ARM64, x86_64, i686) UEFI uygulamasina baglar (lld-link gerektirmez).
+Kullanim: pelink.py os.obj BOOTX.EFI"""
+import os
 import struct
 import sys
 
-PAGE = 0x1000
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pewrite import DIR64, HIGHLOW, PAGE, align, write_pe  # noqa: E402
 
-
-def align(v, a):
-    return (v + a - 1) // a * a
+AMD64, I386, ARM64 = 0x8664, 0x014C, 0xAA64
 
 
 def sext(v, bits):
     return v - (1 << bits) if v & (1 << (bits - 1)) else v
 
 
-def link(obj_path, out_path, entry="efi_main"):
+def x86_reloc(image, machine, typ, p, t, base_relocs, name):
+    u32 = struct.unpack_from("<I", image, p)[0]
+    if machine == AMD64 and typ == 0x01:       # ADDR64
+        struct.pack_into("<Q", image, p, (struct.unpack_from("<Q", image, p)[0] + t) & (2**64 - 1))
+        base_relocs.append((p, DIR64))
+        return
+    if machine == AMD64 and typ == 0x03:       # ADDR32NB
+        v = u32 + t
+    elif machine == AMD64 and 0x04 <= typ <= 0x09:  # REL32, REL32_1 .. REL32_5
+        v = u32 + t - p - 4 - (typ - 0x04)
+    elif machine == I386 and typ == 0x06:      # DIR32
+        v = u32 + t
+        base_relocs.append((p, HIGHLOW))
+    elif machine == I386 and typ == 0x07:      # DIR32NB
+        v = u32 + t
+    elif machine == I386 and typ == 0x14:      # REL32
+        v = u32 + t - p - 4
+    else:
+        sys.exit(f"desteklenmeyen relocation {typ:#x} ({name})")
+    struct.pack_into("<I", image, p, v & 0xFFFFFFFF)
+
+
+def link(obj_path, out_path):
     d = open(obj_path, "rb").read()
     machine, nsec, _, symoff, nsym, optsz, _ = struct.unpack_from("<HHIIIHH", d, 0)
-    if machine != 0xAA64:
-        sys.exit("ARM64 COFF bekleniyordu")
+    if machine not in (AMD64, I386, ARM64):
+        sys.exit(f"desteklenmeyen COFF makinesi {machine:#x}")
+    entry = "_efi_main" if machine == I386 else "efi_main"  # i386 cdecl adlari '_' ile baslar
     strtab = symoff + nsym * 18
 
     def symname(raw):
@@ -88,11 +112,14 @@ def link(obj_path, out_path, entry="efi_main"):
         for off, idx, typ in s["relocs"]:
             p = s["rva"] + off
             t = resolve(idx)
+            if machine != ARM64:
+                x86_reloc(image, machine, typ, p, t, base_relocs, syms[idx][0])
+                continue
             ins = struct.unpack_from("<I", image, p)[0]
             if typ == 0x0E:                            # ADDR64
                 v = struct.unpack_from("<Q", image, p)[0] + t
                 struct.pack_into("<Q", image, p, v)
-                base_relocs.append(p)
+                base_relocs.append((p, DIR64))
                 continue
             if typ == 0x02:                            # ADDR32NB
                 ins = (ins + t) & 0xFFFFFFFF
@@ -125,43 +152,9 @@ def link(obj_path, out_path, entry="efi_main"):
                 sys.exit(f"desteklenmeyen relocation {typ:#x}")
             struct.pack_into("<I", image, p, ins)
 
-    reloc_rva = len(image)
-    blocks = bytearray()
-    pages = {}
-    for r in sorted(base_relocs):
-        pages.setdefault(r & ~0xFFF, []).append(0xA000 | (r & 0xFFF))
-    if not pages:
-        pages = {PAGE: [0, 0]}
-    for page, ents in pages.items():
-        if len(ents) % 2:
-            ents.append(0)
-        blocks += struct.pack("<II", page, 8 + 2 * len(ents)) + struct.pack(f"<{len(ents)}H", *ents)
-    image.extend(blocks)
-    image.extend(b"\0" * (align(len(image), PAGE) - len(image)))
-
-    entry_rva = next(resolve(i) for i, s in syms.items() if s[0] == entry and s[2] > 0)
-
-    hdr = bytearray(PAGE)
-    hdr[0:2] = b"MZ"
-    struct.pack_into("<I", hdr, 0x3C, 0x40)
-    hdr[0x40:0x44] = b"PE\0\0"
-    struct.pack_into("<HHIIIHH", hdr, 0x44, 0xAA64, 3, 0, 0, 0, 240, 0x0022)
-    o = 0x58
-    struct.pack_into("<HBBIIIII", hdr, o, 0x20B, 14, 0, data_rva - text_rva, reloc_rva - data_rva, 0, entry_rva, text_rva)
-    struct.pack_into("<QIIHHHHHHIIIIHHQQQQII", hdr, o + 24, 0, PAGE, PAGE, 0, 0, 0, 0, 2, 0, 0,
-                     len(image), PAGE, 0, 10, 0x0160, 0x100000, 0x10000, 0x100000, 0x1000, 0, 16)
-    struct.pack_into("<II", hdr, o + 112 + 5 * 8, reloc_rva, len(blocks))
-    sh = o + 240
-    for name, vsize, rva, raw, ch in (
-        (b".text", text_end - text_rva, text_rva, data_rva - text_rva, 0x60000020),
-        (b".data", data_end - data_rva, data_rva, reloc_rva - data_rva, 0xC0000040),
-        (b".reloc", len(blocks), reloc_rva, len(image) - reloc_rva, 0x42000040),
-    ):
-        struct.pack_into("<8sIIIIIIHHI", hdr, sh, name, vsize, rva, raw, rva, 0, 0, 0, 0, ch)
-        sh += 40
-    image[0:PAGE] = hdr
-    open(out_path, "wb").write(image)
-    print(f"{out_path}: {len(image)} bayt, {len(base_relocs)} adres duzeltmesi")
+    entry_rva = next(resolve(i) for i, v in syms.items() if v[0] == entry and v[2] > 0)
+    write_pe(out_path, machine, image, [(".text", text_rva, text_end - text_rva, 0x60000020),
+                                        (".data", data_rva, data_end - data_rva, 0xC0000040)], entry_rva, base_relocs)
     # hata ayiklama icin sembol haritasi
     funcs = sorted((secs[sn - 1]["rva"] + val, name) for name, val, sn, cls in syms.values()
                    if sn > 0 and secs[sn - 1]["rva"] is not None and cls in (2, 3) and not name.startswith((".", "$", "?")))
