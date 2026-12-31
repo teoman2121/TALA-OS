@@ -236,15 +236,27 @@ class VBox:
         time.sleep(0.12)
 
     def git(self, x, y):
+        """USB tablet calisiyorsa mutlak konum; yoksa sol ust koseden goreli gidis (adim basina 1,4 piksel)"""
         w, h, _ = self.goruntu()
         self.x, self.y = int(x * w) + 1, int(y * h) + 1
-        self.fare.putMouseEventAbsolute(self.x, self.y, 0, 0, 0)
+        if self.fare.absoluteSupported:
+            self.fare.putMouseEventAbsolute(self.x, self.y, 0, 0, 0)
+            return
+        for _ in range(60):
+            self.kay(-60, -60)
+            time.sleep(0.012)
+        dx, dy = round(x * w / 1.4), round(y * h / 1.4)
+        while dx or dy:
+            a, b = min(dx, 40), min(dy, 40)
+            self.kay(a, b)
+            dx, dy = dx - a, dy - b
+            time.sleep(0.012)
 
     def kay(self, dx, dy):
         self.fare.putMouseEvent(dx, dy, 0, 0, 0)
 
     def dugme(self, bas):
-        if PS2:
+        if PS2 or not self.fare.absoluteSupported:
             self.fare.putMouseEvent(0, 0, 0, 0, int(bas))
         else:
             self.fare.putMouseEventAbsolute(self.x, self.y, 0, 0, int(bas))
@@ -266,8 +278,8 @@ class VBox:
             time.sleep(0.5)
 
     def durum(self):
-        s = self.vb("showvminfo", self.ad, "--machinereadable")
-        return s.split('VMState="')[1].split('"')[0]
+        s = self.vb("showvminfo", self.ad, "--machinereadable", sessiz=True)  # kapanirken kisa sure "kilitli" der
+        return s.split('VMState="')[1].split('"')[0] if 'VMState="' in s else "geciste"
 
     def kapandi_mi(self):
         return self.durum() == "poweroff"
@@ -285,7 +297,8 @@ class VBox:
             shutil.copy(g, f"{outdir}/{ad}-vboxlog.txt")
             if hata:
                 ilgili = [s for s in open(g, errors="replace") if any(
-                    k in s.lower() for k in ("usb", "hid", "mouse", "tablet", "ps2", "xhci", "reset", "pm1", "poweroff", "efi:"))]
+                    k in s.lower() for k in ("usb", "hid", "mouse", "tablet", "ps2", "xhci", "reset", "pm1", "poweroff", "efi:"))
+                    and "/PDM/" not in s and "ticks" not in s]
                 print("--- VBox.log (girdi ve guc satirlari)\n" + "".join(x[:200] for x in ilgili[-70:]))
         self.vb("unregistervm", self.ad, "--delete", sessiz=True)
 
@@ -361,8 +374,6 @@ def tikla(x=None, y=None):
     """x, y: piksel; bos ise bulundugu yere"""
     if x is not None:
         w, h = m.goruntu()[:2]
-        m.git(0.5, 0.5)
-        time.sleep(0.2)
         m.git(x / w, y / h)
         time.sleep(0.4)
     for bas in (True, False):
@@ -412,7 +423,7 @@ try:
     time.sleep(1.2 * m.yavas)
     kaydet("3-terminal")
 
-    if kilit[:2] == (1920, 1080) and not PS2 and fareli:
+    if kilit[:2] == (1920, 1080) and fareli and not (PS2 and not VBOX):
         spotlight("ekranlar")
         kaydet("4-ekranlar")
         tikla(812, 470)  # listenin ilk satiri: en buyuk cozunurluk
@@ -428,7 +439,7 @@ try:
 
     once = m.goruntu()
     if fareli:
-        if PS2:  # goreli fare: once sol ust koseye daya, sonra TALA menusune in (adim basina 1,4 piksel)
+        if PS2 and not VBOX:  # goreli fare: once sol ust koseye daya, sonra TALA menusune in
             for adim in [(-60, -60)] * 40 + [(8, 4)] * 2:
                 m.kay(*adim)
                 time.sleep(0.02)
