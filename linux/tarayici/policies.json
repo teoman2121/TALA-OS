@@ -1,0 +1,19 @@
+{
+  "policies": {
+    "DisableAppUpdate": true,
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DontCheckDefaultBrowser": true,
+    "NoDefaultBookmarks": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "RequestedLocales": ["tr", "en-US"],
+    "UserMessaging": { "ExtensionRecommendations": false, "FeatureRecommendations": false, "UrlbarInterventions": false, "SkipOnboarding": true, "MoreFromMozilla": false, "FirefoxLabs": false },
+    "FirefoxHome": { "Search": true, "TopSites": true, "SponsoredTopSites": false, "Highlights": false, "Pocket": false, "Stories": false, "SponsoredPocket": false, "SponsoredStories": false, "Snippets": false, "Locked": false },
+    "Bookmarks": [
+      { "Title": "AppImage uygulamaları", "URL": "https://appimage.github.io/apps/", "Placement": "toolbar" },
+      { "Title": "TALA-OS", "URL": "https://github.com/teoman2121/TALA-OS", "Placement": "toolbar" }
+    ]
+  }
+}

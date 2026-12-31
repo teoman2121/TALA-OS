@@ -1,0 +1,18 @@
+#!/bin/sh
+# TALA'nin acik/koyu gorunumunu ve vurgu rengini Linux uygulamalarina (GTK, Firefox, Qt) aktarir
+#   tala-tema koyu|acik RRGGBB
+set -eu
+k=$1 r=$2
+c="$HOME/.config"
+mkdir -p "$c/gtk-3.0" "$c/gtk-4.0"
+[ "$k" = koyu ] && { d=1 t=Adwaita-dark s=prefer-dark; } || { d=0 t=Adwaita s=default; }
+printf '[Settings]\ngtk-application-prefer-dark-theme=%s\ngtk-decoration-layout=close,minimize,maximize:\ngtk-font-name=Inter 10\ngtk-cursor-theme-name=TALA\ngtk-enable-animations=1\n' "$d" > "$c/gtk-3.0/settings.ini"
+cp "$c/gtk-3.0/settings.ini" "$c/gtk-4.0/settings.ini"
+sed "s/@VURGU@/#$r/g" "/usr/share/tala/gtk/gtk-$k.css" > "$c/gtk-3.0/gtk.css"
+cp "$c/gtk-3.0/gtk.css" "$c/gtk-4.0/gtk.css"
+g() { gsettings set "$@" 2>/dev/null || true; }
+g org.gnome.desktop.wm.preferences button-layout 'close,minimize,maximize:'
+g org.gnome.desktop.interface color-scheme "$s"
+g org.gnome.desktop.interface gtk-theme "$t"
+g org.gnome.desktop.interface font-name 'Inter 10'
+g org.gnome.desktop.interface cursor-theme TALA

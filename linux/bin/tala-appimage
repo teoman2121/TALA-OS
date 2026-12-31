@@ -1,0 +1,42 @@
+#!/bin/sh
+# AppImage yardimcisi
+#   tala-appimage bilgi <dosya> <onek>   ad ve ikonu <onek>.ad ve <onek>.ikon olarak cikarir; dosya CALISTIRILMAZ,
+#                                        icindeki dosya sistemi (squashfs) dogrudan okunur
+#   tala-appimage ac <dosya>             uygulamayi calistirir
+set -eu
+f=$2
+case $1 in
+bilgi)
+  t=$(mktemp -d)
+  trap 'rm -rf "${t:?}"' EXIT
+  # squashfs ELF'in hemen ardinda baslar: e_shoff + e_shentsize * e_shnum
+  sayi() { od -An -v -tu1 -j "$1" -N "$2" "$f" | awk '{ for (i = 1; i <= NF; i++) b[n++] = $i } END { v = 0; while (n) v = v * 256 + b[--n]; printf "%.0f", v }'; }
+  if [ "$(sayi 4 1)" = 2 ]; then o=$(( $(sayi 40 8) + $(sayi 58 2) * $(sayi 60 2) )); else o=$(( $(sayi 32 4) + $(sayi 46 2) * $(sayi 48 2) )); fi
+  unsquashfs -q -n -o "$o" -d "$t/m" "$f" '*.desktop' > /dev/null 2>&1 || true
+  m=$(ls "$t"/m/*.desktop 2>/dev/null | head -1)
+  alan() { sed -n "/^\[Desktop Entry\]/,/^\[/s/^$1=//p" "$m" | head -1; }
+  ad= ik=
+  if [ -n "$m" ]; then
+    ad=$(alan 'Name\[tr\]')
+    [ -n "$ad" ] || ad=$(alan Name)
+    ik=$(alan Icon)
+  fi
+  printf '%s\n' "$ad" > "$3.ad.yeni"
+  for s in "$ik.svg" "$ik.png" .DirIcon; do
+    rm -rf "${t:?}/s"
+    unsquashfs -q -n -follow-symlinks -o "$o" -d "$t/s" "$f" "$s" > /dev/null 2>&1 || true
+    [ -s "$t/s/$s" ] && tala-simge "$t/s/$s" "$3.ikon.yeni" 2>/dev/null && { mv "$3.ikon.yeni" "$3.ikon"; break; }
+  done
+  mv "$3.ad.yeni" "$3.ad"
+  ;;
+ac)
+  chmod +x "$f"
+  g="$HOME/TALA/Onbellek/gunluk.txt"
+  mkdir -p "${g%/*}"
+  # her arac takimi once Wayland'i, yoksa X11'i denesin
+  export GDK_BACKEND=wayland,x11 QT_QPA_PLATFORM='wayland;xcb' SDL_VIDEODRIVER=wayland,x11 ELECTRON_OZONE_PLATFORM_HINT=auto
+  [ -w /dev/fuse ] || export APPIMAGE_EXTRACT_AND_RUN=1
+  printf '=== %s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${f##*/}" >> "$g"
+  exec "$f" >> "$g" 2>&1
+  ;;
+esac

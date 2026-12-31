@@ -234,6 +234,8 @@ void k_dugme(int b, int bas) { printf("dugme %d %d\n", b, bas); }
 void k_teker(const KOlay *o, int ters) { printf("teker %g %d\n", o->y, ters); }
 void k_kisayol(int id, int t, int m) { printf("kisayol %d %d %d\n", id, t, m); }
 void k_menuleri_kapat(void) {}
+int k_surukleniyor(void) { return 0; }
+int k_uyanik(void) { return 0; }
 const unsigned *k_imlec(int *w, int *h, int *hx, int *hy, int *t) { *w = *h = *hx = *hy = *t = 0; return NULL; }
 static char pano[4096];
 void k_pano_yaz(const char *s) { snprintf(pano, sizeof pano, "%s", s); }

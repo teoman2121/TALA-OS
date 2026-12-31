@@ -1,4 +1,4 @@
-# Linux katmani: masaustunun Linux surumunu derler ve ekransiz dener
+# Linux katmani: masaustunun Linux surumunu derler ve gercek uygulamalarla ekransiz dener
 name: Linux
 on:
   push:
@@ -9,16 +9,33 @@ concurrency:
   group: linux-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  basliklar:
+  ekransiz:
     runs-on: ubuntu-24.04
     container: debian:trixie
     steps:
-      - run: |
+      - uses: actions/checkout@v4
+      - name: Paketler
+        run: |
           apt-get update -qq
-          apt-get install -y -qq --no-install-recommends libwlroots-0.18-dev > /dev/null
-          cd /usr/include/wlroots-0.18
-          for f in $(find wlr -name '*.h' | grep -vE 'vulkan|gles2|input_inhibit|tablet|touch|virtual|gamma|export|foreign|security|lease|transient|constraints|relative|idle_notify|output_power|ext_|screencopy|kde|legacy|matrix|region|box|edges|addon|transform'); do
-            echo "=====DOSYA $f"
-            sed -E ':a;s@/\*([^*]|\*[^/])*\*/@@g;ta' "$f" | awk '/\/\*/{c=1} !c{print} /\*\//{c=0}' | grep -v '^[[:space:]]*$'
-          done
-          pkg-config --modversion wlroots-0.18 wayland-server xkbcommon pixman-1
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git ca-certificates curl gcc libc6-dev pkg-config \
+            libwlroots-0.18-dev libxcb-icccm4-dev libxcb-ewmh-dev libgdk-pixbuf-2.0-dev librsvg2-common xwayland dbus-x11 dconf-gsettings-backend \
+            gsettings-desktop-schemas libglib2.0-bin adwaita-icon-theme fonts-inter fonts-dejavu-core fonts-noto-color-emoji gtk-3-examples xterm firefox-esr \
+            firefox-esr-l10n-tr squashfs-tools python3 imagemagick xkb-data libgl1 libegl1 libopengl0 > /dev/null
+      - name: Derle
+        run: ci/linux-derle.sh yapim
+      - name: Dene
+        run: |
+          install -m755 yapim/tala-ac yapim/tala-simge linux/bin/* /usr/local/bin/
+          ln -sf tala-ac /usr/local/bin/xdg-open
+          mkdir -p /usr/share/tala && cp assets/ASSETS.BIN /usr/share/tala/ && cp -R linux/tarayici linux/gtk /usr/share/tala/
+          cp linux/tarayici/tala-autoconfig.js /usr/lib/firefox-esr/defaults/pref/ && cp linux/tarayici/tala.cfg /usr/lib/firefox-esr/
+          mkdir -p /etc/firefox/policies && cp linux/tarayici/policies.json /etc/firefox/policies/
+          curl -fsSL -o /tmp/KeePassXC-2.7.9-x86_64.AppImage https://github.com/keepassxreboot/keepassxc/releases/download/2.7.9/KeePassXC-2.7.9-x86_64.AppImage
+          timeout 170 python3 ci/linux-dene.py yapim/tala goruntuler /tmp/KeePassXC-2.7.9-x86_64.AppImage
+      - name: Goruntuleri gonder
+        if: always()
+        run: |
+          [ -d goruntuler ] || exit 0
+          cd goruntuler && git init -q -b ekran-linux && git add -A
+          git -c user.name=CI -c user.email=ci@users.noreply.github.com commit -q -m "ekran goruntuleri ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ekran-linux

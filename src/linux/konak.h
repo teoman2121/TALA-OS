@@ -31,7 +31,8 @@ enum {
     KO_BILDIRIM, /* metin: baslik\ngovde */
     KO_PANO,     /* pano baska bir uygulamadan degisti */
     KO_BITTI,    /* id: k_baslat'taki numara, a: cikis kodu */
-    KO_EKRAN     /* ekran modlari degisti */
+    KO_EKRAN,    /* ekran modlari degisti */
+    KO_BIRAK     /* degistirici tuslarin hepsi birakildi */
 };
 enum { KM_SHIFT = 1, KM_CTRL = 2, KM_ALT = 4, KM_CMD = 8 };
 enum { KK_UST = 1, KK_ALT = 2, KK_SOL = 4, KK_SAG = 8 };
@@ -116,6 +117,8 @@ void k_dugme(int b, int basili);
 void k_kisayol(int id, int tus, int mod);           /* menuden: Linux girdi kodu ve KM_* */
 void k_teker(const KOlay *o, int ters);
 void k_menuleri_kapat(void);
+int k_surukleniyor(void);          /* bir uygulamadan oge surukleniyor */
+int k_uyanik(void);                /* video vb.: ekran koruyucu ve uyku beklesin */
 const unsigned *k_imlec(int *w, int *h, int *hx, int *hy, int *tur); /* NULL: TALA cizer (tur: CUR_*) */
 
 /* ---- pano, tema, ses ---- */

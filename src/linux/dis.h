@@ -595,6 +595,7 @@ static void konak_olaylari(void) {
             break;
         case KO_BITTI: dis_bitti(o.id, o.a); break;
         case KO_EKRAN: list_modes(); redraw_app(APP_SETTINGS); break;
+        case KO_BIRAK: if (panel_live(&switcher)) switcher_commit(); break;
         }
     }
 }
@@ -639,7 +640,9 @@ static void dis_esitle(u64 t) {
         if (w->hedef_t && t - w->hedef_t > 500000) dis_uygula(w, w->hedef.w, w->hedef.h - dis_y0(w));
     }
     k_klavye(hedef);
-    dis_imlec_ilet(drag.kind == 5 ? &wins[drag.win] : drag.kind ? NULL : dis_altta());
+    if (drag.kind == 5 && !k_surukleniyor()) dis_imlec_ilet(&wins[drag.win]);
+    else dis_imlec_ilet(drag.kind && drag.kind != 5 ? NULL : dis_altta());
+    if (k_uyanik()) last_input_us = t;
 
     for (int i = 0; i < APP_MAX; i++) /* acilan uygulamanin simgesi penceresi gelene kadar ziplar (en cok 20 sn) */
         if (acilan[i].t && !acilan[i].pencere) {
