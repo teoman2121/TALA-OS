@@ -249,6 +249,10 @@ static void boot_draw(int full) {
 }
 /* ilerleme cubugunu yumusakca hedefe getirir (gecen sure gercek bekleme icinde) */
 static void boot_to(float target, int ms) {
+#ifdef TALA_LINUX
+    target = 0.55f + target * 0.45f;
+    ms /= 5;
+#endif
     float from = boot_p;
     u64 t0 = now_us(), dur = ms * 1000ULL;
     for (;;) {
@@ -261,6 +265,10 @@ static void boot_to(float target, int ms) {
     boot_p = target;
     boot_draw(0);
 }
+
+#ifndef TALA_LINUX
+#include "yukleyici.h"
+#endif
 
 static void first_run_files(void) {
     fs_mkdir(u"\\TALA");
@@ -286,6 +294,8 @@ static void welcome_file(void) {
         u"  F3 / F4   Mission Control / Uygulamalar\n"
         u"  F12       Ekran resmi\n"
         u"  ⌘L        Ekranı kilitle\n\n"
+        u"Tarayıcı: Dock'taki küre simgesi.\n"
+        u"Linux uygulamaları: indirdiğiniz .AppImage dosyasını Finder'da çift tıklayın.\n"
         u"Çözünürlük: Sistem Ayarları > Ekranlar.\n"
         u"Notlar, ayarlar ve dosyalar diske kaydedilir.\n";
     static u8 b[2000];
@@ -530,7 +540,13 @@ STATUS efi_main(HANDLE image, SYSTAB *st) {
         con->Out(con, (CH *)u"\r\nTALA-OS: \\TALA\\SYS\\ASSETS.BIN okunamadi.\r\n");
         for (;;) BS->Stall(1000000);
     }
+#ifndef TALA_LINUX
     boot_draw(1);
+    linux_baslat(image);
+#else
+    boot_p = 0.55f; /* cubugun yarisini yukleyici doldurdu */
+    boot_draw(1);
+#endif
     u64 boot_start = now_us();
     boot_to(0.12f, 250);
 
@@ -582,7 +598,9 @@ STATUS efi_main(HANDLE image, SYSTAB *st) {
     dock_show = cfg.autohide ? 0 : 1;
     dock_layout();
     boot_to(1.0f, 300);
+#ifndef TALA_LINUX
     while (now_us() - boot_start < 2600000) BS->Stall(20000);
+#endif
 
     /* acilis ekranindan kilit ekranina capraz gecis */
     locked = 1;

@@ -71,6 +71,14 @@ long long k_oku(const char *yol, void *buf, k64 cap) {
     close(f);
     return (long long)n;
 }
+long long k_oku_son(const char *yol, void *buf, k64 cap) {
+    int f = open(yol, O_RDONLY | O_CLOEXEC);
+    if (f < 0) return -1;
+    off_t n = lseek(f, 0, SEEK_END);
+    ssize_t r = pread(f, buf, (size_t)cap, n > (off_t)cap ? n - (off_t)cap : 0);
+    close(f);
+    return r;
+}
 static int hepsini_yaz(int f, const char *p, k64 n) {
     while (n) {
         ssize_t r = write(f, p, n > 1 << 30 ? 1 << 30 : (size_t)n);

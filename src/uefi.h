@@ -41,10 +41,14 @@ typedef struct {
     STATUS (*SetTimer)(void *, u32, u64);
     STATUS (*WaitForEvent)(UINTN, void **, UINTN *);
     STATUS (*SignalEvent)(void *);
-    void *CloseEvent, *CheckEvent, *InstallPI, *ReinstallPI, *UninstallPI;
+    void *CloseEvent, *CheckEvent;
+    STATUS (*InstallPI)(HANDLE *, GUID *, u32, void *);
+    void *ReinstallPI, *UninstallPI;
     STATUS (*HandleProtocol)(HANDLE, GUID *, void **);
     void *Reserved, *RegisterPN, *LocateHandle, *LocateDevicePath, *InstallCT;
-    void *LoadImage, *StartImage, *Exit, *UnloadImage, *ExitBootServices, *GetNMC;
+    STATUS (*LoadImage)(u8, HANDLE, void *, void *, UINTN, HANDLE *);
+    STATUS (*StartImage)(HANDLE, UINTN *, CH **);
+    void *Exit, *UnloadImage, *ExitBootServices, *GetNMC;
     STATUS (*Stall)(UINTN);
     STATUS (*SetWatchdogTimer)(UINTN, u64, UINTN, CH *);
     STATUS (*ConnectController)(HANDLE, HANDLE *, void *, u8);

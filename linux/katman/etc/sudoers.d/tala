@@ -1,0 +1,1 @@
+tala ALL=(root) NOPASSWD: /usr/lib/tala/yonet

@@ -69,6 +69,7 @@ void k_yaz(const unsigned *px, int adim, int x, int y, int w, int h);
 typedef struct { char ad[256]; int dizin; k64 boy; int zaman[6]; } KDosya;
 int k_dosya(const char *yol, KDosya *out);
 long long k_oku(const char *yol, void *buf, k64 cap);
+long long k_oku_son(const char *yol, void *buf, k64 cap); /* dosyanin sonu */
 int k_kaydet(const char *yol, const void *veri, k64 n);
 int k_kopya(const char *a, const char *b);
 int k_tasi(const char *a, const char *b);

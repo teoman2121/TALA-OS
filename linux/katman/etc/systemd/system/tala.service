@@ -1,0 +1,28 @@
+[Unit]
+Description=TALA-OS masaustu
+After=systemd-user-sessions.service systemd-logind.service dbus.socket tala-disk.service
+Wants=dbus.socket systemd-logind.service tala-disk.service
+Conflicts=getty@tty1.service
+ConditionPathExists=/dev/tty0
+
+[Service]
+Type=simple
+User=tala
+PAMName=tala
+WorkingDirectory=/home/tala
+Environment=XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=TALA XDG_SESSION_CLASS=user
+ExecStart=/usr/lib/tala/oturum
+Restart=always
+RestartSec=1
+UtmpIdentifier=tty1
+UtmpMode=user
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+TimeoutStopSec=6
+
+[Install]
+WantedBy=graphical.target

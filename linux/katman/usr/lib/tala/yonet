@@ -1,0 +1,72 @@
+#!/bin/sh
+# Yonetici isleri (sudo ile): masaustu normal kullanicidir, bu birkac is disinda yetkisi yoktur.
+#   yonet guc kapat|yeniden|bios     yonet disk-ac     yonet diskler     yonet disk-kullan <aygit>     yonet takas
+set -eu
+ETIKET=TALA-VERI
+V=/run/tala/veri
+bagla() { # $1: veri bolumu -> kullanicinin klasoru
+  mkdir -p "$V"
+  mount -o noatime "$1" "$V"
+  if [ ! -d "$V/ev" ]; then mkdir "$V/ev"; cp -a /home/tala/. "$V/ev/"; chown tala:tala "$V/ev"; fi
+  mount --bind "$V/ev" /home/tala
+  echo disk > /run/tala/saklama
+}
+bos_disk() { # hic bolum ve dosya sistemi yoksa, bas ve son 1 MB sifirsa: 0
+  n=$(blockdev --getsize64 "$1")
+  [ "$n" -ge 2000000000 ] || return 1
+  [ -z "$(lsblk -nro TYPE "$1" | grep -v '^disk$' || true)" ] || return 1
+  [ -z "$(blkid -p -o value -s TYPE "$1" 2>/dev/null || true)" ] || return 1
+  [ "$({ head -c 1048576 "$1"; tail -c 1048576 "$1"; } | tr -d '\0' | wc -c)" -eq 0 ]
+}
+bicimlendir() { mkfs.ext4 -q -F -m 1 -L "$ETIKET" "$1"; udevadm settle -t 5 || true; }
+
+case ${1:-} in
+guc)
+  case ${2:-} in
+    kapat) systemctl poweroff ;;
+    yeniden) systemctl reboot ;;
+    bios) systemctl reboot --firmware-setup || systemctl reboot ;;
+  esac ;;
+takas)
+  modprobe zram || exit 0
+  k=$(awk '/^MemTotal/ {print int($2 * 0.75)}' /proc/meminfo)
+  echo zstd > /sys/block/zram0/comp_algorithm 2>/dev/null || true
+  echo "${k}K" > /sys/block/zram0/disksize
+  mkswap -q /dev/zram0 && swapon -p 100 /dev/zram0 ;;
+disk-ac)
+  mkdir -p /run/tala
+  echo gecici > /run/tala/saklama
+  b=$(blkid -L "$ETIKET" 2>/dev/null || true)
+  if [ -n "$b" ]; then bagla "$b"; exit 0; fi
+  # acilis ortami yazilabilir bir diskse (USB bellek, hazir disk) sonundaki bos alan dosyalara ayrilir:
+  # yalnizca TALA'nin kendi diski; baska disklere dokunulmaz
+  o=$(cat /run/tala/aygit 2>/dev/null || true)
+  [ -b "$o" ] || exit 0
+  d=$(lsblk -nro PKNAME "$o" | head -1)
+  d=/dev/${d:-${o##*/}}
+  [ "$(cat "/sys/block/${d##*/}/ro")" = 0 ] || exit 0
+  case ${d##*/} in sr*) exit 0 ;; esac
+  sfdisk -q --no-reread --relocate gpt-bak-std "$d" 2>/dev/null || true
+  bos=$(sfdisk -qF --bytes -o size "$d" 2>/dev/null | awk '$1+0 > m {m = $1+0} END {printf "%.0f", m}')
+  [ "${bos:-0}" -ge 1000000000 ] || exit 0
+  echo "type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=\"$ETIKET\"" | sfdisk -q --append --no-reread "$d" || exit 0
+  partx -u "$d" 2>/dev/null || true
+  udevadm settle -t 5 || true
+  b=$(lsblk -nrpo NAME,PARTLABEL "$d" | awk -v e="$ETIKET" '$2 == e {print $1}' | head -1)
+  [ -b "$b" ] || exit 0
+  bicimlendir "$b" && bagla "$b" ;;
+diskler) # masaustunun onerebilecegi bos diskler: "aygit boyut ad"
+  for d in $(lsblk -dnrpo NAME,TYPE | awk '$2 == "disk" {print $1}'); do
+    case $d in /dev/zram*|/dev/loop*) continue ;; esac
+    bos_disk "$d" && printf '%s %s %s\n' "$d" "$(blockdev --getsize64 "$d")" "$(lsblk -dnro MODEL "$d" | sed 's/\\x20/ /g')"
+  done
+  exit 0 ;;
+disk-kullan) # yalnizca tamamen bos bir disk
+  d=${2:-}
+  [ -b "$d" ] && bos_disk "$d" || { echo "disk bos degil" >&2; exit 3; }
+  echo "type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=\"$ETIKET\"" | sfdisk -q --label gpt "$d"
+  udevadm settle -t 5 || true
+  b=$(lsblk -nrpo NAME,TYPE "$d" | awk '$2 == "part" {print $1}' | head -1)
+  bicimlendir "$b" && bagla "$b" ;;
+*) echo "bilinmeyen is" >&2; exit 2 ;;
+esac

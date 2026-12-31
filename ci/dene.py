@@ -8,6 +8,8 @@ Kullanim: dene.py <mimari> <dosya.iso> <goruntu klasoru> [secenekler]
   --vbox=K   QEMU yerine VirtualBox; K ekran denetleyicisi: vboxvga | vboxsvga | vmsvga
   --kisa     yalnizca kilit ekranina kadar
   --olc      -DTALA_BENCH ile derlenmis surum: sonuc tablosunu bekler ve goruntusunu alir
+  --linux=A.AppImage,B.AppImage
+             Linux katmanli ISO: tarayici yerel bir sayfayi acar, AppImage'lari indirir, ikisi de calistirilir
 
 Sira: kilit ekrani gelir -> Enter ile oturum acilir -> Sistem Ayarlari'ndan cozunurluk degistirilir ->
 Spotlight'tan Terminal acilir, `sysinfo` calisir -> fareyle menu acilir -> Terminal'e `shutdown` yazilip onaylanir.
@@ -26,7 +28,8 @@ arch, iso, outdir = sys.argv[1], os.path.abspath(sys.argv[2]), os.path.abspath(s
 SEC = sys.argv[4:]
 USB, PS2, VIRTIO, KISA, OLC = ("--" + s in SEC for s in ("usb", "ps2", "virtio", "kisa", "olc"))
 VBOX = next((s.split("=")[1] for s in SEC if s.startswith("--vbox=")), None)
-ad = arch + "".join("-" + s.lstrip("-").replace("=", "-") for s in SEC if s != "--kisa")
+LINUX = next(([y for y in s.split("=")[1].split(",") if y] for s in SEC if s.startswith("--linux=")), None)
+ad = arch + "".join("-" + s.lstrip("-").replace("=", "-") for s in SEC if s != "--kisa" and not s.startswith("--linux")) + ("-linux" if LINUX is not None else "")
 os.makedirs(outdir, exist_ok=True)
 tmp = tempfile.mkdtemp()
 seri = f"{outdir}/{ad}-seri.txt"
@@ -98,7 +101,8 @@ class Qemu:
         else:
             sys.exit("bilinmeyen mimari")
         self.gunluk = f"{outdir}/{ad}-qemu.txt"
-        q += ["-m", "1024", "-display", "none", "-no-reboot", "-nic", "none", "-serial", f"file:{seri}",
+        ag = ["-nic", "user,model=virtio-net-pci", "-smp", "4"] if LINUX is not None else ["-nic", "none"]
+        q += ["-m", "1024" if LINUX is None else "3072", "-display", "none", "-no-reboot", *ag, "-serial", f"file:{seri}",
               "-qmp", f"unix:{tmp}/qmp,server=on,wait=off"]
         if VIRTIO:
             q += (["-vga", "none"] if x86 else []) + ["-device", "virtio-gpu-pci,xres=1920,yres=1080"]
@@ -365,9 +369,16 @@ def kaydet(ek):
     m.kaydet(f"{outdir}/{ad}-{ek}.png")
 
 
-def yazi(metin):
+# Turkce Q'da US dizilimindeki yeri farkli olan tuslar
+TRQ = {" ": ("spc",), ".": ("slash",), ":": ("shift", "slash"), "/": ("shift", "7"), "-": ("equal",), "_": ("shift", "equal"), "i": ("apostrophe",)}
+
+
+def yazi(metin, trq=False):
     for c in metin:
-        m.tus({" ": "spc"}.get(c, c))
+        if trq and c in TRQ:
+            m.tus(*TRQ[c])
+        else:
+            m.tus({" ": "spc"}.get(c, c))
 
 
 def tikla(x=None, y=None):
@@ -389,6 +400,93 @@ def spotlight(ne):
     bekle("arama sonucu", lambda g: fark(acik, g) > 0.002, 30)
     m.tus("ret")
     return bekle(ne, lambda g: fark(masa, g) > 0.01, 30)
+
+
+# ---------------------------------------------------------------- Linux katmani
+class Sunucu:
+    """sanal makineye deneme sayfasini ve AppImage'lari veren yerel web sunucusu (10.0.2.2:8000)"""
+    SAYFA = """<!doctype html><html lang=tr><meta charset=utf-8><title>TALA-OS deneme sayfasi</title>
+<body style="font:22px sans-serif;margin:60px"><h1>Tarayıcı çalışıyor</h1><p>Türkçe: ĞÜŞİÖÇ ğüşıöç · 日本語 · emoji 🙂</p>
+<p id=js>JavaScript kapalı</p><canvas id=c width=600 height=200></canvas>
+<script>js.textContent='JavaScript çalışıyor: '+navigator.userAgent;let x=c.getContext('2d');for(let i=0;i<60;i++){x.fillStyle=`hsl(${i*6} 80% 60%)`;
+x.fillRect(i*10,100-80*Math.sin(i/6),9,100)};fetch('/js-tamam')</script>"""
+
+    def __init__(self, dosyalar):
+        import http.server
+        import threading
+        istekler = self.istekler = []
+
+        class El(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):  # noqa: N802
+                yol = self.path.lstrip("/")
+                istekler.append(yol)
+                if yol in dosyalar:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/octet-stream")
+                    self.send_header("Content-Length", str(os.path.getsize(dosyalar[yol])))
+                    self.end_headers()
+                    with open(dosyalar[yol], "rb") as f:
+                        shutil.copyfileobj(f, self.wfile, 1 << 20)
+                    istekler.append(yol + " bitti")
+                    return
+                veri = Sunucu.SAYFA.encode() if not yol else b"tamam"
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(veri)))
+                self.end_headers()
+                self.wfile.write(veri)
+
+            def log_message(self, *a):
+                pass
+
+        s = http.server.ThreadingHTTPServer(("127.0.0.1", 8000), El)
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+
+    def bekle(self, istek, sure):
+        son = time.time() + sure * m.yavas
+        while time.time() < son:
+            if istek in self.istekler:
+                yaz("sunucu:", istek)
+                return
+            time.sleep(0.5)
+        kaydet("hata")
+        raise RuntimeError(f"tarayici istemedi: {istek} (gelenler: {self.istekler})")
+
+
+def adrese_git(adres):
+    m.tus("ctrl", "l")
+    time.sleep(0.5 * m.yavas)
+    yazi(adres, trq=True)
+    m.tus("ret")
+
+
+def linux_akisi():
+    adlar = [f"uyg{i + 1}.appimage" for i in range(len(LINUX))]  # kucuk harf: klavyeyle yazilabilsin
+    sunucu = Sunucu(dict(zip(adlar, LINUX)))
+    spotlight("tarayici")
+    time.sleep(6 * m.yavas)
+    kaydet("4-tarayici")
+    adrese_git("10.0.2.2:8000/")
+    sunucu.bekle("js-tamam", 40)
+    time.sleep(1.5 * m.yavas)
+    kaydet("5-sayfa")
+    for i, dosya in enumerate(adlar):
+        adrese_git("10.0.2.2:8000/" + dosya)
+        sunucu.bekle(dosya + " bitti", 60)
+        time.sleep(3 * m.yavas)
+        if not i:
+            kaydet("6-indirme")
+        once = spotlight(f"uyg{i + 1}")  # dosya bulunur, Enter ile acilir: onay penceresi
+        kaydet(f"7-onay{i + 1}")
+        m.tus("ret")
+        bekle(f"uygulama {i + 1}", lambda g: fark(once, g) > 0.12, 60)
+        time.sleep(4 * m.yavas)
+        kaydet(f"8-uygulama{i + 1}")
+    m.tus("f4")
+    time.sleep(1.5 * m.yavas)
+    kaydet("9-launchpad")
+    m.tus("esc")
+    time.sleep(1 * m.yavas)
 
 
 # ---------------------------------------------------------------- deneme
@@ -423,6 +521,9 @@ try:
     time.sleep(1.2 * m.yavas)
     kaydet("3-terminal")
 
+    if LINUX is not None:
+        linux_akisi()
+
     if kilit[:2] == (1920, 1080) and fareli and not (PS2 and not VBOX):
         spotlight("ekranlar")
         kaydet("4-ekranlar")
@@ -437,6 +538,8 @@ try:
         m.tus("meta_l", "w")
         time.sleep(1.5 * m.yavas)
 
+    if LINUX is not None:
+        spotlight("terminal")
     once = m.goruntu()
     if fareli:
         if PS2 and not VBOX:  # goreli fare: once sol ust koseye daya, sonra TALA menusune in

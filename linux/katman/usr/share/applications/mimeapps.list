@@ -1,0 +1,10 @@
+[Default Applications]
+inode/directory=tala-ac.desktop
+text/html=tala-ac.desktop
+text/plain=tala-ac.desktop
+application/pdf=tala-ac.desktop
+x-scheme-handler/http=tala-ac.desktop
+x-scheme-handler/https=tala-ac.desktop
+application/vnd.appimage=tala-ac.desktop
+image/png=tala-ac.desktop
+image/jpeg=tala-ac.desktop

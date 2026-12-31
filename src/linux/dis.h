@@ -18,7 +18,7 @@ static const char *ch_u8(const CH *s) { /* donen metin sonraki dort cagriya kada
 }
 
 /* ================= uygulamalar: tarayici ve \Uygulamalar'daki AppImage'lar ================= */
-static const CH UYG_DIR[] = u"\\Uygulamalar", UYG_ONBELLEK[] = u"\\TALA\\Onbellek";
+static const CH UYG_DIR[] = u"\\Uygulamalar", UYG_ONBELLEK[] = u"\\TALA\\Onbellek", GUNLUK[] = u"\\TALA\\Onbellek\\gunluk.txt";
 static struct { CH ad[64], dosya[96]; u32 anahtar; u32 *ikon; int soruldu; } duy[NDUY];
 static struct { u64 t; int pencere; } acilan[APP_MAX]; /* baslatildi, ilk penceresi bekleniyor */
 enum { NO_BILGI = 1000, NO_ARAC = 2000 };               /* k_baslat: ad/ikon cikarma ve yardimci komutlar */
@@ -282,7 +282,7 @@ static void dis_yeni(int id) {
     win_buffer(w);
     dis_bilgi(w);
     if (!b.sabit && (w->f.w > mw || w->f.h > mh))
-        dis_boyutlandir(w, rect_(8, MENU_H + 8, imin(w->f.w, mw), imin(w->f.h, mh)), 0);
+        dis_boyutlandir(w, rect_(imax((W - w->f.w) / 2, 8), MENU_H + 8, imin(w->f.w, mw), imin(w->f.h, mh)), 0);
     acilan[app].pencere = 1;
     acilan[app].t = 0;
     k_konum(id, w->f.x, w->f.y + y0);
@@ -541,8 +541,20 @@ static void dis_bitti(int no, int kod) {
     acilan[no].t = 0;
     if (!kod) return; /* pencere acmadan basariyla bitti (ornegin acik uygulamaya sekme ekledi) */
     CH m[300];
-    if (kod == 127) scpy(m, u"Program bulunamadı veya çalıştırılamadı.", 300);
-    else fmt(m, 300, u"Uygulama pencere açmadan kapandı (hata kodu %d). Dosya bozuk olabilir ya da gerekli bir bileşen eksiktir. Ayrıntı: Terminal'de \"gunluk\".", kod);
+    static u8 g[2048];
+    CH son[200] = {0};
+    int n = 0;
+    if (no >= APP_COUNT) { /* uygulamanin yazdigi son satir: eksik kitaplik adi vb. */
+        k64 boy = 0;
+        fs_stat(GUNLUK, &boy, NULL, NULL);
+        n = (int)k_oku_son(fs_yol(GUNLUK), g, sizeof g - 1);
+        while (n > 0 && g[n - 1] <= ' ') n--;
+        g[imax(n, 0)] = 0;
+        int b = n;
+        while (b > 0 && g[b - 1] != '\n') b--;
+        if (n > 0 && g[b] != '=') u8_ch(son, (char *)g + b, 180);
+    }
+    fmt(m, 300, u"Uygulama pencere açmadan kapandı (kod %d).%s%s", kod, son[0] ? u"\n" : u"", son);
     alert(APPS[no].icon, APPS[no].name, m, u"Tamam", NULL, NULL, NULL);
 }
 static void konak_olaylari(void) {

@@ -1,0 +1,46 @@
+#!/bin/busybox sh
+# TALA-OS acilisi: ortami (CD, USB bellek ya da disk) bulur, salt okunur koku baglar, sistemi baslatir
+/bin/busybox --install -s /bin
+export PATH=/bin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+yukle() { find /sys/devices -name modalias -exec cat {} + 2>/dev/null | sort -u | xargs modprobe -a -q -b 2>/dev/null; }
+dur() {
+  dmesg -n 7
+  printf '\n\n  TALA-OS baslatilamadi: %s\n  Kabuk acildi; "reboot -f" yeniden baslatir.\n\n' "$1" > /dev/console
+  exec sh < /dev/console > /dev/console 2>&1
+}
+modprobe -a loop squashfs overlay isofs vfat nls_cp437 nls_ascii nls_utf8 sd_mod sr_mod usb_storage uas 2>/dev/null
+bul() {
+  # bolumler diskin tamamindan once: disk baglanirsa cekirdek diger bolumlerini kullandirmaz
+  for a in /dev/sr* /dev/sd*[0-9] /dev/vd*[0-9] /dev/nvme*n*p* /dev/mmcblk*p* /dev/sd[a-z] /dev/vd[a-z] /dev/nvme*n[0-9]; do
+    [ -b "$a" ] || continue
+    for t in iso9660 vfat; do
+      mount -t $t -o ro "$a" /ortam 2>/dev/null || continue
+      [ -f /ortam/TALA/LINUX/KOK.SQFS ] && { aygit=$a; return 0; }
+      umount /ortam
+    done
+  done
+  return 1
+}
+i=0
+yukle
+until bul; do
+  i=$((i + 1))
+  [ $i -gt 150 ] && dur "acilis ortami bulunamadi"
+  sleep 0.2
+  yukle
+done
+l=/ortam/TALA/LINUX
+mount -t squashfs -o ro,loop $l/KOK.SQFS /k1 || dur "KOK.SQFS baglanamadi"
+mount -t squashfs -o ro,loop $l/TALA.SQFS /k2 || dur "TALA.SQFS baglanamadi"
+mount -t tmpfs -o mode=755,size=60% ust /ust
+mkdir /ust/u /ust/i
+mount -t overlay -o lowerdir=/k2:/k1,upperdir=/ust/u,workdir=/ust/i tala /yeni || dur "kok birlestirilemedi"
+mount -t tmpfs -o mode=755,nosuid,nodev run /yeni/run
+mkdir -p /yeni/run/tala/ortam /yeni/run/tala/k1 /yeni/run/tala/k2 /yeni/run/tala/ust
+echo "$aygit" > /yeni/run/tala/aygit
+for d in ortam k1 k2 ust; do mount --move /$d /yeni/run/tala/$d; done
+for d in dev proc sys; do mount --move /$d /yeni/$d; done
+exec switch_root /yeni /sbin/init

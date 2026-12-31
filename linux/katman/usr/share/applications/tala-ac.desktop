@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=TALA-OS
+Exec=tala-ac %u
+NoDisplay=true
+MimeType=inode/directory;text/html;text/plain;application/pdf;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/file;application/vnd.appimage;image/png;image/jpeg;

@@ -1,0 +1,13 @@
+[Unit]
+Description=TALA-OS kullanici dosyalarinin diski
+DefaultDependencies=no
+After=systemd-udevd.service local-fs.target
+Before=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/tala/yonet disk-ac
+
+[Install]
+WantedBy=graphical.target

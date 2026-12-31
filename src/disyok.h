@@ -1,5 +1,5 @@
 /* Linux katmani calismiyorken (hafif kip): tarayici ve AppImage neden acilmiyor, anlatilir */
-static const CH *linux_neden = u"Tarayıcı ve AppImage uygulamaları TALA-OS'un Linux katmanında çalışır; bu açılışta o katman yüklenmedi.";
+static CH linux_neden[300] = u"Tarayıcı ve AppImage uygulamaları TALA-OS'un Linux katmanında çalışır; bu açılışta o katman yüklenmedi.";
 
 static void linux_yok(int ic, const CH *ad) { alert(ic, ad, linux_neden, u"Tamam", NULL, NULL, NULL); }
 static void tarayici_ac(const CH *arg) { (void)arg; linux_yok(IC_BROWSER, u"Tarayıcı açılamıyor"); }

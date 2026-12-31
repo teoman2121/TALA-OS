@@ -1,0 +1,12 @@
+[Unit]
+Description=Sikistirilmis bellek (zram): az bellekli makinelerde tarayici rahat calissin
+DefaultDependencies=no
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/tala/yonet takas
+
+[Install]
+WantedBy=graphical.target

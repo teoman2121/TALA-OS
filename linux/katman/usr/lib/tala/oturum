@@ -1,0 +1,10 @@
+#!/bin/sh
+# Masaustu oturumu: ortam degiskenleri ve TALA
+export LANG=tr_TR.UTF-8 HOME=/home/tala
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
+export WLR_RENDERER=pixman XCURSOR_THEME=TALA XCURSOR_SIZE=24
+# 3B hizlandirma yoksa OpenGL isteyen uygulamalar yazilim cizicisini kullanir
+[ -e /dev/dri/renderD128 ] || export LIBGL_ALWAYS_SOFTWARE=1
+cd "$HOME" || exit 1
+exec /usr/lib/tala/tala
