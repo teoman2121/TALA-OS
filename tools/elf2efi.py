@@ -20,7 +20,8 @@ def convert(src, dst):
         sys.exit("kucuk endian ELF bekleniyordu")
     is64 = d[4] == 2
     etype, emach = struct.unpack_from("<HH", d, 16)
-    if etype != 3 or emach not in MACH:
+    # GNU ld, ilk bolumu 0'dan baslamayan PIE'nin turunu ET_EXEC (2) yazar; asil olcut asagidaki tablo
+    if etype not in (2, 3) or emach not in MACH:
         sys.exit(f"desteklenmeyen ELF: tur {etype}, makine {emach}")
     machine, relative = MACH[emach]
     if is64:
@@ -76,6 +77,8 @@ def convert(src, dst):
             if info & 0xFF != relative:
                 sys.exit(f"desteklenmeyen yer degistirme {info & 0xFF} @ {where:#x} (sembol {info >> 8})")
             relocs.append((where, kind))
+    if not relocs:
+        sys.exit("yer degistirme tablosu yok: dosya konumdan bagimsiz (PIE) baglanmamis")
     write_pe(dst, machine, image, sections, entry, relocs)
 
 

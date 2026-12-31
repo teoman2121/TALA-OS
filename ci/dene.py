@@ -200,11 +200,22 @@ def ascii(g, en=96, boy=30):
         print("|" + satir + "|")
 
 
+def acilmadi():
+    """aygit yazilimi acilacak program bulamayip kabuga/menuye mi dustu"""
+    try:
+        s = open(seri, errors="replace").read()
+    except OSError:
+        return False
+    return "UEFI Interactive Shell" in s or "No bootable option" in s
+
+
 def bekle(ne, kosul, sure, aralik=1.0):
     son = time.time() + sure
     onceki, haber = None, time.time() + 20
     while time.time() < son:
         g = goruntu()
+        if acilmadi():
+            break
         if time.time() > haber:
             haber = time.time() + 20
             renk = ornek(g)
@@ -217,7 +228,7 @@ def bekle(ne, kosul, sure, aralik=1.0):
         time.sleep(aralik)
     kaydet("hata")
     ascii(goruntu())
-    raise RuntimeError(f"zaman asimi: {ne}")
+    raise RuntimeError("aygit yazilimi ISO'yu acamadi" if acilmadi() else f"zaman asimi: {ne}")
 
 
 yaz("KVM:", "var" if kvm else "yok")

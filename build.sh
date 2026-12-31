@@ -7,14 +7,10 @@ rm -rf build out
 mkdir -p build/esp/EFI/BOOT build/esp/TALA/SYS out
 
 clang -O2 -fobjc-arc tools/mkassets.m -o build/mkassets \
-  -framework AppKit -framework CoreText -framework ImageIO -framework UniformTypeIdentifiers
-build/mkassets build/esp/TALA/SYS
+  -framework AppKit -framework CoreText -framework ImageIO -framework UniformTypeIdentifiers -framework CoreImage
+build/mkassets build/esp/TALA/SYS account-url.txt
 
-clang -target aarch64-pc-windows-msvc -ffreestanding -fno-stack-protector -fshort-wchar \
-  -fno-builtin -fno-math-errno -mno-stack-arg-probe -mstrict-align -O3 \
-  -Wall -Wno-unused-function -Wno-unused-const-variable -Wno-unused-variable -Wno-missing-braces \
-  -Isrc -c src/os.c -o build/os.obj
-python3 tools/pelink.py build/os.obj build/esp/EFI/BOOT/BOOTAA64.EFI
+ci/derle.sh aarch64 build/esp/EFI/BOOT/BOOTAA64.EFI
 mv build/esp/EFI/BOOT/BOOTAA64.EFI.map build/   # hata adreslerini cozmek icin
 printf 'fs0:\\EFI\\BOOT\\BOOTAA64.EFI\r\n' > build/esp/startup.nsh
 xattr -cr build/esp 2>/dev/null || true

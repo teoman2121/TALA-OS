@@ -13,11 +13,7 @@ cp assets/ASSETS.BIN build-open/esp/TALA/SYS/
 cp assets/FONTS.txt build-open/esp/TALA/SYS/FONTS.TXT
 cp assets/OFL.txt build-open/esp/TALA/SYS/OFL.TXT
 
-clang -target aarch64-pc-windows-msvc -ffreestanding -fno-stack-protector -fshort-wchar \
-  -fno-builtin -fno-math-errno -mno-stack-arg-probe -mstrict-align -O3 \
-  -Wall -Wno-unused-function -Wno-unused-const-variable -Wno-unused-variable -Wno-missing-braces \
-  -Isrc -c src/os.c -o build-open/os.obj
-python3 tools/pelink.py build-open/os.obj build-open/esp/EFI/BOOT/BOOTAA64.EFI
+ci/derle.sh aarch64 build-open/esp/EFI/BOOT/BOOTAA64.EFI
 mv build-open/esp/EFI/BOOT/BOOTAA64.EFI.map build-open/
 printf 'fs0:\\EFI\\BOOT\\BOOTAA64.EFI\r\n' > build-open/esp/startup.nsh
 xattr -cr build-open/esp 2>/dev/null || true
