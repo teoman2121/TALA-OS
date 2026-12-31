@@ -1,0 +1,94 @@
+name: VirtualBox
+
+# x86_64 ve i686 ISO'larını gerçek VirtualBox'ta açar (üç ekran denetleyicisi, USB tablet ve PS/2 fare).
+# ARM64 sürümü Apple Silicon'da elle denenir: GitHub'ın makinelerinde ARM için VirtualBox çalışmaz.
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/vbox.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vbox:
+    name: ${{ matrix.arch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, i686]
+    steps:
+      - uses: actions/checkout@v7
+      - name: VirtualBox kur
+        run: |
+          . /etc/os-release
+          curl -fsSL https://www.virtualbox.org/download/oracle_vbox_2016.asc | sudo gpg --dearmor -o /usr/share/keyrings/vbox.gpg
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/vbox.gpg] https://download.virtualbox.org/virtualbox/debian $VERSION_CODENAME contrib" |
+            sudo tee /etc/apt/sources.list.d/virtualbox.list
+          sudo apt-get update -qq
+          p=$(apt-cache search '^virtualbox-7\.' | awk '{print $1}' | sort -V | tail -1)
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "linux-headers-$(uname -r)" "$p" \
+            clang dosfstools mtools xorriso python3-pil > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
+          sudo rmmod kvm_amd kvm_intel kvm 2>/dev/null || true
+          sudo modprobe vboxdrv || { sudo /sbin/vboxconfig; sudo modprobe vboxdrv; }
+          VBoxManage --version
+          ls /usr/lib/virtualbox/sdk/installer /usr/lib/virtualbox/sdk/installer/* | head -20 || true
+          python3 -c "import vboxapi" 2>/dev/null ||
+            for d in /usr/lib/virtualbox/sdk/installer/python /usr/lib/virtualbox/sdk/installer; do
+              [ -f "$d/vboxapisetup.py" ] || [ -f "$d/setup.py" ] || continue
+              sudo cp -r "$d/vboxapi" /usr/lib/python3/dist-packages/ 2>/dev/null ||
+                sudo cp -r "$d"/src/vboxapi /usr/lib/python3/dist-packages/ 2>/dev/null || true
+            done
+      - name: Derle
+        run: |
+          mkdir -p out
+          ci/derle.sh ${{ matrix.arch }} out/boot.efi
+          ci/iso.sh ${{ matrix.arch }} out/boot.efi out/t.iso
+      - name: Dene
+        env:
+          VBOX_INSTALL_PATH: /usr/lib/virtualbox
+          VBOX_PROGRAM_PATH: /usr/lib/virtualbox
+          VBOX_SDK_PATH: /usr/lib/virtualbox/sdk
+          PYTHONPATH: /usr/lib/virtualbox/sdk/bindings/xpcom/python:/usr/lib/virtualbox
+        run: |
+          kaldi=0
+          for s in "--vbox=vboxsvga" "--vbox=vmsvga" "--vbox=vboxvga --ps2"; do
+            echo "::group::$s"
+            python3 ci/dene.py ${{ matrix.arch }} out/t.iso out/ekran $s || kaldi=1
+            echo "::endgroup::"
+          done
+          exit $kaldi
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: vbox-${{ matrix.arch }}
+          path: out/ekran
+
+  ekran:
+    needs: vbox
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: vbox-*
+          merge-multiple: true
+          path: g
+      - name: Görüntüleri gönder
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir dal && cd dal
+          find ../g -name '*.png' -exec cp {} . \;
+          ls -l
+          git init -q -b ekran-vbox
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "VirtualBox denemesi ekran görüntüleri (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" ekran-vbox
