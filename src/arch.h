@@ -53,8 +53,7 @@ static inline u64 cycles(void) {
 
 /* islemci adi: Hakkinda ve Terminal icin */
 static void cpu_name(CH *out, int cap) {
-    const char *s = NULL;
-    char brand[49];
+    const CH *s = NULL;
 #if defined(__aarch64__) || defined(__arm__)
     u32 midr;
 #if defined(__aarch64__)
@@ -65,33 +64,33 @@ static void cpu_name(CH *out, int cap) {
     __asm__ volatile("mrc p15, 0, %0, c0, c0, 0" : "=r"(midr));
 #endif
     u32 impl = midr >> 24, part = (midr >> 4) & 0xFFF;
-    if (impl == 0x61) s = "Apple Silicon (sanal)";
+    if (impl == 0x61) s = u"Apple Silicon (sanal)";
     else if (impl == 0x41) {
-        s = part == 0xD03 ? "ARM Cortex-A53" : part == 0xD07 ? "ARM Cortex-A57" : part == 0xD08 ? "ARM Cortex-A72"
-            : part == 0xD0B ? "ARM Cortex-A76" : part == 0xC0F ? "ARM Cortex-A15" : part == 0xC07 ? "ARM Cortex-A7"
-            : "ARM islemci";
-    } else s = "ARM islemci";
-    (void)brand;
+        s = part == 0xD03 ? u"ARM Cortex-A53" : part == 0xD07 ? u"ARM Cortex-A57" : part == 0xD08 ? u"ARM Cortex-A72"
+            : part == 0xD0B ? u"ARM Cortex-A76" : part == 0xC0F ? u"ARM Cortex-A15" : part == 0xC07 ? u"ARM Cortex-A7"
+            : u"ARM işlemci";
+    } else s = u"ARM işlemci";
 #elif defined(__x86_64__) || defined(__i386__)
+    static CH brand[49];
     u32 a, b, c, d;
     __asm__ volatile("cpuid" : "=a"(a), "=b"(b), "=c"(c), "=d"(d) : "a"(0x80000000u));
     if (a >= 0x80000004u) {
-        u32 *p = (u32 *)brand;
-        for (u32 leaf = 0x80000002u; leaf <= 0x80000004u; leaf++, p += 4)
-            __asm__ volatile("cpuid" : "=a"(p[0]), "=b"(p[1]), "=c"(p[2]), "=d"(p[3]) : "a"(leaf));
-        brand[48] = 0;
+        u32 r[12];
+        for (u32 i = 0; i < 3; i++)
+            __asm__ volatile("cpuid" : "=a"(r[i * 4]), "=b"(r[i * 4 + 1]), "=c"(r[i * 4 + 2]), "=d"(r[i * 4 + 3])
+                             : "a"(0x80000002u + i));
+        for (int i = 0; i < 48; i++) brand[i] = (CH)(r[i / 4] >> (i % 4 * 8) & 0x7F);
         s = brand;
         while (*s == ' ') s++;
-    } else s = "x86 islemci";
+    }
+    if (!s || !*s) s = u"x86 işlemci";
 #elif defined(__riscv)
-    s = "RISC-V islemci";
-    (void)brand;
+    s = u"RISC-V işlemci";
 #else
-    s = "LoongArch islemci";
-    (void)brand;
+    s = u"LoongArch işlemci";
 #endif
     int k = 0;
-    while (*s && k < cap - 1) out[k++] = (CH)*s++;
+    for (; *s && k < cap - 1; s++) out[k++] = *s;
     out[k] = 0;
 }
 

@@ -54,8 +54,10 @@ jobs:
           ci/iso.sh ${{ matrix.arch }} out/boot.efi out/TALA-OS-${{ matrix.ad }}.iso
       - name: CD olarak aç ve dene
         run: python3 ci/dene.py ${{ matrix.arch }} out/TALA-OS-${{ matrix.ad }}.iso out/ekran
-      - name: USB bellek olarak aç
-        run: python3 ci/dene.py ${{ matrix.arch }} out/TALA-OS-${{ matrix.ad }}.iso out/ekran --usb --kisa
+      - name: USB bellek olarak aç, dosya yaz
+        run: python3 ci/dene.py ${{ matrix.arch }} out/TALA-OS-${{ matrix.ad }}.iso out/ekran --usb
+      - name: Virtio ekran kartıyla dene (1920 × 1080)
+        run: python3 ci/dene.py ${{ matrix.arch }} out/TALA-OS-${{ matrix.ad }}.iso out/ekran --virtio
       - name: PS/2 fareyle dene
         if: matrix.arch == 'x86_64' || matrix.arch == 'i686'
         run: python3 ci/dene.py ${{ matrix.arch }} out/TALA-OS-${{ matrix.ad }}.iso out/ekran --ps2
