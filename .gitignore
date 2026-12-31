@@ -1,0 +1,12 @@
+build/
+build-bench/
+build-open/
+out/
+out-bench/
+*.zip
+*.vdi
+*.iso
+*.img
+.DS_Store
+# Apple gorselleri iceren ekran goruntuleri depoya girmez
+ana-ekran.png
