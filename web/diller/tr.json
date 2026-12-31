@@ -4,7 +4,7 @@
 "titleH": "TALA Hesabı",
 "descH": "TALA Hesabı girişi. Şu anda bulut yok, yalnızca giriş var.",
 "nav": ["Özellikler", "Uygulamalar", "Güvenlik", "İndir", "Giriş Yap", "Dil", "Sayfa"],
-"hero": ["UEFI'den doğrudan açılan Türkçe masaüstü. Menü çubuğu, Dock, pencereler ve 16 uygulama.", "Özellikleri gör ›", "Sürüm 2.1 · ARM64 · VirtualBox · 1920 × 1080'de açılır", "TALA-OS masaüstünün temsili çizimi: menü çubuğu, Sistem Ayarları penceresi ve Dock", "Temsili çizim."],
+"hero": ["UEFI'den doğrudan açılan Türkçe masaüstü. Menü çubuğu, Dock, pencereler ve 16 uygulama.", "Özellikleri gör ›", "Sürüm 2.2 · ARM64 · VirtualBox · 1920 × 1080'de açılır", "TALA-OS masaüstünün temsili çizimi: menü çubuğu, Sistem Ayarları penceresi ve Dock", "Temsili çizim."],
 "desk": ["Masaüstü", "Fareyle ya da klavyeyle kullanılan, alışık olduğunuz düzen."],
 "cards": [["Menü çubuğu", "Açık uygulamaya göre değişen menüler, saat, Denetim Merkezi, Spotlight ve klavye dili."], ["Dock", "Büyüteç efekti, otomatik gizleme, açık uygulama noktaları, küçültülen pencereler ve Çöp Sepeti."], ["Pencereler", "Açılma, kapanma ve büyütme animasyonları. Genie veya ölçek efektiyle küçültme."], ["Mission Control", "Tüm pencereleri bir arada görün. <kbd>⌘Tab</kbd> ile uygulama değiştirin."], ["Spotlight", "Uygulama, dosya ve ayar arayın. İşlemi yazın, sonucu hemen görün."], ["Denetim ve Bildirim Merkezi", "Koyu mod, parlaklık, gece ışığı, rahatsız etme ve bildirimler."], ["Çözünürlük", "VirtualBox'ta 1024 × 768'den 2560 × 1440'a. 15 saniyede onaylamazsanız eskisine döner."], ["Ekran", "Sıcak köşeler, ekran koruyucu, uyku, ekran resmi ve 7 duvar kâğıdı."]],
 "appsLead": "16 uygulama sistemle birlikte gelir.",

@@ -4,7 +4,7 @@
 "titleH": "Conta TALA",
 "descH": "Login da conta TALA. Ainda não há nuvem, só o login.",
 "nav": ["Recursos","Apps","Segurança","Baixar","Entrar","Idioma","Página"],
-"hero": ["Uma área de trabalho em turco que inicia direto do UEFI. Barra de menus, Dock, janelas e 16 apps.","Ver os recursos ›","Versão 2.1 · ARM64 · VirtualBox · inicia em 1920 × 1080","Ilustração da área de trabalho do TALA-OS: barra de menus, janela de Ajustes do Sistema e Dock","Ilustração."],
+"hero": ["Uma área de trabalho em turco que inicia direto do UEFI. Barra de menus, Dock, janelas e 16 apps.","Ver os recursos ›","Versão 2.2 · ARM64 · VirtualBox · inicia em 1920 × 1080","Ilustração da área de trabalho do TALA-OS: barra de menus, janela de Ajustes do Sistema e Dock","Ilustração."],
 "desk": ["Mesa","Uma organização familiar, com mouse ou teclado."],
 "cards": [["Barra de menus","Menus que acompanham o app ativo, relógio, Central de Controle, Spotlight e idioma do teclado."],["Dock","Ampliação, ocultação automática, pontos de apps abertos, janelas minimizadas e o Lixo."],["Janelas","Animações ao abrir, fechar e ampliar. Minimize com efeito gênio ou escala."],["Mission Control","Todas as janelas de uma vez. Troque de app com <kbd>⌘Tab</kbd>."],["Spotlight","Busque apps, arquivos e ajustes. Digite uma conta e veja o resultado na hora."],["Controle e Notificações","Modo escuro, brilho, luz noturna, Não Perturbe e notificações."],["Resolução","De 1024 × 768 a 2560 × 1440 no VirtualBox. Sem confirmação em 15 segundos, volta a anterior."],["Tela","Cantos de atalho, protetor de tela, repouso, capturas e 7 imagens de fundo."]],
 "appsLead": "16 apps acompanham o sistema.",

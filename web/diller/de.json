@@ -4,7 +4,7 @@
 "titleH": "TALA-Account",
 "descH": "Anmeldung beim TALA-Account. Noch keine Cloud, nur die Anmeldung.",
 "nav": ["Funktionen","Apps","Sicherheit","Download","Anmelden","Sprache","Seite"],
-"hero": ["Ein türkischer Desktop, der direkt aus UEFI startet. Menüleiste, Dock, Fenster und 16 Apps.","Funktionen ansehen ›","Version 2.1 · ARM64 · VirtualBox · startet in 1920 × 1080","Illustration des TALA-OS-Desktops: Menüleiste, Fenster der Systemeinstellungen und Dock","Illustration."],
+"hero": ["Ein türkischer Desktop, der direkt aus UEFI startet. Menüleiste, Dock, Fenster und 16 Apps.","Funktionen ansehen ›","Version 2.2 · ARM64 · VirtualBox · startet in 1920 × 1080","Illustration des TALA-OS-Desktops: Menüleiste, Fenster der Systemeinstellungen und Dock","Illustration."],
 "desk": ["Schreibtisch","Ein vertrauter Aufbau, bedienbar mit Maus oder Tastatur."],
 "cards": [["Menüleiste","Menüs passend zur aktiven App, Uhr, Kontrollzentrum, Spotlight und Tastatursprache."],["Dock","Vergrößerung, automatisches Ausblenden, Punkte für offene Apps, minimierte Fenster und der Papierkorb."],["Fenster","Animationen beim Öffnen, Schließen und Zoomen. Minimieren mit Genie- oder Skaliereffekt."],["Mission Control","Alle Fenster auf einen Blick. Mit <kbd>⌘Tab</kbd> zwischen Apps wechseln."],["Spotlight","Apps, Dateien und Einstellungen suchen. Rechnung eintippen, Ergebnis sofort sehen."],["Kontroll- und Mitteilungszentrale","Dunkelmodus, Helligkeit, Nachtlicht, Nicht stören und Mitteilungen."],["Auflösung","In VirtualBox von 1024 × 768 bis 2560 × 1440. Ohne Bestätigung innerhalb von 15 Sekunden wird zurückgestellt."],["Bildschirm","Aktive Ecken, Bildschirmschoner, Ruhezustand, Bildschirmfotos und 7 Hintergrundbilder."]],
 "appsLead": "16 Apps gehören zum System.",

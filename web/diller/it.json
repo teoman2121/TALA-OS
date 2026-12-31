@@ -4,7 +4,7 @@
 "titleH": "Account TALA",
 "descH": "Accesso all’account TALA. Ancora nessun cloud, solo l’accesso.",
 "nav": ["Funzioni","App","Sicurezza","Scarica","Accedi","Lingua","Pagina"],
-"hero": ["Una scrivania in turco che si avvia direttamente da UEFI. Barra dei menu, Dock, finestre e 16 app.","Scopri le funzioni ›","Versione 2.1 · ARM64 · VirtualBox · si avvia a 1920 × 1080","Illustrazione della scrivania di TALA-OS: barra dei menu, finestra Impostazioni di Sistema e Dock","Illustrazione."],
+"hero": ["Una scrivania in turco che si avvia direttamente da UEFI. Barra dei menu, Dock, finestre e 16 app.","Scopri le funzioni ›","Versione 2.2 · ARM64 · VirtualBox · si avvia a 1920 × 1080","Illustrazione della scrivania di TALA-OS: barra dei menu, finestra Impostazioni di Sistema e Dock","Illustrazione."],
 "desk": ["Scrivania","Una disposizione familiare, con mouse o tastiera."],
 "cards": [["Barra dei menu","Menu che seguono l’app attiva, orologio, Centro di Controllo, Spotlight e lingua della tastiera."],["Dock","Ingrandimento, scomparsa automatica, punti delle app aperte, finestre ridotte e il Cestino."],["Finestre","Animazioni di apertura, chiusura e zoom. Riduci con effetto genio o scala."],["Mission Control","Tutte le finestre a colpo d’occhio. Cambia app con <kbd>⌘Tab</kbd>."],["Spotlight","Cerca app, file e impostazioni. Scrivi un calcolo e vedi subito il risultato."],["Controllo e Notifiche","Modalità scura, luminosità, luce notturna, Non disturbare e notifiche."],["Risoluzione","Da 1024 × 768 a 2560 × 1440 in VirtualBox. Se non confermi entro 15 secondi, torna quella precedente."],["Schermo","Angoli attivi, salvaschermo, stop, istantanee e 7 sfondi."]],
 "appsLead": "Il sistema include 16 app.",

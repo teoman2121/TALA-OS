@@ -4,7 +4,7 @@
 "titleH": "TALA Account",
 "descH": "Sign in to your TALA Account. There is no cloud yet, only sign-in.",
 "nav": ["Features","Apps","Security","Download","Sign In","Language","Page"],
-"hero": ["A Turkish desktop that boots straight from UEFI. Menu bar, Dock, windows and 16 apps.","See the features ›","Version 2.1 · ARM64 · VirtualBox · starts at 1920 × 1080","Illustration of the TALA-OS desktop: menu bar, System Settings window and Dock","Illustration."],
+"hero": ["A Turkish desktop that boots straight from UEFI. Menu bar, Dock, windows and 16 apps.","See the features ›","Version 2.2 · ARM64 · VirtualBox · starts at 1920 × 1080","Illustration of the TALA-OS desktop: menu bar, System Settings window and Dock","Illustration."],
 "desk": ["Desktop","A familiar layout you can use with a mouse or a keyboard."],
 "cards": [["Menu bar","Menus that follow the active app, the clock, Control Center, Spotlight and keyboard language."],["Dock","Magnification, auto-hide, running-app dots, minimized windows and the Trash."],["Windows","Open, close and zoom animations. Minimize with the genie or scale effect."],["Mission Control","See all windows at once. Switch apps with <kbd>⌘Tab</kbd>."],["Spotlight","Search apps, files and settings. Type a sum and see the result right away."],["Control and Notification Center","Dark mode, brightness, night light, Do Not Disturb and notifications."],["Resolution","From 1024 × 768 to 2560 × 1440 in VirtualBox. It reverts if you don't confirm within 15 seconds."],["Screen","Hot corners, screen saver, sleep, screenshots and 7 wallpapers."]],
 "appsLead": "16 apps come with the system.",

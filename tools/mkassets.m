@@ -1,10 +1,14 @@
-// Bu Mac'ten ikon, simge, yazi tipi, imlec ve duvar kagidi hazirlar.
-// Cikti: <dizin>/ASSETS.BIN ve <dizin>/WALLn.BIN
-// Apple'a ait gorseller yalnizca yerel derlemeye gomulur; kaynak kodda yer almaz.
+// Gorsel paketi uretir: <dizin>/ASSETS.BIN (ve Mac surumunde <dizin>/WALLn.BIN)
+// Iki bicim:
+//   -DTALA_OPEN  yayinlanan surum: butun gorseller ozgun (openart.h), yazi tipleri acik lisansli
+//   (yoksa)      kisisel surum: ikon, simge, yazi tipi ve duvar kagitlari BU Mac'ten alinir;
+//                Apple'a ait olduklari icin boyle bir disk paylasilamaz
+// Kullanim: mkassets <dizin> [hesap-adresi.txt]
 #import <AppKit/AppKit.h>
 #import <CoreText/CoreText.h>
 #import <ImageIO/ImageIO.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#import <CoreImage/CoreImage.h>
 #include <stdio.h>
 
 enum { T_IMAGE = 1, T_MASK = 2, T_FONT = 3, T_CURSOR = 4, T_TEXT = 5 };
@@ -105,6 +109,11 @@ static void symbol(NSString *alias, NSString *name, int pt) {
     free(px); free(a);
 }
 
+static void font(NSString *id_, NSFont *nsf, NSString *chars);
+#ifdef TALA_OPEN
+#include "openart.h"
+#endif
+
 typedef struct { uint16_t px, ascent, descent, lineh, n, pad; } FontHdr;
 typedef struct { uint16_t cp, adv; int16_t xoff, yoff; uint16_t w, h; uint32_t off; } GlyphRec;
 
@@ -116,6 +125,11 @@ static void font(NSString *id_, NSFont *nsf, NSString *chars) {
     NSMutableData *pix = [NSMutableData data];
     int asc = (int)lround(CTFontGetAscent(f)), desc = (int)lround(CTFontGetDescent(f));
     FontHdr hd = {(uint16_t)size, (uint16_t)asc, (uint16_t)desc, (uint16_t)(asc + desc + lround(CTFontGetLeading(f))), (uint16_t)n, 0};
+#ifdef TALA_OPEN
+    int lh;
+    open_metrics(&asc, &desc, &lh);
+    hd = (FontHdr){(uint16_t)o_nominal, (uint16_t)asc, (uint16_t)desc, (uint16_t)lh, (uint16_t)n, 0};
+#endif
     int W = size * 3 + 16, H = size * 3 + 16, pad = size / 2 + 6, base = size + 4;
     uint8_t *bm = malloc((size_t)W * H);
     for (NSUInteger i = 0; i < n; i++) {
@@ -125,13 +139,23 @@ static void font(NSString *id_, NSFont *nsf, NSString *chars) {
         CGContextSetShouldAntialias(cx, true);
         CGContextSetShouldSmoothFonts(cx, false);
         CGContextSetShouldSubpixelPositionFonts(cx, false);
-        NSDictionary *attr = @{(id)kCTFontAttributeName: nsf, (id)kCTForegroundColorFromContextAttributeName: @YES};
-        NSAttributedString *as = [[NSAttributedString alloc] initWithString:[NSString stringWithCharacters:&c length:1] attributes:attr];
-        CTLineRef line = CTLineCreateWithAttributedString((__bridge CFAttributedStringRef)as);
-        double adv = CTLineGetTypographicBounds(line, NULL, NULL, NULL);
-        CGContextSetTextPosition(cx, pad, base);
-        CTLineDraw(line, cx);
-        CFRelease(line);
+        double adv = -1;
+#ifdef TALA_OPEN
+        CGGlyph gl = 0;
+        if (!CTFontGetGlyphsForCharacters(f, &c, &gl, 1)) { // acik yazi tipinde yok: kendi cizimimiz
+            adv = open_glyph(cx, c, o_nominal, pad, base, o_bold);
+            if (adv < 0) { fprintf(stderr, "eksik karakter U+%04X (%s)\n", c, id_.UTF8String); exit(1); }
+        }
+#endif
+        if (adv < 0) {
+            NSDictionary *attr = @{(id)kCTFontAttributeName: nsf, (id)kCTForegroundColorFromContextAttributeName: @YES};
+            NSAttributedString *as = [[NSAttributedString alloc] initWithString:[NSString stringWithCharacters:&c length:1] attributes:attr];
+            CTLineRef line = CTLineCreateWithAttributedString((__bridge CFAttributedStringRef)as);
+            adv = CTLineGetTypographicBounds(line, NULL, NULL, NULL);
+            CGContextSetTextPosition(cx, pad, base);
+            CTLineDraw(line, cx);
+            CFRelease(line);
+        }
         CGContextRelease(cx);
         int x0 = W, y0 = H, x1 = 0, y1 = 0;
         for (int y = 0; y < H; y++)
@@ -182,6 +206,28 @@ static void logo(int s) {
     add([NSString stringWithFormat:@"logo.%d", s], T_MASK, s, s, 0, a, (size_t)s * s);
     CGContextRelease(cx);
     free(a);
+}
+
+// hesap sayfasinin karekodu: 1 = koyu modul (yalnizca kod; adres "url" kaydinda)
+static void qr_asset(NSString *url) {
+    CIFilter *f = [CIFilter filterWithName:@"CIQRCodeGenerator"];
+    [f setValue:[url dataUsingEncoding:NSISOLatin1StringEncoding] forKey:@"inputMessage"];
+    [f setValue:@"M" forKey:@"inputCorrectionLevel"];
+    CGImageRef img = [[CIContext context] createCGImage:f.outputImage fromRect:f.outputImage.extent];
+    int n = (int)CGImageGetWidth(img);
+    uint32_t *px = calloc((size_t)n * n, 4);
+    CGContextRef cx = bgra_context(px, n, n);
+    CGContextSetInterpolationQuality(cx, kCGInterpolationNone);
+    CGContextDrawImage(cx, CGRectMake(0, 0, n, n), img);
+    CGContextRelease(cx);
+    CGImageRelease(img);
+    uint8_t *m = malloc((size_t)n * n);
+    for (int i = 0; i < n * n; i++) m[i] = (px[i] & 0xFF) < 128 ? 255 : 0;
+    add(@"qr", T_MASK, n, n, 0, m, (size_t)n * n);
+    const char *u = url.UTF8String;
+    add(@"url", T_TEXT, 0, 0, 0, u, strlen(u) + 1);
+    free(px);
+    free(m);
 }
 
 static void cursor(NSString *id_, NSCursor *c, double k) {
@@ -264,8 +310,14 @@ int main(int argc, char **argv) {
         NSString *out = @(argv[1]);
         [NSApplication sharedApplication];
         blob = [NSMutableData data];
-        NSWorkspace *ws = [NSWorkspace sharedWorkspace];
+        int slot = 0;
 
+#ifdef TALA_OPEN
+        open_icons();
+        add_icon(@"disk", disk_icon()); // zaten kendi cizimimiz
+        open_license([out stringByAppendingPathComponent:@"FONTS.txt"]);
+#else
+        NSWorkspace *ws = [NSWorkspace sharedWorkspace];
         app_icon(@"finder", @"/System/Library/CoreServices/Finder.app");
         app_icon(@"apps", @"/System/Applications/Apps.app");
         app_icon(@"notes", @"/System/Applications/Notes.app");
@@ -292,6 +344,7 @@ int main(int argc, char **argv) {
         add_icon(@"computer", [NSImage imageNamed:NSImageNameComputer]);
         add_icon(@"user", [NSImage imageNamed:NSImageNameUser]);
         add_icon(@"caution", [NSImage imageNamed:NSImageNameCaution]);
+#endif
 
         NSString *syms[][2] = {
             {@"search", @"magnifyingglass"}, {@"cc", @"switch.2"}, {@"left", @"chevron.left"}, {@"right", @"chevron.right"},
@@ -323,14 +376,23 @@ int main(int argc, char **argv) {
             {@"shield", @"lock.shield.fill"}, {@"updown", @"chevron.up.chevron.down"},
         };
         for (unsigned i = 0; i < sizeof syms / sizeof syms[0]; i++) {
+#ifdef TALA_OPEN
+            open_symbol(syms[i][0], 13);
+            open_symbol(syms[i][0], 18);
+            open_symbol(syms[i][0], 28);
+#else
             symbol(syms[i][0], syms[i][1], 13);
             symbol(syms[i][0], syms[i][1], 18);
             symbol(syms[i][0], syms[i][1], 28);
+#endif
         }
 
         NSMutableString *set = [NSMutableString string];
         for (unichar c = 32; c < 127; c++) [set appendFormat:@"%C", c];
         [set appendString:@"ÇĞİÖŞÜçğıöşüÂÎÛâîûéÉ°±²³·×÷µ«»•…–—‘’“”‹›€₺©®™←→↑↓✓✕⌘⌥⇧⌃⌫↩−№▲▼●○■□"];
+#ifdef TALA_OPEN
+        open_fonts(set);
+#else
         struct { NSString *id_; double size; CGFloat w; int mono; } fonts[] = {
             {@"r11", 11, NSFontWeightRegular, 0}, {@"m11", 11, NSFontWeightSemibold, 0},
             {@"r13", 13, NSFontWeightRegular, 0}, {@"m13", 13, NSFontWeightMedium, 0}, {@"s13", 13, NSFontWeightBold, 0},
@@ -345,8 +407,18 @@ int main(int argc, char **argv) {
         }
         font(@"l44", [NSFont systemFontOfSize:44 weight:NSFontWeightLight], @"0123456789.,:-−+×÷=%()eE Hata∞ Sıfırbölünemz");
         font(@"clk", [NSFont monospacedDigitSystemFontOfSize:116 weight:NSFontWeightSemibold], @"0123456789: ");
+#endif
 
         logo(16); logo(96); logo(160);
+        if (argc > 2) {
+            NSString *u = [NSString stringWithContentsOfFile:@(argv[2]) encoding:NSUTF8StringEncoding error:NULL];
+            u = [u stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+            if (u.length) qr_asset(u);
+        }
+#ifdef TALA_OPEN
+        open_cursors();
+        open_chess();
+#else
         cursor(@"arrow", [NSCursor arrowCursor], 1.2);
         cursor(@"ibeam", [NSCursor IBeamCursor], 1.2);
         cursor(@"hand", [NSCursor pointingHandCursor], 1.2);
@@ -363,10 +435,10 @@ int main(int argc, char **argv) {
             {[home stringByAppendingPathComponent:@"Library/Application Support/com.apple.mobileAssetDesktop/Pro Black.heic"], 0, @"Pro Siyah"},
             {@"/System/Library/Desktop Pictures/iMac Blue.heic", 0, @"iMac Mavi"},
         };
-        int slot = 0;
         for (unsigned i = 0; i < sizeof walls / sizeof walls[0] && slot < 7; i++)
             slot += wallpaper(walls[i].path, walls[i].idx, walls[i].title, slot, out);
-        if (!slot) fprintf(stderr, "uyari: duvar kagidi bulunamadi, duz renk kullanilacak\n");
+        if (!slot) fprintf(stderr, "uyari: duvar kagidi bulunamadi, uretilen desenler kullanilacak\n");
+#endif
 
         NSMutableData *file = [NSMutableData data];
         uint32_t head[2] = {0x314B5054u /* TPK1 */, (uint32_t)nentries};

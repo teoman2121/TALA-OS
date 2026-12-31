@@ -4,7 +4,7 @@
 "titleH": "TALA Hesabı",
 "descH": "TALA hesabına giriş. Hələ bulud yoxdur, yalnız giriş var.",
 "nav": ["Xüsusiyyətlər","Proqramlar","Təhlükəsizlik","Yüklə","Daxil ol","Dil","Səhifə"],
-"hero": ["Birbaşa UEFI-dən açılan türkcə iş masası. Menyu zolağı, Dock, pəncərələr və 16 proqram.","Xüsusiyyətlərə bax ›","Versiya 2.1 · ARM64 · VirtualBox · 1920 × 1080-də açılır","TALA-OS iş masasının təsviri: menyu zolağı, Sistem Ayarları pəncərəsi və Dock","Təsvir."],
+"hero": ["Birbaşa UEFI-dən açılan türkcə iş masası. Menyu zolağı, Dock, pəncərələr və 16 proqram.","Xüsusiyyətlərə bax ›","Versiya 2.2 · ARM64 · VirtualBox · 1920 × 1080-də açılır","TALA-OS iş masasının təsviri: menyu zolağı, Sistem Ayarları pəncərəsi və Dock","Təsvir."],
 "desk": ["İş masası","Siçan və ya klaviatura ilə işlənən tanış düzülüş."],
 "cards": [["Menyu zolağı","Aktiv proqrama uyğun menyular, saat, İdarə Mərkəzi, Spotlight və klaviatura dili."],["Dock","Böyütmə, avtomatik gizlənmə, açıq proqram nöqtələri, kiçildilmiş pəncərələr və Zibil qutusu."],["Pəncərələr","Açılma, bağlanma və böyütmə animasiyaları. Cin və ya miqyas effekti ilə kiçiltmə."],["Mission Control","Bütün pəncərələri bir yerdə görün. <kbd>⌘Tab</kbd> ilə proqram dəyişin."],["Spotlight","Proqram, fayl və ayar axtarın. Hesabı yazın, nəticəni dərhal görün."],["İdarə və Bildiriş Mərkəzi","Tünd rejim, parlaqlıq, gecə işığı, narahat etməyin və bildirişlər."],["Ekran ölçüsü","VirtualBox-da 1024 × 768-dən 2560 × 1440-a. 15 saniyəyə təsdiqləməsəniz əvvəlkinə qayıdır."],["Ekran","Aktiv künclər, ekran qoruyucusu, yuxu, ekran şəkli və 7 divar kağızı."]],
 "appsLead": "Sistemlə birlikdə 16 proqram gəlir.",

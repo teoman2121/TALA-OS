@@ -4,7 +4,7 @@
 "titleH": "Akun TALA",
 "descH": "Masuk ke akun TALA. Belum ada cloud, hanya masuk.",
 "nav": ["Fitur","Aplikasi","Keamanan","Unduh","Masuk","Bahasa","Halaman"],
-"hero": ["Desktop berbahasa Turki yang boot langsung dari UEFI. Bar menu, Dock, jendela, dan 16 aplikasi.","Lihat fiturnya ›","Versi 2.1 · ARM64 · VirtualBox · mulai di 1920 × 1080","Ilustrasi desktop TALA-OS: bar menu, jendela Pengaturan Sistem, dan Dock","Ilustrasi."],
+"hero": ["Desktop berbahasa Turki yang boot langsung dari UEFI. Bar menu, Dock, jendela, dan 16 aplikasi.","Lihat fiturnya ›","Versi 2.2 · ARM64 · VirtualBox · mulai di 1920 × 1080","Ilustrasi desktop TALA-OS: bar menu, jendela Pengaturan Sistem, dan Dock","Ilustrasi."],
 "desk": ["Desktop","Tata letak yang akrab, dengan mouse atau papan ketik."],
 "cards": [["Bar menu","Menu mengikuti aplikasi aktif, jam, Pusat Kontrol, Spotlight, dan bahasa papan ketik."],["Dock","Pembesaran, sembunyi otomatis, titik aplikasi terbuka, jendela yang diperkecil, dan Tong Sampah."],["Jendela","Animasi buka, tutup, dan perbesar. Perkecil dengan efek jin atau skala."],["Mission Control","Semua jendela sekaligus. Ganti aplikasi dengan <kbd>⌘Tab</kbd>."],["Spotlight","Cari aplikasi, berkas, dan pengaturan. Ketik hitungan dan hasilnya langsung muncul."],["Kontrol dan Pemberitahuan","Mode gelap, kecerahan, cahaya malam, Jangan Ganggu, dan pemberitahuan."],["Resolusi","Dari 1024 × 768 hingga 2560 × 1440 di VirtualBox. Kembali semula jika tak dikonfirmasi dalam 15 detik."],["Layar","Sudut aktif, screen saver, tidur, tangkapan layar, dan 7 gambar desktop."]],
 "appsLead": "Sistem ini disertai 16 aplikasi.",

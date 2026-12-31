@@ -39,7 +39,7 @@ static void duration_text(CH *out, int cap, u32 sec) {
 
 /* ================= satirlar ================= */
 enum { R_NOTE, R_TITLE, R_TOGGLE, R_VALUE, R_SEG, R_SLIDER, R_BUTTON, R_CHECK, R_LINK, R_POPUP, R_BAR, R_STEP, R_CUSTOM };
-enum { CU_AVATAR, CU_APPEARANCE, CU_ACCENT, CU_WALLGRID, CU_DISPLAY, CU_STORAGE, CU_LOCKDOWN, CU_COMPUTER };
+enum { CU_AVATAR, CU_APPEARANCE, CU_ACCENT, CU_WALLGRID, CU_DISPLAY, CU_STORAGE, CU_LOCKDOWN, CU_COMPUTER, CU_TALA };
 enum {
     B_NAME, B_COMPUTER, B_PASS_SET, B_PASS_REMOVE, B_EMPTY_TRASH, B_DELETE_SHOTS, B_BACKUP, B_RESTORE, B_ERASE,
     B_FIRMWARE, B_RESTART, B_LOCK_MSG, B_TEST_NOTIF, B_LOCKDOWN_ON, B_LOCKDOWN_OFF, B_SAVER_NOW, B_ST_RESET, B_SHUTDOWN
@@ -317,6 +317,8 @@ static void build_pane(SettingsSt *s) {
         r_button(u"Ad", u"Adı Değiştir", B_NAME);
         r_link(u"Parola", P_PASSWORD);
         r_note(u"Bu hesap yalnızca bu bilgisayarda bulunur. Bulut hesabı ve eşzamanlama yoktur.");
+        r_title(u"TALA Hesabı");
+        r_custom(CU_TALA);
         break;
     case P_WIFI:
         r_value(u"Wi-Fi", u"Donanım yok");
@@ -525,7 +527,8 @@ static void build_pane(SettingsSt *s) {
         break;
     case P_ACCOUNTS:
         r_value(u"E-posta, takvim ve kişiler", u"Desteklenmiyor");
-        r_note(u"İnternet hesapları ağ bağlantısı gerektirir.");
+        r_link(u"TALA Hesabı", P_ACCOUNT);
+        r_note(u"İnternet hesapları ağ bağlantısı gerektirir. TALA Hesabı'na web'den giriş yapılır.");
         break;
     case P_GAMECENTER:
         r_value(u"Oyun Merkezi", u"Desteklenmiyor");
@@ -675,6 +678,26 @@ static int draw_custom(const Row *r, int y) {
         text_c(FT(F_B22), gx_ + gw_ / 2, y + 88, cfg.user, T.text);
         text_c(FT(F_R11), gx_ + gw_ / 2, y + 116, u"Yönetici", T.text2);
         return 146;
+    case CU_TALA: { /* hesap sayfasi: karekod ve adres (tools/mkassets.m, account-url.txt) */
+        const AEntry *q = asset("qr"), *u = asset("url");
+        int k = q ? imax(148 / ((int)q->w + 8), 1) : 0, box = q ? ((int)q->w + 8) * k : 0, h = imax(box + 28, 120);
+        int tx = gx_ + 14 + (box ? box + 16 : 0), tw = gx_ + gw_ - 14 - tx;
+        rrect(gx_, y, gw_, h, 10, T.card);
+        if (q) { /* kod koyu temada da beyaz zemin uzerinde okunur */
+            const u8 *m = apack + q->off;
+            rrect(gx_ + 14, y + 14, box, box, 6, RGB(0xFFFFFF));
+            for (u32 j = 0; j < q->h; j++)
+                for (u32 i = 0; i < q->w; i++)
+                    if (m[j * q->w + i]) fill(gx_ + 14 + ((int)i + 4) * k, y + 14 + ((int)j + 4) * k, k, k, RGB(0x111113));
+        }
+        text(FT(F_S14), tx, y + 16, u"Şu anda bulut yok, yalnızca giriş var", T.text);
+        int n = wrap_text(FT(F_R11), u"Bu bilgisayar internete bağlanmadığı için buradan giriş yapılamaz. Karekodu telefonunuzla okutun veya adresi başka bir tarayıcıda açın. Notlarınız, dosyalarınız ve ayarlarınız bu bilgisayarda kalır.",
+                          tw, tx, y + 40, 16, T.text2, 1, 0);
+        CH adres[128] = u"Hesap adresi bu derlemeye eklenmemiş.";
+        if (u) sfrom(adres, (const char *)(apack + u->off), 128);
+        text_fit(FT(F_M13), tx, y + 48 + n * 16, tw, adres, T.accent);
+        return h + 16;
+    }
     case CU_COMPUTER:
         rrect(gx_, y, gw_, 92, 10, T.card);
         icon(IC_COMPUTER, gx_ + 14, y + 14, 64, 255);

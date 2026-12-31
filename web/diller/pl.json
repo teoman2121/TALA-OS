@@ -4,7 +4,7 @@
 "titleH": "Konto TALA",
 "descH": "Logowanie do konta TALA. Nie ma jeszcze chmury, jest tylko logowanie.",
 "nav": ["Funkcje","Aplikacje","Bezpieczeństwo","Pobierz","Zaloguj się","Język","Strona"],
-"hero": ["Turecki pulpit uruchamiany prosto z UEFI. Pasek menu, Dock, okna i 16 aplikacji.","Zobacz funkcje ›","Wersja 2.1 · ARM64 · VirtualBox · startuje w 1920 × 1080","Ilustracja pulpitu TALA-OS: pasek menu, okno Ustawień systemowych i Dock","Ilustracja."],
+"hero": ["Turecki pulpit uruchamiany prosto z UEFI. Pasek menu, Dock, okna i 16 aplikacji.","Zobacz funkcje ›","Wersja 2.2 · ARM64 · VirtualBox · startuje w 1920 × 1080","Ilustracja pulpitu TALA-OS: pasek menu, okno Ustawień systemowych i Dock","Ilustracja."],
 "desk": ["Pulpit","Znajomy układ obsługiwany myszą lub klawiaturą."],
 "cards": [["Pasek menu","Menu dopasowane do aktywnej aplikacji, zegar, Centrum sterowania, Spotlight i język klawiatury."],["Dock","Powiększanie, automatyczne ukrywanie, kropki otwartych aplikacji, zminimalizowane okna i Kosz."],["Okna","Animacje otwierania, zamykania i powiększania. Minimalizacja z efektem dżina lub skalowaniem."],["Mission Control","Wszystkie okna naraz. Przełączaj aplikacje skrótem <kbd>⌘Tab</kbd>."],["Spotlight","Szukaj aplikacji, plików i ustawień. Wpisz działanie i od razu zobacz wynik."],["Sterowanie i powiadomienia","Tryb ciemny, jasność, podświetlenie nocne, Nie przeszkadzać i powiadomienia."],["Rozdzielczość","Od 1024 × 768 do 2560 × 1440 w VirtualBox. Bez potwierdzenia w 15 sekund wraca poprzednia."],["Ekran","Aktywne rogi, wygaszacz, uśpienie, zrzuty ekranu i 7 tapet."]],
 "appsLead": "System zawiera 16 aplikacji.",

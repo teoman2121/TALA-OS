@@ -4,7 +4,7 @@ UEFI üzerinde doğrudan açılan, Türkçe bir masaüstü. Menü çubuğu, Dock
 tek bir UEFI programının içinde; kendi çekirdeği yoktur.
 
 **Site (21 dil):** https://teoman2121.github.io/TALA-OS/ ·
-**İndirmeler:** [Releases](https://github.com/teoman2121/TALA-OS/releases) (hazırlanıyor)
+**İndirmeler:** [Releases](https://github.com/teoman2121/TALA-OS/releases)
 
 ## Neler var
 
@@ -19,8 +19,8 @@ tek bir UEFI programının içinde; kendi çekirdeği yoktur.
 
 | Mimari | Durum |
 |---|---|
-| ARM64 (VirtualBox, Apple Silicon) | denendi |
-| x86_64, i686, ARM32, RISC-V 64, LoongArch 64 | derleme ve açılış testleri ekleniyor |
+| ARM64 | hazır (VirtualBox'ta, Apple Silicon üzerinde denendi) |
+| x86_64, i686, ARM32, RISC-V 64, LoongArch 64 | CI'da derleme ve QEMU açılış testleri ekleniyor |
 
 ## Sınırlar
 
@@ -29,10 +29,17 @@ ayarların kalması için VDI diskini kullanın. İmzasızdır, Secure Boot kapa
 
 ## Görseller
 
-Bu depoda Apple'a ait hiçbir görsel, yazı tipi veya duvar kâğıdı yoktur; yayınlanan sürümlerin
-görselleri özgündür (hazırlanıyor). `tools/mkassets.m` istenirse **kendi Mac'inizdeki** ikon ve
-yazı tiplerini yerel bir derlemeye gömer: böyle bir disk yalnızca kişisel kullanım içindir,
-paylaşmayın.
+Bu depoda ve yayınlanan sürümlerde Apple'a ait hiçbir görsel, yazı tipi veya duvar kâğıdı yoktur:
+ikonlar, simgeler, imleçler ve satranç taşları `tools/openart.h` içinde çizilir, duvar kâğıtları
+sistem açılırken üretilir. Yazılar Mukta Mahee (OFL) ve PT Mono (ParaType Free Font License)
+yazı tiplerindendir; bkz. `assets/FONTS.txt`.
+
+`tools/mkassets.m` istenirse **kendi Mac'inizdeki** ikon ve yazı tiplerini yerel bir derlemeye gömer
+(`sh build.sh`). Böyle bir disk yalnızca kişisel kullanım içindir, paylaşmayın.
+
+## Derleme (macOS)
+
+    sh build-open.sh   # yayınlanan sürüm: out-open/TALA-OS-arm64.iso ve .vdi
 
 ## Klavye
 

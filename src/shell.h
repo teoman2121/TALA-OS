@@ -765,9 +765,11 @@ static int wrap_text(const Font *f, const CH *s, int maxw, int x, int y, int lh,
     }
     return lines;
 }
+static void avatar(int cx, int cy, int r);
 static void alert_draw(Panel *p) {
     int w = p->r.w, y = 20;
-    icon(al.icon, w / 2 - 32, y, 64, 255);
+    if (al.icon == IC_USER) avatar(w / 2, y + 32, 30);
+    else icon(al.icon, w / 2 - 32, y, 64, 255);
     y += 74;
     y += wrap_text(FT(F_S14), al.title, w - 40, w / 2, y, 19, T.text, 1, 1) * 19 + 8;
     y += wrap_text(FT(F_R13), al.msg, w - 36, w / 2, y, 17, T.text, 1, 1) * 17 + 14;
@@ -1434,7 +1436,6 @@ static Rect cur_old;
 static u32 cur_save[CUR_MAX * CUR_MAX];
 static int cursor_kind = CUR_ARROW, cursor_hidden;
 static int zoom_level = 100; /* yuzde (erisilebilirlik yakinlastirmasi) */
-static u32 line_buf[LINE_MAX], zoom_buf[LINE_MAX];
 
 static int filters_active(void) { return asleep || cfg.brightness != 100 || cfg.night || cfg.invert || cfg.gray; }
 
@@ -1487,48 +1488,66 @@ static int changed_span(u32 *old, const u32 *src, int *x, int n) {
     return b - a;
 }
 
-/* (x, y) konumuna n pikselik bir satir yazar */
-static void put_span(int x, int y, const u32 *src, int n) {
-    u32 format = gop->mode->info->format;
-    if (vram_copy) {
-        int off = 0;
-        n = changed_span(vram_copy + (u64)y * W + x, src, &off, n);
-        if (!n) return;
-        x += off;
-        src += off;
-    }
-    if (cfg.safe_blit || format >= 2) {
-        if (filters_active()) {
-            filter_span(line_buf, src, n, 0);
-            src = line_buf;
-        }
-        gop->Blt(gop, (u32 *)src, 2, 0, 0, x, y, n, 1, 0);
-        return;
-    }
-    u32 *fb = (u32 *)(UINTN)gop->mode->fb;
-    filter_span(fb + (u64)y * gop->mode->info->ppsl + x, src, n, format == 0);
-}
+/* dogrudan kare tamponuna yazma yolu yoksa (sanal ekran aygitlari) GOP Blt kullanilir */
+static int blt_only(void) { return cfg.safe_blit || gop->mode->info->format >= 2; }
+static u64 max_frame_bytes; /* en buyuk moda gore kare boyu */
 
-static void present_rect(Rect r) {
+/* frame (W genisliginde) icindeki r bolgesinden degisen kismi ekrana yazar. Blt her cagrida
+   aygita ayri komut gonderdigi icin degisen satirlar tek kutuda birlestirilir. */
+static void present_from(const u32 *frame, Rect r) {
     r = rinter(r, rect_(0, 0, W, H));
     if (rempty(r)) return;
     r.w = imin(r.w, LINE_MAX);
-    for (int y = r.y; y < r.y + r.h; y++) put_span(r.x, y, back.px + (u64)y * W + r.x, r.w);
+    int blt = blt_only(), y0 = -1, y1 = 0, x0 = W, x1 = 0;
+    u32 ppsl = gop->mode->info->ppsl;
+    int rgb = gop->mode->info->format == 0;
+    u32 *fb = blt ? NULL : (u32 *)(UINTN)gop->mode->fb;
+    for (int y = r.y; y < r.y + r.h; y++) {
+        const u32 *src = frame + (u64)y * W + r.x;
+        int off = 0, n = r.w;
+        if (vram_copy) {
+            n = changed_span(vram_copy + (u64)y * W + r.x, src, &off, n);
+            if (!n) continue;
+        }
+        if (!blt) {
+            filter_span(fb + (u64)y * ppsl + r.x + off, src + off, n, rgb);
+            continue;
+        }
+        if (y0 < 0) y0 = y;
+        y1 = y + 1;
+        x0 = imin(x0, r.x + off);
+        x1 = imax(x1, r.x + off + n);
+    }
+    if (y0 < 0) return;
+    int w = x1 - x0, h = y1 - y0;
+    static u32 *blt_buf;
+    if (filters_active() && !blt_buf) blt_buf = xalloc(max_frame_bytes);
+    if (!filters_active() || !blt_buf) {
+        gop->Blt(gop, (u32 *)frame, 2, x0, y0, x0, y0, w, h, (UINTN)W * 4);
+        return;
+    }
+    for (int y = 0; y < h; y++) filter_span(blt_buf + (u64)y * w, frame + (u64)(y0 + y) * W + x0, w, 0);
+    gop->Blt(gop, blt_buf, 2, 0, 0, x0, y0, w, h, (UINTN)w * 4);
 }
+static void present_rect(Rect r) { present_from(back.px, r); }
 
 static int zoom_active(void) { return cfg.zoom_on && zoom_level > 100 && !saver_on; }
 /* fare cevresini buyuterek tum ekrani yazar */
 static void present_zoom(void) {
     static u16 xmap[LINE_MAX];
+    static u32 *zframe;
+    if (!zframe) zframe = xalloc(max_frame_bytes);
+    if (!zframe) return;
     int z = zoom_level, n = imin(W, LINE_MAX);
     int vw = W * 100 / z, vh = H * 100 / z;
     int vx = iclamp(mouse_x - vw / 2, 0, W - vw), vy = iclamp(mouse_y - vh / 2, 0, H - vh);
     for (int x = 0; x < n; x++) xmap[x] = (u16)(vx + x * 100 / z);
     for (int y = 0; y < H; y++) {
         const u32 *s = back.px + (u64)(vy + y * 100 / z) * W;
-        for (int x = 0; x < n; x++) zoom_buf[x] = s[xmap[x]];
-        put_span(0, y, zoom_buf, n);
+        u32 *d = zframe + (u64)y * W;
+        for (int x = 0; x < n; x++) d[x] = s[xmap[x]];
     }
+    present_from(zframe, rect_(0, 0, W, H));
 }
 
 static float cursor_scale(void) { return cfg.cursor_size == 2 ? 2.25f : cfg.cursor_size == 1 ? 1.5f : 1.0f; }

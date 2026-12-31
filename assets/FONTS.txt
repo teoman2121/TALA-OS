@@ -1,0 +1,19 @@
+TALA-OS yazi tipleri
+====================
+
+Ekrandaki yazilar asagidaki yazi tiplerinden bit esleme olarak uretilmistir (degistirilmis surum).
+Ozel yazi tipi adlari kullanilmaz. Mukta Mahee: SIL Open Font License 1.1 (metni OFL.txt'de);
+PT Mono: ParaType Free Font License (asagida).
+
+Ad: Mukta Mahee
+Telif: Copyright (c) 2017, Ek Type. All rights reserved.
+Yapimci: Ek Type
+Lisans: This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL
+Lisans adresi: http://scripts.sil.org/OFL
+
+Ad: PT Mono
+Telif: Copyright © 2010 ParaType Inc., ParaType Ltd. All rights reserved.
+Yapimci: ParaType Ltd
+Lisans: ParaType Ltd grants you the right to use, copy, modify this font and distribute modified and unmodified copies of the font by any means, including placing on Web servers for free downloading, embedding in documents and Web pages, bundling with commercial and non commercial products, if it does not conflict with the ParaType Free Font License placed on www.paratype.com/public/pt_openlicense_eng.asp
+Lisans adresi: http://www.paratype.com/public/pt_openlicense_eng.asp
+

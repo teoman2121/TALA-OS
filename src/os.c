@@ -460,6 +460,7 @@ STATUS efi_main(HANDLE image, SYSTAB *st) {
     if (!bp) return EFI_ERR(9);
     back = surf(bp, W, H);
     vram_copy = xalloc(bytes); /* 0: hicbir piksel ekranda bilinmiyor */
+    max_frame_bytes = bytes;
     svga_enable_traces();
     for (u64 i = 0; i < (u64)W * H; i++) bp[i] = 0xFF000000u;
     present_rect(rect_(0, 0, W, H));

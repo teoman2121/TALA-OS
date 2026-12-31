@@ -4,7 +4,7 @@
 "titleH": "TALA-account",
 "descH": "Inloggen bij je TALA-account. Nog geen cloud, alleen inloggen.",
 "nav": ["Functies","Apps","Beveiliging","Download","Log in","Taal","Pagina"],
-"hero": ["Een Turks bureaublad dat rechtstreeks vanuit UEFI start. Menubalk, Dock, vensters en 16 apps.","Bekijk de functies ›","Versie 2.1 · ARM64 · VirtualBox · start in 1920 × 1080","Illustratie van het TALA-OS-bureaublad: menubalk, venster van Systeeminstellingen en Dock","Illustratie."],
+"hero": ["Een Turks bureaublad dat rechtstreeks vanuit UEFI start. Menubalk, Dock, vensters en 16 apps.","Bekijk de functies ›","Versie 2.2 · ARM64 · VirtualBox · start in 1920 × 1080","Illustratie van het TALA-OS-bureaublad: menubalk, venster van Systeeminstellingen en Dock","Illustratie."],
 "desk": ["Bureaublad","Een vertrouwde indeling, met muis of toetsenbord."],
 "cards": [["Menubalk","Menu’s die de actieve app volgen, klok, bedieningspaneel, Spotlight en toetsenbordtaal."],["Dock","Vergroting, automatisch verbergen, stippen voor open apps, geminimaliseerde vensters en de prullenmand."],["Vensters","Animaties bij openen, sluiten en zoomen. Minimaliseren met het genie- of schaaleffect."],["Mission Control","Alle vensters in één oogopslag. Wissel van app met <kbd>⌘Tab</kbd>."],["Spotlight","Zoek apps, bestanden en instellingen. Typ een som en zie meteen het antwoord."],["Bediening en meldingen","Donkere modus, helderheid, nachtlicht, Niet storen en meldingen."],["Resolutie","Van 1024 × 768 tot 2560 × 1440 in VirtualBox. Zonder bevestiging binnen 15 seconden keert de oude terug."],["Scherm","Interactieve hoeken, schermbeveiliging, sluimerstand, schermfoto’s en 7 achtergronden."]],
 "appsLead": "Het systeem bevat 16 apps.",

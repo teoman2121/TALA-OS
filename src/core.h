@@ -153,7 +153,7 @@ static const u32 *wallpaper_pixels(void);
 static void svga_enable_traces(void);
 static void popup_choose(int i);
 
-#define TALA_VERSION_ u"2.1"
+#define TALA_VERSION_ u"2.2"
 
 /* ---- tarih ve saat ---- */
 static TIME now_t;

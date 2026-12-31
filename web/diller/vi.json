@@ -4,7 +4,7 @@
 "titleH": "Tài khoản TALA",
 "descH": "Đăng nhập tài khoản TALA. Chưa có đám mây, chỉ có đăng nhập.",
 "nav": ["Tính năng","Ứng dụng","Bảo mật","Tải về","Đăng nhập","Ngôn ngữ","Trang"],
-"hero": ["Màn hình nền tiếng Thổ Nhĩ Kỳ khởi động thẳng từ UEFI. Thanh menu, Dock, cửa sổ và 16 ứng dụng.","Xem tính năng ›","Phiên bản 2.1 · ARM64 · VirtualBox · khởi động ở 1920 × 1080","Hình minh họa màn hình nền TALA-OS: thanh menu, cửa sổ Cài đặt Hệ thống và Dock","Hình minh họa."],
+"hero": ["Màn hình nền tiếng Thổ Nhĩ Kỳ khởi động thẳng từ UEFI. Thanh menu, Dock, cửa sổ và 16 ứng dụng.","Xem tính năng ›","Phiên bản 2.2 · ARM64 · VirtualBox · khởi động ở 1920 × 1080","Hình minh họa màn hình nền TALA-OS: thanh menu, cửa sổ Cài đặt Hệ thống và Dock","Hình minh họa."],
 "desk": ["Màn hình nền","Bố cục quen thuộc, dùng chuột hoặc bàn phím."],
 "cards": [["Thanh menu","Menu theo ứng dụng đang dùng, đồng hồ, Trung tâm điều khiển, Spotlight và ngôn ngữ bàn phím."],["Dock","Phóng to, tự ẩn, chấm ứng dụng đang mở, cửa sổ đã thu nhỏ và Thùng rác."],["Cửa sổ","Hiệu ứng khi mở, đóng và phóng to. Thu nhỏ bằng hiệu ứng thần đèn hoặc co giãn."],["Mission Control","Xem mọi cửa sổ cùng lúc. Chuyển ứng dụng bằng <kbd>⌘Tab</kbd>."],["Spotlight","Tìm ứng dụng, tệp và cài đặt. Gõ phép tính để thấy kết quả ngay."],["Điều khiển và thông báo","Chế độ tối, độ sáng, ánh sáng đêm, Không làm phiền và thông báo."],["Độ phân giải","Từ 1024 × 768 đến 2560 × 1440 trong VirtualBox. Không xác nhận trong 15 giây thì trở lại như cũ."],["Màn hình","Góc nóng, trình bảo vệ màn hình, ngủ, ảnh chụp màn hình và 7 hình nền."]],
 "appsLead": "Hệ thống có sẵn 16 ứng dụng.",
