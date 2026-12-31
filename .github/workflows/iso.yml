@@ -56,6 +56,9 @@ jobs:
         run: python3 ci/dene.py ${{ matrix.arch }} out/TALA-OS-${{ matrix.ad }}.iso out/ekran
       - name: USB bellek olarak aç
         run: python3 ci/dene.py ${{ matrix.arch }} out/TALA-OS-${{ matrix.ad }}.iso out/ekran --usb --kisa
+      - name: PS/2 fareyle dene
+        if: matrix.arch == 'x86_64' || matrix.arch == 'i686'
+        run: python3 ci/dene.py ${{ matrix.arch }} out/TALA-OS-${{ matrix.ad }}.iso out/ekran --ps2
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

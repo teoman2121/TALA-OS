@@ -147,6 +147,14 @@ class Qmp:
         self("input-send-event", events=olay)
         time.sleep(0.3)
 
+    def kaydir(self, dx, dy):  # goreli fare: kucuk adimlarla
+        while dx or dy:
+            a, b = max(-60, min(60, dx)), max(-60, min(60, dy))
+            self("input-send-event", events=[{"type": "rel", "data": {"axis": e, "value": v}} for e, v in (("x", a), ("y", b))])
+            dx, dy = dx - a, dy - b
+            time.sleep(0.02)
+        time.sleep(0.3)
+
     def tikla(self):
         for bas in (True, False):
             self("input-send-event", events=[{"type": "btn", "data": {"down": bas, "button": "left"}}])
@@ -181,20 +189,38 @@ def kaydet(ek):
     qmp("screendump", filename=f"{outdir}/{ad}-{ek}.png", format="png")
 
 
+def ascii(g, en=96, boy=30):
+    """gunluge kucuk bir onizleme"""
+    w, h, d = g
+    for y in range(boy):
+        satir = ""
+        for x in range(en):
+            i = ((y * h // boy + h // boy // 2) * w + x * w // en + w // en // 2) * 3
+            satir += " .:-=+*#%@"[(d[i] * 3 + d[i + 1] * 6 + d[i + 2]) // 256]
+        print("|" + satir + "|")
+
+
 def bekle(ne, kosul, sure, aralik=1.0):
     son = time.time() + sure
-    onceki = None
+    onceki, haber = None, time.time() + 20
     while time.time() < son:
         g = goruntu()
+        if time.time() > haber:
+            haber = time.time() + 20
+            renk = ornek(g)
+            yaz(f"  bekleniyor: {ne}; {g[0]}x{g[1]}, {len(set(renk))} renk, "
+                f"parlaklik {sum(p[1] for p in renk) // len(renk)}, degisim {fark(onceki, g) if onceki else 1:.3f}")
         if onceki is not None and kosul(g) and fark(onceki, g) < 0.003:
             yaz(ne, f"({g[0]}x{g[1]})")
             return g
         onceki = g
         time.sleep(aralik)
     kaydet("hata")
+    ascii(goruntu())
     raise RuntimeError(f"zaman asimi: {ne}")
 
 
+yaz("KVM:", "var" if kvm else "yok")
 yavas = 1 if arch in ("x86_64", "i686") and kvm else 5
 hata = None
 try:
@@ -220,14 +246,17 @@ try:
         time.sleep(1.5 * yavas)
         kaydet("3-terminal")
         once = goruntu()
-        if not PS2:  # USB tablet: sol ustteki TALA menusu
+        if PS2:  # goreli fare: once sol ust koseye daya, sonra TALA menusune in (adim basina 1,4 piksel)
+            qmp.kaydir(-2400, -2400)
+            qmp.kaydir(16, 8)
+        else:  # USB tablet: dogrudan sol ustteki TALA menusu
             qmp.git(0.5, 0.9)
-            qmp.git(14 / once[0], 12 / once[1])
-            qmp.tikla()
-            bekle("fareyle acilan menu", lambda g: fark(once, g) > 0.01, 30 * yavas)
-            kaydet("4-menu")
-            qmp.tus("esc")
-            time.sleep(1.0 * yavas)
+            qmp.git(22 / once[0], 12 / once[1])
+        qmp.tikla()
+        bekle("fareyle acilan menu", lambda g: fark(once, g) > 0.01, 30 * yavas)
+        kaydet("4-menu")
+        qmp.tus("esc")
+        time.sleep(1.0 * yavas)
         qmp.yazi("shutdown")
         qmp.tus("ret")
         time.sleep(1.5 * yavas)

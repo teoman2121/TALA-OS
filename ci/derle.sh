@@ -22,7 +22,7 @@ elf() { # GCC onadi, kayan nokta yazmaci deseni, sonra mimari bayraklari
   # -fno-tree-loop-distribute-patterns: memset dongusu yine memset cagrisina donusmesin
   "$1-gcc" -O2 -fPIE -fvisibility=hidden -fno-tree-loop-distribute-patterns -fno-asynchronous-unwind-tables \
     -fno-unwind-tables -Wno-pointer-sign "${ortak[@]}" "${@:3}" \
-    -nostdlib -static-pie -Wl,--no-dynamic-linker,--build-id=none,-z,max-page-size=4096,-z,noexecstack \
+    -nostdlib -static -Wl,-pie,--no-dynamic-linker,-z,text,--build-id=none,-z,max-page-size=4096,-z,noexecstack \
     -Wl,-T,ci/efi.ld src/os.c -lgcc -o "$tmp/os.elf"
   "$1-nm" -n "$tmp/os.elf" > "$out.map"
   # Kesme sirasinda calisan fare geri cagrisi kayan nokta yazmaclarina dokunmamali: aygit yazilimi
@@ -40,7 +40,7 @@ case $arch in
   aarch64) coff aarch64-pc-windows-msvc -O3 -mstrict-align ;;
   x86_64)  coff x86_64-pc-windows-msvc -O3 ;;
   i686)    coff i386-unknown-windows-gnu -O2 -march=i686 -mno-sse -mno-mmx ;;
-  arm)     elf arm-linux-gnueabihf '\bs[0-9]+\b|\bd([0-9]|[123][0-9])\b' -march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=hard -marm -mno-unaligned-access ;;
+  arm)     elf arm-linux-gnueabihf '\bs[0-9]+\b|\bd([0-9]|[123][0-9])\b' -march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=hard -marm -mno-unaligned-access -Wl,--no-wchar-size-warning ;;
   riscv64) elf riscv64-linux-gnu '\bf[ats]([0-9]|1[01])\b' -march=rv64gc -mabi=lp64d -mcmodel=medany -mno-relax -msmall-data-limit=0 -mstrict-align ;;
   loongarch64) elf loongarch64-linux-gnu '[$]f[ats][0-9]+\b' -march=loongarch64 -mabi=lp64d -mstrict-align ;;
   *) echo "bilinmeyen mimari: $arch" >&2; exit 2 ;;

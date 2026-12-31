@@ -9,10 +9,17 @@ static SPTR *sps[NDEV];
 static int naps, nsps, usb_devices;
 
 /* USB kesme geri cagrisindan ana donguye halka kuyrugu */
-typedef struct { u16 x, y; u8 btn, abs; i8 dx, dy, wheel; } MEvent;
+typedef struct { u16 x, y; u8 btn, abs; i16 dx, dy; i8 wheel; } MEvent;
 static volatile MEvent mq[128];
 static volatile u32 mq_head, mq_tail;
 static void *input_ev; /* fare raporu gelince ana donguyu hemen uyandirir */
+
+static inline void mouse_push(MEvent e) {
+    u32 next = (mq_head + 1) & 127;
+    if (next == mq_tail) return;
+    mq[mq_head] = e;
+    mq_head = next;
+}
 
 /* rapor bicimleri */
 enum { MF_BOOT, MF_VBOX, MF_QEMU };
@@ -40,14 +47,78 @@ static STATUS mouse_report(void *data, UINTN len, void *ctx, u32 status) {
         e.dy = (i8)d[2];
         e.wheel = len >= 4 ? -(i8)d[3] : 0;
     }
-    u32 next = (mq_head + 1) & 127;
-    if (next != mq_tail) {
-        mq[mq_head] = e;
-        mq_head = next;
-    }
+    mouse_push(e);
     if (input_ev) BS->SignalEvent(input_ev);
     return 0;
 }
+
+#if defined(__x86_64__) || defined(__i386__)
+/* PS/2 fare (i8042): x86 VirtualBox'in varsayilan isaretcisi ve cogu dizustu dokunmatik yuzeyi;
+ * aygit yazilimlarinda surucusu bulunmaz. Klavye baytlari (durum biti 5 = 0) aygit yazilimina birakilir. */
+static struct { int on, n, size; u8 b[4]; } ps2;
+static u8 ps2_status(void) { u8 v; __asm__ volatile("inb $0x64, %0" : "=a"(v)); return v; }
+static u8 ps2_data(void) { u8 v; __asm__ volatile("inb $0x60, %0" : "=a"(v)); return v; }
+static int ps2_send(int data, u8 v) { /* 0: 0x64 komut kapisi, 1: 0x60 veri kapisi */
+    for (int i = 0; ps2_status() & 2; i++) {
+        if (i >= 5000) return 0;
+        BS->Stall(10);
+    }
+    if (data) __asm__ volatile("outb %0, $0x60" : : "a"(v));
+    else __asm__ volatile("outb %0, $0x64" : : "a"(v));
+    return 1;
+}
+static int ps2_wait(u8 aux) { /* yanit bayti; gelmezse -1 */
+    for (int i = 0; i < 2500; i++) {
+        if ((ps2_status() & 0x21) == (0x01 | aux)) return ps2_data();
+        BS->Stall(20);
+    }
+    return -1;
+}
+static int ps2_mouse(u8 c) { return ps2_send(0, 0xD4) && ps2_send(1, c) && ps2_wait(0x20) == 0xFA; }
+static void ps2_init(void) {
+    static int tried;
+    static const u8 seq_[] = {0xF3, 200, 0xF3, 100, 0xF3, 80}; /* tekerlekli fareyi acan dizi */
+    if (tried || ps2_status() == 0xFF) return;
+    tried = 1;
+    UINTN tpl = BS->RaiseTPL(16); /* TPL_NOTIFY: klavye surucusunun zamanlayicisi araya girmesin */
+    for (int i = 0; i < 32 && (ps2_status() & 1); i++) ps2_data();
+    int conf = ps2_send(0, 0xA8) && ps2_send(0, 0x20) ? ps2_wait(0) : -1;
+    if (conf >= 0 && ps2_send(0, 0x60) && ps2_send(1, (u8)(conf & ~0x22)) && ps2_mouse(0xF6)) {
+        int ok = 1;
+        for (UINTN i = 0; i < sizeof seq_ && ok; i++) ok = ps2_mouse(seq_[i]);
+        ps2.size = ok && ps2_mouse(0xF2) && ps2_wait(0x20) == 3 ? 4 : 3;
+        ps2_mouse(0xF3); ps2_mouse(100); /* saniyede 100 rapor */
+        ps2_mouse(0xE8); ps2_mouse(3);   /* 8 adim/mm */
+        ps2.on = ps2_mouse(0xF4);
+    }
+    BS->RestoreTPL(tpl);
+}
+static void ps2_poll(void) {
+    for (int i = 0, wait = 0; ps2.on && i < 64;) {
+        if ((ps2_status() & 0x21) != 0x21) {
+            if (!ps2.n || ++wait > 40) break;
+            BS->Stall(50); /* yarim paketin kalani gercek donanimda ~1 ms arayla gelir */
+            continue;
+        }
+        u8 v = ps2_data();
+        i++;
+        wait = 0;
+        if (!ps2.n && !(v & 8)) continue; /* paket basi degil: esitlen */
+        ps2.b[ps2.n++] = v;
+        if (ps2.n < ps2.size) continue;
+        ps2.n = 0;
+        if (ps2.b[0] & 0xC0) continue; /* tasma */
+        MEvent e = {0, 0, ps2.b[0] & 7, 0, 0, 0, 0};
+        e.dx = (i16)(ps2.b[1] - (ps2.b[0] << 4 & 0x100));
+        e.dy = (i16)((ps2.b[0] << 3 & 0x100) - ps2.b[2]);
+        if (ps2.size == 4) e.wheel = (i8)-((i8)(ps2.b[3] << 4) >> 4);
+        mouse_push(e);
+    }
+}
+#else
+static void ps2_init(void) {}
+static void ps2_poll(void) {}
+#endif
 
 static void connect_all(void) {
     UINTN n = 0;
@@ -108,11 +179,23 @@ static void find_usb_mice(void) {
     }
     BS->FreePool(h);
 }
+/* gercek isaretci aygiti var mi: aygit yazilimi, fare olmasa da aygit yolu bulunmayan sanal birini yayinlar */
+static int real_pointer(GUID *g) {
+    UINTN n = 0;
+    HANDLE *h = NULL;
+    void *path;
+    int k = 0;
+    if (ERR(BS->LocateHandleBuffer(2, g, NULL, &n, &h))) return 0;
+    for (UINTN i = 0; i < n; i++) k += !ERR(BS->HandleProtocol(h[i], &G_DEVPATH, &path));
+    BS->FreePool(h);
+    return k;
+}
 static void find_devices(void) {
     nkbd = scan(&G_TIEX, (void **)kbds, NDEV);
     naps = scan(&G_APTR, (void **)aps, NDEV);
     nsps = scan(&G_SPTR, (void **)sps, NDEV);
     find_usb_mice();
+    if (!nmice && !real_pointer(&G_APTR) && !real_pointer(&G_SPTR)) ps2_init();
 }
 
 /* ================= olaylar ================= */
@@ -729,6 +812,7 @@ static void poll_keyboard(void) {
 
 static void poll_mouse(void) {
     int moved = 0;
+    ps2_poll();
     while (mq_tail != mq_head) {
         MEvent e = mq[mq_tail];
         mq_tail = (mq_tail + 1) & 127;
