@@ -545,8 +545,6 @@ static void dis_bitti(int no, int kod) {
     CH son[200] = {0};
     int n = 0;
     if (no >= APP_COUNT) { /* uygulamanin yazdigi son satir: eksik kitaplik adi vb. */
-        k64 boy = 0;
-        fs_stat(GUNLUK, &boy, NULL, NULL);
         n = (int)k_oku_son(fs_yol(GUNLUK), g, sizeof g - 1);
         while (n > 0 && g[n - 1] <= ' ') n--;
         g[imax(n, 0)] = 0;
