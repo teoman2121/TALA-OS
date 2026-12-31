@@ -17,7 +17,7 @@ static int gonder(const char *s) {
 }
 static int onalti(int c) { return c >= '0' && c <= '9' ? c - '0' : (c | 32) >= 'a' && (c | 32) <= 'f' ? (c | 32) - 'a' + 10 : -1; }
 int main(int n, char **v) {
-    char m[4096], yol[PATH_MAX], temiz[PATH_MAX];
+    char m[PATH_MAX + 16], yol[PATH_MAX], temiz[PATH_MAX];
     if (n < 2) return 2;
     if (!strcmp(v[1], "--bildirim")) { snprintf(m, sizeof m, "BILDIRIM %s\n%s", n > 2 ? v[2] : "", n > 3 ? v[3] : ""); return gonder(m); }
     if (!strcmp(v[1], "--komut") && n > 2) return gonder(v[2]);

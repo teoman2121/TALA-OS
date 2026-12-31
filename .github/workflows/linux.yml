@@ -18,7 +18,7 @@ jobs:
         run: |
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git ca-certificates curl gcc libc6-dev pkg-config \
-            libwlroots-0.18-dev libxcb-icccm4-dev libxcb-ewmh-dev libgdk-pixbuf-2.0-dev librsvg2-common xwayland dbus-x11 dconf-gsettings-backend \
+            libwlroots-0.18-dev libxcb-icccm4-dev libxcb-ewmh-dev libgdk-pixbuf-2.0-dev wayland-protocols libwayland-bin librsvg2-common xwayland dbus-x11 dconf-gsettings-backend \
             gsettings-desktop-schemas libglib2.0-bin adwaita-icon-theme fonts-inter fonts-dejavu-core fonts-noto-color-emoji gtk-3-examples xterm firefox-esr \
             firefox-esr-l10n-tr squashfs-tools python3 imagemagick xkb-data libgl1 libegl1 libopengl0 > /dev/null
       - name: Derle
