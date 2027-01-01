@@ -18,7 +18,7 @@ BOSLUK = {"en": "Space", "de": "Leertaste", "fr": "Espace", "es": "Espacio", "it
           "vi": "Cách", "az": "Boşluq"}
 SAYFALAR = {
     "indirme": ["title", "desc", "nav", "hero", "desk", "net", "cards", "appsLead", "apps", "setLead", "setNote", "panes",
-                "sec", "lock", "pw", "a11y", "keys", "know", "dl", "arch", "acc", "msg", "foot"],
+                "sec", "lock", "pw", "a11y", "keys", "know", "dl", "arch", "mob", "acc", "msg", "foot"],
     "hesap": ["titleH", "descH", "nav", "acc", "msg", "foot"],
 }
 

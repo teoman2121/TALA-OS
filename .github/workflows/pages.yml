@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p _site/hesap
           cp web/indirme/index.html _site/index.html
+          cp -R web/indirme/mobil _site/mobil
           cp web/hesap/index.html _site/hesap/index.html
       - name: Magaza katalogu
         env:
