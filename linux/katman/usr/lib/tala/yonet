@@ -51,6 +51,8 @@ disk-ayir) # acilis betigi cagirir: ortam yazilabilir bir diskse (USB bellek, ha
   [ "$(cat "/sys/block/${d##*/}/ro")" = 0 ] || exit 0
   case ${d##*/} in sr*) exit 0 ;; esac
   sfdisk -q --no-reread --relocate gpt-bak-std "$d" 2>/dev/null || true
+  # tabloda ISO'nun sonu yazilidir (last-lba): silinince diskin gercek sonu yazilir; bolumler aynen kalir
+  sfdisk -d "$d" 2>/dev/null | sed '/^last-lba:/d' | sfdisk -q --no-reread --no-tell-kernel --force "$d" > /dev/null 2>&1 || true
   bos=$(sfdisk -qF --bytes -o size "$d" 2>/dev/null | awk '$1+0 > m {m = $1+0} END {printf "%.0f", m}')
   [ "${bos:-0}" -ge 1000000000 ] || exit 0
   echo "type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=\"$ETIKET\"" | sfdisk -q --append --no-reread "$d" || exit 0

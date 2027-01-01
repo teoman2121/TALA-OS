@@ -22,4 +22,5 @@ jobs:
           # acilis betigindeki sira: once bolumler, sonra disk; ISO dosya sistemi bagliyken
           mkdir m; for p in ${L}p* $L; do sudo mount -t iso9660 -o ro $p m 2> /dev/null && [ -f m/TALA/LINUX/KOK.SQFS ] && { echo "ortam: $p"; o=$p; break; }; done
           sudo sh -x linux/katman/usr/lib/tala/yonet disk-ayir $o; echo "sonuc $?"
-          sudo sfdisk -l $L
+          sudo sfdisk -l $L; sudo blkid ${L}p*
+          sudo umount m; sudo mount -t iso9660 -o ro ${L}p1 m && cmp m/TALA/LINUX/KOK.SQFS lx/KOK.SQFS && echo "ISO icerigi saglam"; sudo fsck.vfat -n ${L}p2 | tail -2
