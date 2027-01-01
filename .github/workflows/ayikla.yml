@@ -1,0 +1,40 @@
+# Gecici: bir ISO'nun acilis gunlugune bakmak icin (gelistirme dali)
+name: Ayikla
+on:
+  push:
+    branches: [linux-katmani]
+    paths: [".github/workflows/ayikla.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  i686:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: iso-i686, path: iso, run-id: 53108381297, github-token: "${{ github.token }}" }
+      - name: Paketler
+        run: |
+          sudo apt-get update -qq
+          sudo NEEDRESTART_MODE=l apt-get install -y -qq qemu-system-x86 ovmf-ia32 mtools xorriso > /dev/null
+          sudo chmod 666 /dev/kvm
+          mkdir m; sudo mount -o loop,ro iso/TALA-OS-i686.iso m; find m -type f | head -30
+          cp m/TALA/LINUX/CEKIRDEK m/TALA/LINUX/INITRD .
+      - name: Ac
+        run: |
+          iso=iso/TALA-OS-i686.iso
+          kom="console=ttyS0,115200 loglevel=7 ignore_loglevel systemd.journald.forward_to_console=1"
+          cp $iso c.iso
+          lba=$(xorriso -indev c.iso -report_el_torito plain 2>/dev/null | awk '/^El Torito boot img .*UEFI/ {print $NF}')
+          echo "$kom" > KOMUT.TXT
+          mcopy -o -i c.iso@@$((lba * 2048)) KOMUT.TXT ::/TALA/LINUX/
+          cd_() { echo "-drive if=none,id=ortam,format=raw,readonly=on,file=$1 -device virtio-scsi-pci -device scsi-cd,drive=ortam"; }
+          ort="-m 3072 -smp 4 -display none -no-reboot -nic none"
+          timeout 45 qemu-system-i386 -machine q35,accel=kvm -cpu max $ort -kernel CEKIRDEK -initrd INITRD -append "$kom" $(cd_ $iso) -serial file:a.txt &
+          timeout 45 qemu-system-i386 -machine q35,accel=kvm -cpu Nehalem $ort -kernel CEKIRDEK -initrd INITRD -append "$kom" $(cd_ $iso) -serial file:b.txt &
+          cp /usr/share/OVMF/OVMF32_VARS_4M.fd v.fd; chmod 644 v.fd
+          timeout 55 qemu-system-i386 -machine q35,smm=on,accel=kvm -cpu max -global driver=cfi.pflash01,property=secure,value=on \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF32_CODE_4M.secboot.fd -drive if=pflash,format=raw,file=v.fd $ort \
+            -vga none -device virtio-gpu-pci,xres=1920,yres=1080 $(cd_ c.iso) -serial file:c.txt &
+          wait || true
+          for f in a b c; do echo "===== $f: $(wc -l < $f.txt) satir"; tail -45 $f.txt | cut -c1-200; done
