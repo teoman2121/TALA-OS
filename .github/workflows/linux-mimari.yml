@@ -19,6 +19,7 @@ on:
       yol: { type: string, default: "" }          # kitaplik klasoru uclu'den farkliysa
       wlroots: { type: string, default: "0.18" }
       dagitim: { type: string, default: arch }    # taban: arch | debian
+      oyun: { type: boolean, default: false }     # Heroic ve Proton katmani (x86_64, ARM64)
 permissions:
   contents: write
 jobs:
@@ -27,10 +28,20 @@ jobs:
     container: ${{ inputs.imaj }}
     steps:
       - uses: actions/checkout@v4
-      - name: Paketler (Arch)
-        if: inputs.dagitim == 'arch'
+      - name: Paketler (Arch kabinda)
+        if: inputs.dagitim == 'arch' && inputs.arch == 'x86_64'
         run: |
           pacman -Syu --noconfirm --needed gcc pkgconf wayland-protocols wlroots0.20 xcb-util-wm gdk-pixbuf2 glib2 libdrm > /tmp/p.txt 2>&1 || { tail -30 /tmp/p.txt; exit 1; }
+      - name: Paketler (Debian kabinda, Arch kitapliklariyla)
+        if: inputs.dagitim == 'arch' && inputs.arch != 'x86_64'
+        run: |
+          ek=gcc
+          [ -z "${{ inputs.uclu }}" ] || ek="gcc-$(echo ${{ inputs.uclu }} | tr _ -)"
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends pacman-package-manager libarchive-tools gnupg curl ca-certificates pkg-config libwayland-bin $ek > /tmp/apt.txt 2>&1 ||
+            { tail -20 /tmp/apt.txt; exit 1; }
+          bash ci/arch-kok.sh ${{ inputs.arch }} /arch-kok glibc gcc-libs linux-api-headers wlroots0.20 wayland-protocols xcb-util-wm gdk-pixbuf2 glib2 libdrm
+          echo "KOKLU=/arch-kok" >> $GITHUB_ENV
       - name: Paketler (Debian)
         if: inputs.dagitim == 'debian'
         run: |
@@ -62,7 +73,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: taban
-          key: taban-${{ inputs.dagitim }}-${{ inputs.deb }}-${{ inputs.dagitim == 'arch' && hashFiles('linux/arch/paketler.txt', 'ci/arch-taban.sh', 'ci/initrd.sh', format('linux/arch/{0}.sh', inputs.arch)) || hashFiles('linux/paketler.txt', 'ci/linux-taban.sh', 'ci/initrd.sh', format('linux/taban/{0}.sh', inputs.deb)) }}
+          key: taban-${{ inputs.dagitim }}-${{ inputs.deb }}-${{ inputs.dagitim == 'arch' && hashFiles('linux/arch/paketler.txt', 'ci/arch-taban.sh', 'ci/arch-ortak.sh', 'ci/initrd.sh', format('linux/arch/{0}.sh', inputs.arch)) || hashFiles('linux/paketler.txt', 'ci/linux-taban.sh', 'ci/initrd.sh', format('linux/taban/{0}.sh', inputs.deb)) }}
       - name: Arch tabani
         if: steps.onbellek.outputs.cache-hit != 'true' && inputs.dagitim == 'arch'
         run: |
@@ -85,8 +96,28 @@ jobs:
           sudo chown -R "$USER" taban
       - uses: actions/upload-artifact@v4
         with: { name: "taban-${{ inputs.deb }}", path: taban, compression-level: 0, retention-days: 3 }
+  oyun:
+    if: inputs.oyun
+    runs-on: ${{ inputs.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: onbellek
+        uses: actions/cache@v4
+        with:
+          path: oyun
+          key: oyun-${{ inputs.deb }}-${{ hashFiles('ci/arch-oyun.sh', 'linux/arch/oyun.txt') }}
+      - name: Heroic, Proton, umu
+        if: steps.onbellek.outputs.cache-hit != 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y -qq squashfs-tools > /dev/null 2>&1 || true
+          ci/arch-oyun.sh ${{ inputs.arch }} oyun
+      - uses: actions/upload-artifact@v4
+        with: { name: "oyun-${{ inputs.deb }}", path: oyun, compression-level: 0, retention-days: 3 }
   iso:
-    needs: [derle, taban]
+    needs: [derle, taban, oyun]
+    if: ${{ !cancelled() && needs.derle.result == 'success' && needs.taban.result == 'success' && needs.oyun.result != 'failure' }}
     runs-on: ${{ inputs.iso_os }}
     container:
       image: debian:trixie
@@ -106,6 +137,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
+          [ ! -d gelen/oyun-${{ inputs.deb }} ] || mv gelen/oyun-${{ inputs.deb }} gelen/oyun
           chmod +x gelen/yapim-${{ inputs.deb }}/*
           python3 magaza/uret.py katalog
           DAGITIM=${{ inputs.dagitim }} KATALOG=katalog/katalog-${{ inputs.kat }}.tsv ci/linux-katman.sh gelen/yapim-${{ inputs.deb }} gelen/taban-${{ inputs.deb }} lx
@@ -127,6 +159,11 @@ jobs:
             uyg=/tmp/a.AppImage,/tmp/b.AppImage ;;
           esac
           timeout 2700 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --virtio --linux=$uyg
+      - name: Gorev Yoneticisi, pacman, Wine, Proton, Heroic, Steam
+        if: inputs.oyun && inputs.ad == 'x86_64'
+        run: |
+          curl -fsSL --retry 4 -o /tmp/oyun.exe https://the.earth.li/~sgtatham/putty/latest/w64/putty.exe
+          timeout 1500 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --virtio --oyun=/tmp/oyun.exe
       - name: Bos diske kaydet, yeniden baslat
         if: inputs.ad == 'x86_64'
         run: timeout 300 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --disk

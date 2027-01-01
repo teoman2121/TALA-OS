@@ -24,8 +24,10 @@ static int dosya_ikonu(const CH *ad) {
 
 #ifdef TALA_LINUX
 #define TERM_TICK term_tick
+#define TERM_CLOSE term_close
 #else
 #define TERM_TICK NULL
+#define TERM_CLOSE NULL
 #endif
 static App APPS[APP_MAX] = {
     [APP_FINDER] = {u"Finder", IC_FINDER, 920, 560, 1, finder_open, finder_draw, finder_click, NULL, finder_key,
@@ -61,7 +63,7 @@ static App APPS[APP_MAX] = {
                       NULL, activity_tick, NULL, NULL, NULL},
 #endif
     [APP_TERMINAL] = {u"Terminal", IC_TERMINAL, 680, 440, 1, term_open, term_draw, NULL, NULL, term_key,
-                      term_wheel, TERM_TICK, NULL, term_menus, term_command},
+                      term_wheel, TERM_TICK, TERM_CLOSE, term_menus, term_command},
     [APP_SETTINGS] = {u"Sistem Ayarları", IC_SETTINGS, 860, 640, 0, settings_open, settings_draw, settings_click,
                       settings_drag, settings_key, settings_wheel, NULL, NULL, NULL, NULL},
     [APP_ABOUT] = {u"Bu Bilgisayar Hakkında", IC_COMPUTER, 300, 440, 0, about_open, about_draw, about_click, NULL,

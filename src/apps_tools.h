@@ -1,34 +1,41 @@
 /* Terminal, Hesap Makinesi, Takvim, Animsaticilar, Saat, Freeform, Etkinlik Monitoru, Yapiskan Notlar */
 
 /* ---------------- Terminal ---------------- */
-#define TL 300
 #define TC 200
+#ifdef TALA_LINUX
+#include "linux/ucbirim.h"
+#define TL 1500
+#else
+#define TL 300
+#endif
 typedef struct {
-    CH line[TL][TC];
-    int n, scroll;
+    CH line[TL][TC];    /* halka: ilk satir bas'ta (bkz. tline) */
+    int bas, n, scroll;
     CH in[TC];
     Editor ed;
     CH hist[32][TC];
     int hn, hpos;
     CH cwd[256];
 #ifdef TALA_LINUX
-    int kosan;          /* Linux komutu calisiyor */
-    u64 okunan;
-    u8 kalan[1600];     /* satir sonu gelmemis cikti */
-    int nkalan;
+    int kosan;          /* Linux komutu calisiyor: ekran uc'ta */
+    CH komut[40];
+    Uc uc;
+    Hucre *renk;        /* renkli satirlarin hucreleri [TL][TC]; ilk Linux komutunda ayrilir */
+    u8 renkli[TL];
 #endif
 } Term;
 
+static CH *tline(Term *t, int i) { return t->line[(t->bas + i) % TL]; }
 static void tput(Term *t, const CH *s) {
     int i = 0;
     do {
-        if (t->n == TL) {
-            for (int k = 1; k < TL; k++) scpy(t->line[k - 1], t->line[k], TC);
-            t->n--;
-        }
+        if (t->n == TL) { t->bas = (t->bas + 1) % TL; t->n--; }
+        CH *l = tline(t, t->n);
+        DIS(t->renkli[(t->bas + t->n) % TL] = 0;)
         int k = 0;
-        while (s[i] && s[i] != u'\n' && k < TC - 1) t->line[t->n][k++] = s[i++];
-        t->line[t->n++][k] = 0;
+        while (s[i] && s[i] != u'\n' && k < TC - 1) l[k++] = s[i++];
+        l[k] = 0;
+        t->n++;
         if (s[i] == u'\n') i++;
     } while (s[i]);
 }
@@ -88,62 +95,99 @@ static int term_split(CH *s, CH **av, int max) {
 }
 static u64 boot_us;
 #ifdef TALA_LINUX
-/* Komut kabukta calisir, ciktisi dosyaya yazilir; term_tick geldikce ekrana ekler */
+/* Bilinmeyen komutlar Linux'ta, kendi ucunda calisir: etkilesimli programlar da (bash, sudo, nano, htop) bu pencerede acilir */
 enum { NO_TERM = 4000 };
-static const char *term_dosya(Win *w) {
-    CH y[64];
-    fmt(y, 64, u"\\TALA\\Onbellek\\terminal%d.txt", win_index(w));
-    return fs_yol(y);
+#define TERM_HW 8
+#define TERM_HH 18
+static int term_canli(const Win *w) { return w && w->app == APP_TERMINAL && w->st && ((Term *)w->st)->kosan; }
+static void term_gecmis(void *v, const Hucre *h, int n) { /* yukari kayan satir, renkleriyle; uzun satirlar bolunur */
+    Term *t = v;
+    CH p[TC];
+    int i = 0;
+    while (n > 0 && h[n - 1].c == u' ' && !h[n - 1].arka) n--;
+    do {
+        int k = 0;
+        for (; k < TC - 1 && i + k < n; k++) p[k] = h[i + k].c;
+        p[k] = 0;
+        tput(t, p);
+        int y = (t->bas + t->n - 1) % TL;
+        memcpy(t->renk + (UINTN)y * TC, h + i, sizeof(Hucre) * (UINTN)k);
+        t->renkli[y] = 1;
+        i += TC - 1;
+    } while (i < n);
+}
+static void term_satir_ciz(Term *t, int i, int y, int wd, u32 zemin) {
+    int r = (t->bas + i) % TL;
+    if (!t->renkli[r]) { text_fit(FT(F_MONO), 10, y, wd - 20, t->line[r], T.text); return; }
+    uc_hucreler(t->renk + (UINTN)r * TC, imin(slen(t->line[r]), (wd - 20) / TERM_HW), 10, y, TERM_HW, TERM_HH, -1, zemin);
+}
+static void term_olcu(const Win *w, int *sut, int *sat) {
+    *sut = imax((w->f.w - 20) / TERM_HW, 20);
+    *sat = imax((w->f.h - 40) / TERM_HH, 4);
 }
 static void term_linux(Term *t, Win *w, const CH *komut) {
-    static char d[1100], f[1100], k[800];
+    static char d[1100], k[800];
+    int sut, sat;
     scopy8(d, fs_yol(t->cwd), 1100);
-    scopy8(f, term_dosya(w), 1100);
     k[utf16to8(komut, slen(komut), (u8 *)k, 790)] = 0;
-    const char *a[] = {"sh", "-c", "cd \"$1\" && exec stdbuf -oL -eL sh -c \"$2\" > \"$3\" 2>&1 < /dev/null", "tsh", d, k, f, NULL};
-    k_kaydet(f, "", 0);
-    t->okunan = 0;
-    t->nkalan = 0;
-    t->kosan = k_baslat(NO_TERM + win_index(w), a);
+    term_olcu(w, &sut, &sat);
+    if (!t->renk) t->renk = xalloc(sizeof(Hucre) * TL * TC);
+    t->uc.gecmis = term_gecmis;
+    t->uc.sahip = t;
+    t->uc.durum = t->uc.nyanit = 0;
+    t->uc.baslik[0] = 0;
+    uc_boyut(&t->uc, sut, sat);
+    uc_sifirla(&t->uc);
+    uc_sil(&t->uc, 0, 0, sut - 1, sat - 1);
+    uc_git(&t->uc, 0, 0);
+    scpy(t->komut, komut, 40);
+    t->kosan = k_uc_ac(NO_TERM + win_index(w), d, k, sut, sat);
+    if (!t->kosan) tput(t, u"tsh: komut başlatılamadı");
 }
-static void term_satir(Term *t, const u8 *s, int n) { /* renk kodlari ve satir basina donusler atilir */
-    u8 o[1600];
-    CH c[1600];
-    int k = 0;
-    for (int i = 0; i < n && k < 1590; i++) {
-        if (s[i] == 27 && i + 1 < n && s[i + 1] == '[') { for (i += 2; i < n && !(s[i] >= 0x40 && s[i] <= 0x7E);) i++; }
-        else if (s[i] == '\r') k = i + 1 < n ? 0 : k;
-        else if (s[i] == '\t') do o[k++] = ' '; while (k % 8 && k < 1590);
-        else if (s[i] >= 32) o[k++] = s[i];
-    }
-    utf8to16(o, k, c, 1600);
-    for (int i = 0, m = slen(c); i == 0 || i < m; i += TC - 1) { /* uzun satirlar bolunur */
-        CH p[TC];
-        scpy(p, c + i, TC);
-        tput(t, p);
-    }
+static void term_bitti(Term *t, Win *w) { /* ekranda kalanlar gecmise gecer, istem geri gelir */
+    k_uc_kapat(NO_TERM + win_index(w));
+    uc_yedek(&t->uc, 0);
+    int n = uc_dolu(&t->uc);
+    if (!t->uc.x && n == t->uc.y + 1) n--; /* imlec bos satirin basinda */
+    for (int y = 0; y < n; y++) term_gecmis(t, uc_h(&t->uc, 0, y), t->uc.sut);
+    t->kosan = 0;
+    w->redraw = 1;
 }
 static void term_tick(Win *w, u64 now) {
     Term *t = w->st;
-    static u8 b[8192];
+    static u8 b[16384];
+    int no = NO_TERM + win_index(w), sut, sat, n = 0;
     (void)now;
     if (!t->kosan) return;
-    int bitti = !k_calisiyor(NO_TERM + win_index(w));
-    for (int tur = 0; tur < 8; tur++) {
-        int n = (int)k_oku_yer(term_dosya(w), b, sizeof b, t->okunan);
-        if (n <= 0) break;
-        t->okunan += (u64)n;
-        for (int i = 0; i < n; i++) {
-            if (b[i] == '\n' || t->nkalan == (int)sizeof t->kalan) { term_satir(t, t->kalan, t->nkalan); t->nkalan = 0; }
-            if (b[i] != '\n') t->kalan[t->nkalan++] = b[i];
-        }
+    term_olcu(w, &sut, &sat);
+    if (w->anim == AN_NONE && !w->minimized && (sut != t->uc.sut || sat != t->uc.sat)) {
+        uc_boyut(&t->uc, sut, sat);
+        k_uc_boyut(no, t->uc.sut, t->uc.sat);
         w->redraw = 1;
     }
-    if (bitti) {
-        if (t->nkalan) term_satir(t, t->kalan, t->nkalan);
-        t->kosan = 0;
+    int bitti = !k_calisiyor(no);
+    for (int tur = 0; tur < 12 && (n = k_uc_oku(no, b, sizeof b)) > 0; tur++) {
+        for (int i = 0; i < n; i++) uc_bayt(&t->uc, b[i]);
         w->redraw = 1;
     }
+    if (t->uc.nyanit) { k_uc_yaz(no, t->uc.yanit, t->uc.nyanit); t->uc.nyanit = 0; }
+    if (bitti && n <= 0) term_bitti(t, w);
+}
+static void term_yapistir(Term *t, int no) {
+    static u8 b[8192 * 3 + 4];
+    int n = utf16to8(clip_text, clip_len, b, sizeof b - 1);
+    for (int i = 0; i < n; i++) if (b[i] == '\n') b[i] = '\r';
+    if (t->uc.yapistir) k_uc_yaz(no, "\x1b[200~", 6);
+    k_uc_yaz(no, b, n);
+    if (t->uc.yapistir) k_uc_yaz(no, "\x1b[201~", 6);
+}
+static void term_close(Win *w) {
+    Term *t = w->st;
+    if (!t) return;
+    if (t->kosan) k_uc_kapat(NO_TERM + win_index(w));
+    xfree(t->renk);
+    xfree(t->uc.e);
+    xfree(t->uc.e2);
 }
 #endif
 static void term_run(Term *t, Win *w) {
@@ -177,7 +221,8 @@ static void term_run(Term *t, Win *w) {
         tput(t, u"mkdir   touch   cp   mv   rm [-r]   df   lsusb   date   cal   uptime");
         tput(t, u"whoami   uname [-a]   sysinfo   open <dosya|uygulama>   history");
         tput(t, u"clear   screenshot   exit   reboot   shutdown");
-        DIS(tput(t, u"Diğer komutlar Linux'ta çalışır: ping -c 3, curl, ps, free… (Ctrl+C durdurur)");)
+        DIS(tput(t, u"Linux komutlarının hepsi de çalışır: bash, nano, ping, curl, top… (Ctrl+C durdurur)");)
+        DIS(KDosya kd; if (k_dosya("/usr/bin/pacman", &kd)) tput(t, u"Paket kurmak için: sudo pacman -S <paket>   aramak için: pacman -Ss <ad>");)
     } else if (seq(c, u"ls")) {
         int lng = 0, ai = 1;
         int all = 0;
@@ -367,6 +412,10 @@ static void term_draw(Win *w, int wd, int h) {
     Term *t = w->st;
     CH title[96], u[32];
     user_slug(u, 32);
+#ifdef TALA_LINUX
+    if (t->kosan) fmt(title, 96, u"%s — %d×%d", t->uc.baslik[0] ? t->uc.baslik : t->komut, t->uc.sut, t->uc.sat);
+    else
+#endif
     fmt(title, 96, u"%s — tsh — %d×%d", u, (wd - 24) / 8, (h - 40) / 18);
     scpy(w->title, u"Terminal", 96);
     fill(0, 0, wd, h, cfg.dark ? RGB(0x1E1E1E) : RGB(0xFFFFFF));
@@ -375,11 +424,24 @@ static void term_draw(Win *w, int wd, int h) {
     int lh = 18, rows = (h - 40) / lh;
     CH pr[80];
     term_prompt(t, pr, 80);
+#ifdef TALA_LINUX
+    if (t->kosan) { /* gecmisin altinda canli ekran; tam ekran programlarda yalnizca o */
+        u32 zemin = cfg.dark ? RGB(0x1E1E1E) : RGB(0xFFFFFF);
+        int dolu = uc_dolu(&t->uc), ilk = t->uc.yedekte ? t->n : imax(t->n + dolu - rows - t->scroll, 0), y = 36;
+        for (; ilk < t->n && y + lh <= h - 4; ilk++, y += lh) term_satir_ciz(t, ilk, y, wd, zemin);
+        uc_ciz(&t->uc, 10, y, imax(ilk - t->n, 0), (h - 4 - y) / lh, TERM_HW, lh, win_active() == w, zemin);
+        return;
+    }
+#endif
     int total = t->n + 1;
     int first = imax(total - rows - t->scroll, 0);
     int y = 36;
-    for (int i = first; i < t->n && y + lh <= h - 4; i++, y += lh) text_fit(f, 10, y, wd - 20, t->line[i], T.text);
-    DIS(if (t->kosan) return;) /* komut surerken istem gosterilmez */
+    for (int i = first; i < t->n && y + lh <= h - 4; i++, y += lh)
+#ifdef TALA_LINUX
+        term_satir_ciz(t, i, y, wd, cfg.dark ? RGB(0x1E1E1E) : RGB(0xFFFFFF));
+#else
+        text_fit(f, 10, y, wd - 20, tline(t, i), T.text);
+#endif
     if (y + lh <= h - 2) {
         int x = text(f, 10, y, pr, T.text);
         ed_draw(&t->ed, x, y, wd - x - 10, lh, F_MONO, T.text, win_active() == w);
@@ -387,10 +449,24 @@ static void term_draw(Win *w, int wd, int h) {
 }
 static int term_key(Win *w, const Key *k) {
     Term *t = w->st;
+#ifdef TALA_LINUX
+    if (t->kosan) { /* tuslar calisan programa; ⌘ ile baslayanlar (Ctrl degil) Terminal'in */
+        char b[16];
+        int no = NO_TERM + win_index(w), n;
+        if (k->cmd && !k->ctrl) {
+            if (fold(k->raw) == u'v') term_yapistir(t, no);
+            else if (fold(k->raw) == u'k') t->n = 0;
+            else if (fold(k->raw) == u'n') open_app(APP_TERMINAL, NULL);
+            else return 0;
+        } else if ((n = uc_tus(&t->uc, k, b)) > 0) k_uc_yaz(no, b, n);
+        t->scroll = 0;
+        w->redraw = 1;
+        return 1;
+    }
+#endif
     if (k->cmd && fold(k->raw) == u'k') { t->n = 0; w->redraw = 1; return 1; }
     if (k->cmd && fold(k->raw) == u'n') { open_app(APP_TERMINAL, NULL); return 1; }
     if (k->ctrl && fold(k->raw) == u'l') { t->n = 0; w->redraw = 1; return 1; }
-    DIS(if (t->kosan) { if (k->cmd && fold(k->raw) == u'c') { k_bitir(NO_TERM + win_index(w)); tput(t, u"^C"); } return 1; })
     if (k->scan == 1 || k->scan == 2) {
         if (k->scan == 1 && t->hpos > 0) t->hpos--;
         else if (k->scan == 2 && t->hpos < t->hn) t->hpos++;
@@ -429,18 +505,29 @@ static int term_key(Win *w, const Key *k) {
 static void term_wheel(Win *w, int px, int x, int y) {
     Term *t = w->st;
     (void)x; (void)y;
+#ifdef TALA_LINUX
+    if (t->kosan && t->uc.yedekte) { /* tam ekran program: ok tuslari */
+        int n = wheel_lines(px, 13);
+        for (int i = 0; i < imin(n < 0 ? -n : n, 12); i++)
+            k_uc_yaz(NO_TERM + win_index(w), t->uc.ok_uyg ? n < 0 ? "\x1bOA" : "\x1bOB" : n < 0 ? "\x1b[A" : "\x1b[B", 3);
+        return;
+    }
+#endif
     t->scroll = iclamp(t->scroll - wheel_lines(px, 13), 0, imax(t->n - 5, 0));
     w->redraw = 1;
 }
 static void term_menus(Win *w, Menu *file, Menu *edit, Menu *view) {
     (void)w; (void)edit;
     menu_add(file, u"Yeni Pencere", C_NEW, u"⌘N", 0);
+    DIS(menu_add(file, u"bash Başlat", C_BASH, NULL, ((Term *)w->st)->kosan ? MI_OFF : 0);)
     menu_add(view, u"Ekranı Temizle", C_CLEAR, u"⌘K", 0);
 }
 static int term_command(Win *w, int cmd) {
     Term *t = w->st;
     if (cmd == C_CLEAR) { t->n = 0; w->redraw = 1; return 1; }
     if (cmd == C_NEW) { open_app(APP_TERMINAL, NULL); return 1; }
+    DIS(if (cmd == C_BASH && !t->kosan) { term_linux(t, w, u"bash"); w->redraw = 1; return 1; })
+    DIS(if (cmd == C_PASTE && t->kosan) { term_yapistir(t, NO_TERM + win_index(w)); return 1; })
     return 0;
 }
 

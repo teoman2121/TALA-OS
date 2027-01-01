@@ -1,0 +1,5 @@
+#%PAM-1.0
+auth     sufficient pam_exec.so quiet /usr/lib/tala/parola yok
+auth     required   pam_exec.so quiet expose_authtok /usr/lib/tala/parola denetle
+account  required   pam_permit.so
+session  required   pam_limits.so

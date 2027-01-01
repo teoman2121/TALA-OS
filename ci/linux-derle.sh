@@ -1,18 +1,24 @@
 #!/bin/bash
 # Masaustunun Linux surumunu ve yardimcilarini derler.   [CAPRAZ=arm-linux-gnueabihf] ci/linux-derle.sh <cikti-klasoru> [ek bayraklar]
 # Gerekenler (Debian): gcc pkg-config libwlroots-*-dev libxcb-icccm4-dev libxcb-ewmh-dev libgdk-pixbuf-2.0-dev wayland-protocols libwayland-bin
+# KOKLU: baska bir sistemin kok klasoru (Arch kitapliklariyla derlemek icin)
 # CAPRAZ: capraz derleyicinin uclusu; kitapliklarin o mimarideki -dev paketleri kurulu olmali (dpkg --add-architecture)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 o=$1; shift
 cc=${CAPRAZ:+$CAPRAZ-}gcc
 [ -z "${CAPRAZ:-}" ] || export PKG_CONFIG_LIBDIR="/usr/lib/${CAPRAZ_YOL:-$CAPRAZ}/pkgconfig:/usr/share/pkgconfig"
+if [ -n "${KOKLU:-}" ]; then # baska bir sistemin basliklari ve kitapliklari (ci/arch-kok.sh)
+  cc="$cc --sysroot=$KOKLU"
+  export PKG_CONFIG_SYSROOT_DIR=$KOKLU PKG_CONFIG_LIBDIR=$KOKLU/usr/lib/pkgconfig:$KOKLU/usr/share/pkgconfig
+fi
 ara=$(mktemp -d)   # nesne dosyalari
 mkdir -p "$o"
 wl=$(pkg-config --list-all | awk '/^wlroots-/ {print $1}' | sort -V | tail -1)
 b=$(pkg-config --cflags --libs "$wl" wayland-server xkbcommon pixman-1 xcb xcb-icccm xcb-ewmh libdrm)
 # wlroots basliklarinin istedigi protokol basliklari
 wp=$(pkg-config --variable=pkgdatadir wayland-protocols)
+[ -d "$wp" ] || wp=${KOKLU:-}$wp
 find "$wp" -name '*.xml' | while read -r x; do wayland-scanner server-header "$x" "$ara/$(basename "$x" .xml)-protocol.h"; done
 is=()
 masa() { # $1: nesne adi, sonra mimari bayraklari

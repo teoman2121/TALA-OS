@@ -5,13 +5,20 @@ export PATH=/bin
 mount -t proc proc /proc
 mount -t sysfs sys /sys
 mount -t devtmpfs dev /dev
-yukle() { find /sys/devices -name modalias -exec cat {} + 2>/dev/null | sort -u | xargs modprobe -a -q -b 2>/dev/null; }
+# Arch'in busybox'indaki modprobe yalnizca tek modul alir: hepsi tek tek yuklenir, ayni aygit icin bir kez
+mod() { for m in "$@"; do modprobe -q "$m" 2>/dev/null; done; }
+echo - > /islenen
+yukle() {
+  find /sys/devices -name modalias -exec cat {} + 2>/dev/null | sort -u | grep -vxFf /islenen > /yeniler
+  cat /yeniler >> /islenen
+  while read -r m; do modprobe -q "$m" 2>/dev/null; done < /yeniler
+}
 dur() {
   dmesg -n 7
   printf '\n\n  TALA-OS baslatilamadi: %s\n  Kabuk acildi; "reboot -f" yeniden baslatir.\n\n' "$1" > /dev/console
   exec sh < /dev/console > /dev/console 2>&1
 }
-modprobe -a loop squashfs overlay isofs vfat nls_cp437 nls_ascii nls_utf8 sd_mod sr_mod usb_storage uas 2>/dev/null
+mod loop squashfs overlay isofs vfat nls_cp437 nls_ascii nls_utf8 sd_mod sr_mod usb_storage uas
 bul() {
   # bolumler diskin tamamindan once: disk baglanirsa cekirdek diger bolumlerini kullandirmaz
   for a in /dev/sr* /dev/sd*[0-9] /dev/vd*[0-9] /dev/nvme*n*p* /dev/mmcblk*p* /dev/sd[a-z] /dev/vd[a-z] /dev/nvme*n[0-9]; do
@@ -35,12 +42,50 @@ done
 l=/ortam/TALA/LINUX
 mount -t squashfs -o ro,loop $l/KOK.SQFS /k1 || dur "KOK.SQFS baglanamadi"
 mount -t squashfs -o ro,loop $l/TALA.SQFS /k2 || dur "TALA.SQFS baglanamadi"
+alt=/k2:/k1
+if [ -f $l/OYUN.SQFS ]; then mkdir -p /k3; mount -t squashfs -o ro,loop $l/OYUN.SQFS /k3 && alt=/k2:/k3:/k1; fi # Proton, Heroic
+
+# ---- kalici disk (TALA-VERI): kullanicinin dosyalari ve sistemdeki degisiklikler (pacman) ----
+mod ext4
+veri=
+i=0
+until veri=$(findfs LABEL=TALA-VERI 2>/dev/null) && [ -n "$veri" ]; do
+  ls /sys/block | grep -qvE '^(loop|ram|sr|zram|fd)' || break # hic disk yok
+  i=$((i + 1))
+  [ $i -ge 10 ] && break
+  sleep 0.1
+done
+case $aygit:$veri in
+  /dev/sr*:) ;;
+  *:) # kendi diskimizden acildik (USB bellek, hazir disk): ilk acilista bos alani ayrilir
+    if mount -t overlay -o ro,lowerdir=$alt ilk /yeni; then
+      for d in dev proc sys; do mount --bind /$d /yeni/$d; done
+      mount -t tmpfs run /yeni/run
+      veri=$(chroot /yeni /usr/lib/tala/yonet disk-ayir "$aygit" 2>/dev/null)
+      umount /yeni/run /yeni/dev /yeni/proc /yeni/sys /yeni
+    fi ;;
+esac
 mount -t tmpfs -o mode=755,size=60% ust /ust
-mkdir /ust/u /ust/i
-mount -t overlay -o lowerdir=/k2:/k1,upperdir=/ust/u,workdir=/ust/i tala /yeni || dur "kok birlestirilemedi"
+mkdir -p /ust/u /ust/i /veri
+u=/ust/u w=/ust/i
+if [ -n "$veri" ] && mount -t ext4 -o noatime "$veri" /veri && ! grep -qw tala.temiz /proc/cmdline; then
+  s=/veri/sistem k=$(cat $l/KIMLIK 2>/dev/null)
+  mkdir -p $s
+  if [ -e $s/SIFIRLA ]; then rm -rf $s/u $s/i $s/SIFIRLA; fi
+  if [ "$(cat $s/KIMLIK 2>/dev/null)" != "$k" ]; then # yeni TALA-OS surumu: eski degisiklikler ona uymaz, kenara alinir
+    if [ -d $s/u ]; then rm -rf $s/eski; mv $s/u $s/eski; fi
+    rm -rf $s/i
+    echo "$k" > $s/KIMLIK
+  fi
+  mkdir -p $s/u $s/i && chmod 755 $s/u && u=$s/u w=$s/i
+fi
+mount -t overlay -o lowerdir=$alt,upperdir=$u,workdir=$w tala /yeni ||
+  mount -t overlay -o lowerdir=$alt,upperdir=/ust/u,workdir=/ust/i tala /yeni || dur "kok birlestirilemedi"
 mount -t tmpfs -o mode=755,nosuid,nodev run /yeni/run
 mkdir -p /yeni/run/tala/ortam /yeni/run/tala/k1 /yeni/run/tala/k2 /yeni/run/tala/ust
 echo "$aygit" > /yeni/run/tala/aygit
 for d in ortam k1 k2 ust; do mount --move /$d /yeni/run/tala/$d; done
+if [ -d /k3 ]; then mkdir /yeni/run/tala/k3; mount --move /k3 /yeni/run/tala/k3; fi
+if grep -q ' /veri ext4 ' /proc/mounts; then mkdir -p /yeni/run/tala/veri; mount --move /veri /yeni/run/tala/veri; fi
 for d in dev proc sys; do mount --move /$d /yeni/$d; done
 exec switch_root /yeni /sbin/init

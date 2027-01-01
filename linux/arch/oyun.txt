@@ -1,0 +1,4 @@
+# Oyun katmani: gelistiricilerin kendi yayinlarindan, surumu sabit   (ad  depo  surum)
+heroic  Heroic-Games-Launcher/HeroicGamesLauncher  v2.22.4
+proton  GloriousEggroll/proton-ge-custom           GE-Proton11-20
+umu     Open-Wine-Components/umu-launcher          1.4.4

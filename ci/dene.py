@@ -11,6 +11,7 @@ Kullanim: dene.py <mimari> <dosya.iso> <goruntu klasoru> [secenekler]
   --linux=A.AppImage,B.AppImage
              Linux katmanli ISO: tarayici yerel bir sayfayi acar, AppImage'lari indirir, ikisi de calistirilir
   --disk     Linux katmanli ISO, bos bir diskle: dosyalar diske alinir, yeniden baslatinca yerinde olmali
+  --oyun=A.exe  Arch tabanli ISO: Gorev Yoneticisi, pacman, Wine, Proton, Heroic ve Steam denenir
   --hafif    Linux katmanli ISO, 768 MB bellekle: hafif kip (Linux'suz masaustu) acilmali
 
 Sira: kilit ekrani gelir -> Enter ile oturum acilir -> Sistem Ayarlari'ndan cozunurluk degistirilir ->
@@ -30,8 +31,9 @@ arch, iso, outdir = sys.argv[1], os.path.abspath(sys.argv[2]), os.path.abspath(s
 SEC = sys.argv[4:]
 USB, PS2, VIRTIO, KISA, OLC, DISK, HAFIF = ("--" + s in SEC for s in ("usb", "ps2", "virtio", "kisa", "olc", "disk", "hafif"))
 VBOX = next((s.split("=")[1] for s in SEC if s.startswith("--vbox=")), None)
-LINUX = next(([y for y in s.split("=")[1].split(",") if y] for s in SEC if s.startswith("--linux=")), [] if DISK else None)
-ad = arch + "".join("-" + s.lstrip("-").replace("=", "-") for s in SEC if s != "--kisa" and not s.startswith("--linux")) + ("-linux" if LINUX is not None else "")
+OYUN = next((s.split("=")[1] for s in SEC if s.startswith("--oyun=")), None)
+LINUX = next(([y for y in s.split("=")[1].split(",") if y] for s in SEC if s.startswith("--linux=")), [] if DISK or OYUN is not None else None)
+ad = arch + "".join("-" + s.lstrip("-").replace("=", "-") for s in SEC if s != "--kisa" and not s.startswith(("--linux", "--oyun"))) + ("-oyun" if OYUN is not None else "") + ("-linux" if LINUX is not None else "")
 os.makedirs(outdir, exist_ok=True)
 tmp = tempfile.mkdtemp()
 seri = f"{outdir}/{ad}-seri.txt"
@@ -106,7 +108,7 @@ class Qemu:
             sys.exit("bilinmeyen mimari")
         self.gunluk = f"{outdir}/{ad}-qemu.txt"
         ag = ["-nic", "user,model=virtio-net-pci", "-smp", "4"] if LINUX is not None else ["-nic", "none"]
-        q += ["-m", "768" if HAFIF else "1024" if LINUX is None else "3072", "-display", "none", *([] if DISK else ["-no-reboot"]), *ag, "-serial", f"file:{seri}",
+        q += ["-m", "768" if HAFIF else "1024" if LINUX is None else "6144" if OYUN is not None else "3072", "-display", "none", *([] if DISK else ["-no-reboot"]), *ag, "-serial", f"file:{seri}",
               "-qmp", f"unix:{tmp}/qmp,server=on,wait=off"]
         if VIRTIO:
             q += (["-vga", "none"] if x86 else []) + ["-device", "virtio-gpu-pci,xres=1920,yres=1080"]
@@ -400,6 +402,9 @@ TRQ = {" ": ("spc",), ".": ("slash",), ":": ("shift", "slash"), "/": ("shift", "
 
 def yazi(metin, trq=False):
     for c in metin:
+        if c.isascii() and c.isupper():
+            m.tus("shift", c.lower())
+            continue
         if trq and c in TRQ:
             m.tus(*TRQ[c])
         else:
@@ -575,11 +580,125 @@ def magaza_akisi(ad_):
     time.sleep(1 * m.yavas)
 
 
+def oyun_akisi():
+    """Arch katmani: Gorev Yoneticisi, pacman ile kurulum, Windows programi (Wine ve Proton), Heroic, Steam. Yerler 1920x1080 icin"""
+    hatalar = []
+
+    def dene(ad_, is_):  # biri kalsa da digerleri denensin
+        try:
+            is_()
+            yaz("tamam:", ad_)
+        except RuntimeError as e:
+            yaz("KALDI:", ad_, e)
+            hatalar.append(ad_)
+            kaydet("oyun-hata-" + ad_)
+            for _ in range(2):
+                m.tus("esc")
+                time.sleep(0.5)
+
+    def bitir():
+        for _ in range(3):
+            m.tus("meta_l", "q")
+            time.sleep(1)
+
+    def gorev():
+        masa = m.goruntu()
+        m.tus("ctrl", "shift", "esc")
+        bekle("gorev yoneticisi", lambda g: fark(masa, g) > 0.05, 20, sart=True)
+        time.sleep(2)
+        kaydet("g1-uygulamalar")
+        tikla(920, 210)
+        time.sleep(3)
+        kaydet("g2-surecler")
+        tikla(1030, 210)
+        time.sleep(8)
+        kaydet("g3-basarim")
+        bitir()
+
+    def paket():
+        spotlight("terminal")
+        yazi("bash")
+        m.tus("ret")
+        time.sleep(2)
+        for k in ("cat /etc/os-release", "pacman -Q linux steam wine umu-launcher"):
+            yazi(k, trq=True)
+            m.tus("ret")
+            time.sleep(1.5)
+        kaydet("p1-arch")
+        once = m.goruntu()
+        yazi("sudo pacman -S --noconfirm htop", trq=True)
+        m.tus("ret")
+        time.sleep(45)
+        kaydet("p2-kurulum")
+        yazi("htop")
+        m.tus("ret")
+        bekle("htop", lambda g: fark(once, g) > 0.01, 20, aralik=0.2, sart=False)
+        time.sleep(3)
+        kaydet("p3-htop")
+        yazi("q")
+        time.sleep(1)
+        bitir()
+
+    def windows(proton):
+        def f():
+            once = spotlight("oyun")  # indirilen dosya: uc dugmeli soru
+            kaydet("w1-soru")
+            if proton:
+                y = next(y for y in range(300, 800) if mavi(once, 840, y))  # ilk dugme mavi, ikincisi 36 piksel altta
+                tikla(960, y + 15 + 36)
+            else:
+                m.tus("ret")
+            time.sleep(4)
+            onceki = m.goruntu()
+            bekle("windows penceresi", lambda g: fark(onceki, g) > 0.06, 240 if proton else 120)
+            time.sleep(4)
+            kaydet("w3-proton" if proton else "w2-wine")
+            bitir()
+        return f
+
+    def magaza_(ad_, sure, oran):
+        def f():
+            masa = spotlight(ad_)
+            son = time.time() + sure
+            while time.time() < son:
+                time.sleep(10)
+                g = m.goruntu()
+                if fark(masa, g) > oran:
+                    time.sleep(8)
+                    kaydet("o-" + ad_)
+                    break
+            else:
+                raise RuntimeError("pencere gelmedi")
+            bitir()
+        return f
+
+    dene("gorev", gorev)
+    dene("pacman", paket)
+    if OYUN:
+        sunucu = Sunucu({"oyun.exe": OYUN})
+        once = m.goruntu()
+        spotlight("tarayici")
+        bekle("tarayici penceresi", lambda g: fark(once, g) > 0.25, 120)
+        time.sleep(3)
+        adrese_git("10.0.2.2:8000/oyun.exe")
+        sunucu.bekle("oyun.exe bitti", 60)
+        time.sleep(3)
+        bitir()
+        dene("wine", windows(False))
+        dene("proton", windows(True))
+    dene("heroic", magaza_("heroic", 120, 0.2))
+    dene("steam", magaza_("steam", 420, 0.05))
+    if hatalar:
+        raise RuntimeError("calismayanlar: " + ", ".join(hatalar))
+
+
 def ext4_klasorleri(disk):
     """disk goruntusundeki TALA-VERI bolumunde kullanicinin klasorleri"""
     cikti = subprocess.run(["sfdisk", "-J", disk], capture_output=True, text=True).stdout
     for b in json.loads(cikti)["partitiontable"]["partitions"]:
         if b["type"].startswith("0FC63DAF"):
+            # kapanista bolum kok katmani yuzunden mesgul kalabilir: once gunluk isletilir
+            subprocess.run(["e2fsck", "-fy", f"{disk}?offset={b['start'] * 512}"], capture_output=True)
             r = subprocess.run(["debugfs", "-R", "ls -p /ev", f"{disk}?offset={b['start'] * 512}"], capture_output=True, text=True)
             return [s.split("/")[5] for s in r.stdout.splitlines() if s.count("/") > 5]
     print(cikti)
@@ -676,10 +795,12 @@ try:
     time.sleep(1.2 * m.yavas)
     kaydet("3-terminal")
 
-    if LINUX is not None:
+    if OYUN is not None:
+        oyun_akisi()
+    elif LINUX is not None:
         linux_akisi()
 
-    if kilit[:2] == (1920, 1080) and fareli and not (PS2 and not VBOX) and (LINUX is None or VIRTIO or VBOX):
+    if kilit[:2] == (1920, 1080) and fareli and OYUN is None and not (PS2 and not VBOX) and (LINUX is None or VIRTIO or VBOX):
         spotlight("ekranlar")
         kaydet("4-ekranlar")
         tikla(812, 470)  # listenin ilk satiri: en buyuk cozunurluk

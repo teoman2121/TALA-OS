@@ -1,1 +1,3 @@
+# masaustunun kendi isleri parolasiz; digerleri TALA parolasiyla (bkz. /usr/lib/tala/parola)
+tala ALL=(ALL:ALL) ALL
 tala ALL=(root) NOPASSWD: /usr/lib/tala/yonet

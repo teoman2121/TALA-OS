@@ -1,0 +1,12 @@
+#!/bin/sh
+# sudo'nun parolasi TALA'nin kilit ekrani parolasidir (PAM cagirir).
+#   parola yok        0: kullanici parola belirlememis, sorulmaz
+#   parola denetle    parolayi girdiden okur; 0: dogru
+a=/home/tala/TALA/SETTINGS.TXT
+h=$(sed -n 's/^hash=//p' "$a" 2>/dev/null | tr -d '\r')
+s=$(sed -n 's/^salt=//p' "$a" 2>/dev/null | tr -d '\r')
+case ${1:-} in
+yok) [ -z "$h" ] ;;
+denetle) [ -n "$h" ] && p=$(tr -d '\0') && [ "$(printf '%s%s' "$s" "$p" | sha256sum | cut -d' ' -f1)" = "$h" ] ;;
+*) exit 2 ;;
+esac

@@ -92,6 +92,13 @@ int k_baslat(int no, const char *const *arg);       /* no: pencerelere verilecek
 int k_calisiyor(int no);
 void k_bitir(int no);                               /* SIGTERM */
 
+/* ---- ucbirim: komut kendi ucunda (pty) calisir ---- */
+int k_uc_ac(int no, const char *dizin, const char *komut, int sut, int sat);
+int k_uc_oku(int no, void *b, int n);               /* 0: simdilik yok; -1: kapandi */
+void k_uc_yaz(int no, const void *b, int n);
+void k_uc_boyut(int no, int sut, int sat);
+void k_uc_kapat(int no);                            /* icindeki programlar da kapanir */
+
 /* ---- surecler ve olcumler (Gorev Yoneticisi) ---- */
 typedef struct {
     int pid, ust, sahip;           /* sahip: kullanici numarasi; 0 yonetici */

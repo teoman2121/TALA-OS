@@ -1,12 +1,13 @@
 #!/bin/sh
 # Yonetici isleri (sudo ile): masaustu normal kullanicidir, bu birkac is disinda yetkisi yoktur.
-#   yonet guc kapat|yeniden|bios     yonet disk-ac     yonet diskler     yonet disk-kullan <aygit>     yonet takas
+#   yonet guc kapat|yeniden|bios    yonet takas    yonet disk-ac    yonet disk-ayir <aygit>    yonet diskler
+#   yonet disk-kullan <aygit>    yonet sistem-sifirla
 set -eu
 ETIKET=TALA-VERI
 V=/run/tala/veri
 bagla() { # $1: veri bolumu -> kullanicinin klasoru
   mkdir -p "$V"
-  mount -o noatime "$1" "$V"
+  mountpoint -q "$V" || mount -o noatime "$1" "$V" # acilis betigi cogunlukla baglamistir
   if [ ! -d "$V/ev" ]; then mkdir "$V/ev"; cp -a /home/tala/. "$V/ev/"; chown tala:tala "$V/ev"; fi
   mount --bind "$V/ev" /home/tala
   echo disk > /run/tala/saklama
@@ -18,7 +19,7 @@ bos_disk() { # hic bolum ve dosya sistemi yoksa, bas ve son 1 MB sifirsa: 0
   [ -z "$(blkid -p -o value -s TYPE "$1" 2>/dev/null || true)" ] || return 1
   [ "$({ head -c 1048576 "$1"; tail -c 1048576 "$1"; } | tr -d '\0' | wc -c)" -eq 0 ]
 }
-bicimlendir() { mkfs.ext4 -q -F -m 1 -L "$ETIKET" "$1"; udevadm settle -t 5 || true; }
+bicimlendir() { mkfs.ext4 -q -F -m 1 -L "$ETIKET" "$1"; udevadm settle -t 5 2>/dev/null || true; }
 
 case ${1:-} in
 guc)
@@ -33,14 +34,15 @@ takas)
   echo zstd > /sys/block/zram0/comp_algorithm 2>/dev/null || true
   echo "${k}K" > /sys/block/zram0/disksize
   mkswap -q /dev/zram0 && swapon -p 100 /dev/zram0 ;;
-disk-ac)
+disk-ac) # oturum acilmadan once: kullanicinin klasoru diske baglanir
   mkdir -p /run/tala
   echo gecici > /run/tala/saklama
+  if mountpoint -q "$V"; then bagla; exit 0; fi
   b=$(blkid -L "$ETIKET" 2>/dev/null || true)
-  if [ -n "$b" ]; then bagla "$b"; exit 0; fi
-  # acilis ortami yazilabilir bir diskse (USB bellek, hazir disk) sonundaki bos alan dosyalara ayrilir:
-  # yalnizca TALA'nin kendi diski; baska disklere dokunulmaz
-  o=$(cat /run/tala/aygit 2>/dev/null || true)
+  if [ -n "$b" ]; then bagla "$b"; fi ;;
+disk-ayir) # acilis betigi cagirir: ortam yazilabilir bir diskse (USB bellek, hazir disk) sonundaki bos alan
+  # dosyalara ayrilir; yalnizca TALA'nin kendi diski, baska disklere dokunulmaz. Yeni bolumun adini yazar
+  o=${2:-}
   [ -b "$o" ] || exit 0
   d=$(lsblk -nro PKNAME "$o" | head -1)
   d=/dev/${d:-${o##*/}}
@@ -51,10 +53,12 @@ disk-ac)
   [ "${bos:-0}" -ge 1000000000 ] || exit 0
   echo "type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name=\"$ETIKET\"" | sfdisk -q --append --no-reread "$d" || exit 0
   partx -u "$d" 2>/dev/null || true
-  udevadm settle -t 5 || true
-  b=$(lsblk -nrpo NAME,PARTLABEL "$d" | awk -v e="$ETIKET" '$2 == e {print $1}' | head -1)
-  [ -b "$b" ] || exit 0
-  bicimlendir "$b" && bagla "$b" ;;
+  n=$(sfdisk -q -l -o device,name "$d" | awk -v e="$ETIKET" '$2 == e {print $1}' | head -1)
+  for i in 1 2 3 4 5 6 7 8 9 10; do [ -b "$n" ] && break; sleep 0.1; done
+  [ -b "$n" ] || exit 0
+  bicimlendir "$n" && echo "$n" ;;
+sistem-sifirla) # pacman ile yapilan degisiklikler bir sonraki acilista silinir; kullanicinin dosyalari kalir
+  [ -d "$V/sistem" ] && : > "$V/sistem/SIFIRLA" ;;
 diskler) # masaustunun onerebilecegi bos diskler: "aygit boyut ad"
   for d in $(lsblk -dnrpo NAME,TYPE | awk '$2 == "disk" {print $1}'); do
     case $d in /dev/zram*|/dev/loop*) continue ;; esac

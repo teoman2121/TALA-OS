@@ -17,10 +17,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 #include <sys/utsname.h>
 #include <sys/wait.h>
+#include <termios.h>
 #include <time.h>
 #include <unistd.h>
 #ifdef __APPLE__
@@ -433,6 +435,84 @@ int k_cocuk_bitti(int *no, int *kod) {
     }
     return 0;
 }
+static struct { int no, fd; } uc_[32];
+static int uc_bul(int no) {
+    for (int i = 0; i < 32; i++) if (uc_[i].fd && uc_[i].no == no) return i;
+    return -1;
+}
+void k_uc_kapat(int no) {
+    int i = uc_bul(no);
+    if (i < 0) return;
+    close(uc_[i].fd); /* cekirdek uctaki programlara SIGHUP gonderir */
+    uc_[i].fd = 0;
+    for (int k = 0; k < ncocuk; k++) if (cocuk[k].no == no) kill(-cocuk[k].pid, SIGHUP);
+}
+int k_uc_ac(int no, const char *dizin, const char *komut, int sut, int sat) {
+    struct winsize b = {.ws_row = (unsigned short)sat, .ws_col = (unsigned short)sut};
+    char ad[128], s[24];
+    int yer = 0, f;
+    k_uc_kapat(no);
+    while (yer < 32 && uc_[yer].fd) yer++;
+    if (yer == 32 || ncocuk == 64 || (f = posix_openpt(O_RDWR | O_NOCTTY)) < 0) return 0;
+    if (grantpt(f) || unlockpt(f) || !ptsname(f)) { close(f); return 0; }
+    snprintf(ad, sizeof ad, "%s", ptsname(f));
+    fcntl(f, F_SETFD, FD_CLOEXEC);
+    fcntl(f, F_SETFL, O_NONBLOCK);
+    snprintf(s, sizeof s, "%d", no);
+    pid_t p = fork();
+    if (p < 0) { close(f); return 0; }
+    if (!p) {
+        sigset_t bos;
+        sigemptyset(&bos);
+        sigprocmask(SIG_SETMASK, &bos, NULL);
+        signal(SIGPIPE, SIG_DFL);
+        setsid();
+        int u = open(ad, O_RDWR);
+        if (u < 0) _exit(127);
+        ioctl(u, TIOCSCTTY, 0);
+        ioctl(u, TIOCSWINSZ, &b);
+        for (int i = 0; i < 3; i++) dup2(u, i);
+        if (u > 2) close(u);
+        setenv("TALA_UYG", s, 1);
+        setenv("TERM", "xterm-256color", 1);
+        setenv("COLORTERM", "truecolor", 1);
+        unsetenv("COLUMNS");
+        unsetenv("LINES");
+        if (chdir(dizin) && chdir(k_kok())) _exit(127);
+        execl("/bin/bash", "bash", "-c", komut, (char *)NULL);
+        execl("/bin/sh", "sh", "-c", komut, (char *)NULL);
+        _exit(127);
+    }
+    uc_[yer].no = no;
+    uc_[yer].fd = f;
+    cocuk[ncocuk].no = no;
+    cocuk[ncocuk++].pid = p;
+    gecmis[ngecmis % 64].no = no;
+    gecmis[ngecmis++ % 64].pid = p;
+    return 1;
+}
+int k_uc_oku(int no, void *b, int n) {
+    int i = uc_bul(no);
+    if (i < 0) return -1;
+    ssize_t k = read(uc_[i].fd, b, (size_t)n);
+    if (k > 0) return (int)k;
+    return k < 0 && (errno == EAGAIN || errno == EINTR) ? 0 : -1;
+}
+void k_uc_yaz(int no, const void *b, int n) {
+    int i = uc_bul(no);
+    for (const char *p = b; i >= 0 && n > 0;) {
+        ssize_t k = write(uc_[i].fd, p, (size_t)n);
+        if (k > 0) { p += k; n -= (int)k; }
+        else if (k < 0 && errno == EAGAIN) usleep(1000); /* uzun yapistirma: program okudukca */
+        else if (k < 0 && errno != EINTR) return;
+    }
+}
+void k_uc_boyut(int no, int sut, int sat) {
+    struct winsize b = {.ws_row = (unsigned short)sat, .ws_col = (unsigned short)sut};
+    int i = uc_bul(no);
+    if (i >= 0) ioctl(uc_[i].fd, TIOCSWINSZ, &b);
+}
+
 int k_sonlandir(int pid, int zorla) {
     if (pid <= 1 || pid == getpid()) return 1;
     if (!kill(pid, zorla ? SIGKILL : SIGTERM)) return 0;

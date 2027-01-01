@@ -10,6 +10,7 @@ cikti=$(cd "$cikti" && pwd)
 k=$(mktemp -d)
 [ "${DAGITIM:-arch}" = debian ] && ff=$k/usr/lib/firefox-esr || ff=$k/usr/lib/firefox
 cp -R linux/katman/. "$k/"
+[ "${DAGITIM:-arch}" = debian ] || cp -R linux/arch/katman/. "$k/"
 mkdir -p "$k/usr/bin" "$k/usr/local/bin" "$k/usr/share/tala" "$ff/defaults/pref" "$k/etc/firefox/policies" \
   "$k/etc/systemd/system/graphical.target.wants" "$k/etc/systemd/journald.conf.d" "$k/etc/sysctl.d" "$k/usr/share/icons"
 install -m755 "$yapim"/tala "$yapim"/tala-bildirim $(ls "$yapim"/tala-v3 2>/dev/null) "$k/usr/lib/tala/"
@@ -48,4 +49,6 @@ b=$(mktemp -d)
 install -m755 linux/acilis/init "$b/init"
 { cat "$taban/INITRD.taban"; (cd "$b" && echo init | cpio -o -H newc --quiet | gzip -9); } > "$cikti/INITRD"
 cp "$taban/CEKIRDEK" "$taban/KOK.SQFS" "$cikti/"
+[ ! -f "$taban/../oyun/OYUN.SQFS" ] || cp "$taban/../oyun/OYUN.SQFS" "$cikti/"
+sha256sum "$taban/paketler.tsv" | cut -c1-16 > "$cikti/KIMLIK" # taban degisince kalici sistem katmani yenilenir
 ls -l "$cikti"

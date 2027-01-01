@@ -1,7 +1,7 @@
 #!/bin/bash
 # Bir mimarinin UEFI programindan ISO (ve istenirse disk goruntusu) uretir: CD/DVD olarak da, USB bellege yazilinca da acilir.
 # Kullanim: ci/iso.sh <mimari> <program.efi> <cikti.iso|cikti.vdi> [linux-klasoru]
-#   linux-klasoru: ci/linux-katman.sh ciktisi (CEKIRDEK, INITRD, KOK.SQFS, TALA.SQFS); yoksa yalnizca hafif kip
+#   linux-klasoru: ci/linux-katman.sh ciktisi (CEKIRDEK, INITRD, KOK.SQFS, TALA.SQFS, varsa OYUN.SQFS); yoksa yalnizca hafif kip
 # Gerekenler: dosfstools mtools xorriso python3; .vdi icin fdisk ve qemu-utils
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -29,7 +29,8 @@ if [ -n "$lx" ]; then # cekirdegi aygit yazilimi okur (FAT); kok dosya sistemini
   mkdir -p "$tmp/esp/TALA/LINUX"
   cp "$lx/CEKIRDEK" "$lx/INITRD" "$tmp/esp/TALA/LINUX/"
   [ ! -f "$lx/KOMUT.TXT" ] || cp "$lx/KOMUT.TXT" "$tmp/esp/TALA/LINUX/"
-  ln "$lx/KOK.SQFS" "$lx/TALA.SQFS" "$tmp/buyuk/TALA/LINUX/" 2>/dev/null || cp "$lx/KOK.SQFS" "$lx/TALA.SQFS" "$tmp/buyuk/TALA/LINUX/"
+  for f in "$lx"/*.SQFS; do ln "$f" "$tmp/buyuk/TALA/LINUX/" 2>/dev/null || cp "$f" "$tmp/buyuk/TALA/LINUX/"; done
+  cp "$lx/KIMLIK" "$tmp/buyuk/TALA/LINUX/"
 fi
 
 # EFI sistem bolumu ($1: dosya, $2: MB). ISO bir bellege yazilinca hafif kipin notlari ve ayarlari buraya kaydedilir.

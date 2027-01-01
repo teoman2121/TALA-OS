@@ -835,6 +835,10 @@ static void on_key(const Key *k) {
         } else if (k->ch == 13 || k->ch == 32) menu_exec(menu_sel);
         return;
     }
+#ifdef TALA_LINUX
+    /* Terminal'de program calisiyor: Ctrl'li tuslar ve islev tuslari onun; ⌘ ve Ctrl+Bosluk TALA'nin */
+    if (in_term && term_canli(win_active()) && !lp_open && !mc_mode && !(k->cmd && (!k->ctrl || k->ch == 32))) { term_key(win_active(), k); return; }
+#endif
     if (k->scan == 0x14) { open_bar_menu(MB_LOGO); menu_move(1); return; } /* F10: menu cubugu */
     if (k->cmd && k->ch == 32) { cc_close(); nc_close(); launchpad_close(); spot_open(); return; }
     if (panel_live(&spot)) {

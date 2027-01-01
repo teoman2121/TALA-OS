@@ -1,4 +1,4 @@
-# Gecici: ARM64 Steam istemcisinin yapisina bakmak icin (gelistirme dali)
+# Gecici: i686 ISO'sunun nerede durduguna bakmak icin (gelistirme dali)
 name: Ayikla
 on:
   push:
@@ -6,25 +6,31 @@ on:
     paths: [".github/workflows/ayikla.yml"]
 permissions:
   contents: read
+  actions: read
 concurrency: { group: ayikla, cancel-in-progress: true }
 jobs:
-  steam:
-    runs-on: ubuntu-24.04-arm
+  i686:
+    strategy:
+      fail-fast: false
+      matrix:
+        t: ["4", "1"]
+    name: i686-${{ matrix.t }}
+    runs-on: ubuntu-24.04
+    container: { image: "debian:trixie", options: --privileged }
     steps:
       - run: |
-          u=https://client-update.steamstatic.com
-          curl -fsSL -o m $u/steam_client_linuxarm64
-          python3 - <<'PY' > liste
-          import re
-          s = open('m').read()
-          for ad, g in re.findall(r'"(\w+)"\s*\{([^}]*)\}', s):
-              d = dict(re.findall(r'"(\w+)"\s+"([^"]*)"', g))
-              if 'size' in d: print(ad, d['file'], d['sha2'])
-          PY
-          mkdir S
-          while read -r ad f o; do
-            curl -fsSL -o p.zip "$u/$f" && echo "$o  p.zip" | sha256sum -c --quiet && unzip -qo p.zip -d S || echo "HATA $ad"
-          done < liste
-          cd S; du -sm .; ls -la; find . -maxdepth 2 | sort | head -60
-          for f in steam.sh steamrtarm64/steam.sh steam_msg.sh; do [ -f $f ] && { echo "=== $f"; head -150 $f; }; done
-          file steamrtarm64/* 2>/dev/null | head -20; ls steamrtarm64 | head -60
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-x86 ipxe-qemu ovmf-ia32 mtools xorriso > /dev/null 2>&1
+      - uses: actions/download-artifact@v4
+        with: { name: iso-i686, path: iso, run-id: 53113889194, github-token: "${{ github.token }}" }
+      - run: |
+          iso=$(ls iso/*.iso)
+          lba=$(xorriso -indev $iso -report_el_torito plain 2>/dev/null | awk '/^El Torito boot img .*UEFI/ {print $NF}')
+          echo "console=ttyS0,115200 loglevel=7 ignore_loglevel systemd.journald.forward_to_console=1" > KOMUT.TXT
+          mcopy -o -i $iso@@$((lba * 2048)) KOMUT.TXT ::/TALA/LINUX/
+          cp /usr/share/OVMF/OVMF32_VARS_4M.fd v.fd; chmod 644 v.fd
+          timeout 50 qemu-system-i386 -machine q35,smm=on,accel=kvm -global driver=cfi.pflash01,property=secure,value=on -cpu max -m 3072 -smp ${{ matrix.t }} -display none -no-reboot -nic none \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF32_CODE_4M.secboot.fd -drive if=pflash,format=raw,file=v.fd \
+            -device qemu-xhci -device usb-kbd -device usb-tablet -vga none -device virtio-gpu-pci,xres=1920,yres=1080 \
+            -drive if=none,id=ortam,format=raw,readonly=on,file=$iso -device virtio-scsi-pci -device scsi-cd,drive=ortam -serial file:s.txt || true
+          wc -l s.txt; grep -a 'Command line' s.txt | head -2; grep -av '^.\?$' s.txt | tail -45 | cut -c1-200

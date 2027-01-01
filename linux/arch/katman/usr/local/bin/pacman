@@ -1,0 +1,16 @@
+#!/bin/sh
+# pacman: yonetici gereken islerde sudo'yu kendisi cagirir, ilk kullanimda imza anahtarlarini hazirlar
+kok=
+case ${1:-} in
+  -S*[sigl]*) ;; # -Ss -Si -Sg -Sl: yalnizca okur
+  -S*|-R*|-U*|-D*|-Fy*|--sync|--remove|--upgrade) kok=1 ;;
+esac
+if [ -n "$kok" ]; then
+  [ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"
+  if [ ! -s /etc/pacman.d/gnupg/trustdb.gpg ]; then
+    echo ":: Paket imza anahtarları hazırlanıyor (yalnızca ilk kullanımda)…"
+    pacman-key --init > /dev/null 2>&1 && pacman-key --populate > /dev/null 2>&1
+  fi
+  [ "$(cat /run/tala/saklama 2>/dev/null)" = disk ] || echo ":: Bu oturum geçici: kurulan paketler bilgisayar kapanınca silinir."
+fi
+exec /usr/bin/pacman "$@"
