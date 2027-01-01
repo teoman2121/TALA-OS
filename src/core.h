@@ -164,6 +164,12 @@ static void notify(int icon, const CH *title, const CH *body);
 typedef void (*AlertFn)(int button, const CH *text);
 static void alert(int icon, const CH *title, const CH *msg, const CH *ok, const CH *cancel, const CH *field, AlertFn cb);
 static void settings_changed(void);
+static void settings_save(void);
+static void kurulum_ac(int yalniz_hesap);
+static void kur_render(void);
+static int kur_acik;
+static CH makine_no[32], hesap_eposta[96];
+static void dil_sec(int d);
 static void appearance_changed(void);
 static void set_wallpaper(int i);
 static void screenshot(void);
@@ -212,6 +218,8 @@ static void magaza_click(Win *w, int act, int arg, int x, int y, int btn, int cl
 static int magaza_key(Win *w, const Key *k);
 static void magaza_wheel(Win *w, int px, int x, int y);
 static void disk_bak(void);
+static void hesap_bitti(int no, int kod);
+static void hesap_esitle(u64 t);
 static void disk_sor(int i);
 static void mg_bitti(int no, int kod);
 static void mg_yokla(u64 t);
@@ -220,15 +228,25 @@ static int dis_ustte;      /* imlec su an bir Linux penceresinde: bicimini uygul
 #endif
 static int usb_line(int i, CH *out, int cap);
 
-#define TALA_VERSION_ u"3.0"
+#define TALA_VERSION_ u"3.1"
 
 /* ---- tarih ve saat ---- */
 static TIME now_t;
-static const CH *MONTHS[] = {u"Ocak", u"Şubat", u"Mart", u"Nisan", u"Mayıs", u"Haziran", u"Temmuz", u"Ağustos",
+static const CH *ad_cev(const CH *const *t, int i) { return cev(t[i]); }
+/* kisa adlar baska metinlerle cakistigi icin ("Ara") Ingilizceleri ayridir; diger diller paketten alir */
+static const CH *const MONTHS_TR[] = {u"Ocak", u"Şubat", u"Mart", u"Nisan", u"Mayıs", u"Haziran", u"Temmuz", u"Ağustos",
                              u"Eylül", u"Ekim", u"Kasım", u"Aralık"};
-static const CH *MONTHS_S[] = {u"Oca", u"Şub", u"Mar", u"Nis", u"May", u"Haz", u"Tem", u"Ağu", u"Eyl", u"Eki", u"Kas", u"Ara"};
-static const CH *DAYS[] = {u"Pazartesi", u"Salı", u"Çarşamba", u"Perşembe", u"Cuma", u"Cumartesi", u"Pazar"};
-static const CH *DAYS_S[] = {u"Pzt", u"Sal", u"Çar", u"Per", u"Cum", u"Cmt", u"Paz"};
+static const CH *const MONTHS_S_TR[] = {u"Oca", u"Şub", u"Mar", u"Nis", u"May", u"Haz", u"Tem", u"Ağu", u"Eyl", u"Eki", u"Kas", u"Ara"};
+static const CH *const DAYS_TR[] = {u"Pazartesi", u"Salı", u"Çarşamba", u"Perşembe", u"Cuma", u"Cumartesi", u"Pazar"};
+static const CH *const DAYS_S_TR[] = {u"Pzt", u"Sal", u"Çar", u"Per", u"Cum", u"Cmt", u"Paz"};
+static const CH *const AY_KISA[] = {u"ay:1", u"ay:2", u"ay:3", u"ay:4", u"ay:5", u"ay:6", u"ay:7", u"ay:8", u"ay:9", u"ay:10", u"ay:11", u"ay:12"};
+static const CH *const GUN_KISA[] = {u"gun:1", u"gun:2", u"gun:3", u"gun:4", u"gun:5", u"gun:6", u"gun:7"};
+#define AY(i) ad_cev(MONTHS_TR, i)
+#define AY_K(i) (dil ? cev(AY_KISA[i]) : MONTHS_S_TR[i])
+#define GUN(i) ad_cev(DAYS_TR, i)
+#define GUN_K(i) (dil ? cev(GUN_KISA[i]) : DAYS_S_TR[i])
+/* arama: Turkce adi ya da ekranda gorunen adi */
+static int ad_uyar(const CH *ad, const CH *q) { return scontains(ad, q) || (dil && scontains(cev(ad), q)); }
 static const CH *DAYS_1[] = {u"P", u"S", u"Ç", u"P", u"C", u"C", u"P"};
 
 static int weekday(int y, int m, int d) { /* 0 = Pazartesi */

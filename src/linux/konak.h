@@ -88,6 +88,8 @@ const char *k_kok(void);                            /* TALA HD: kullanicinin kla
 const char *k_sys(void);                            /* \TALA\SYS */
 
 /* ---- uygulama baslatma ---- */
+void k_dil(const char *kod);                        /* baslatilan uygulamalarin dili */
+int k_baslat_girdi(int no, const char *const *arg, const char *girdi); /* girdi programa borudan verilir (parola) */
 int k_baslat(int no, const char *const *arg);       /* no: pencerelere verilecek uygulama numarasi */
 int k_calisiyor(int no);
 void k_bitir(int no);                               /* SIGTERM */

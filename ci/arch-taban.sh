@@ -32,7 +32,7 @@ p() { pacman --root "$kok" --config "$is/pacman.conf" --gpgdir "$gpg" --cachedir
 p -Sy --needed $paket $cekirdek $ekpaket 2>&1 | grep -vE '^(installing|downloading| ?checking|loading) ' | tail -60
 
 # ---- sistem ayarlari ----
-printf 'tr_TR.UTF-8 UTF-8\nen_US.UTF-8 UTF-8\n' > "$kok/etc/locale.gen"
+{ printf '%s.UTF-8 UTF-8\n' tr_TR en_US de_DE fr_FR es_ES it_IT pt_BR nl_NL pl_PL ru_RU uk_UA el_GR ar_SA zh_CN ja_JP ko_KR id_ID; printf '%s UTF-8\n' fa_IR hi_IN vi_VN az_AZ; } > "$kok/etc/locale.gen" # src/dil.h'deki diller
 chroot "$kok" locale-gen > /dev/null
 chroot "$kok" useradd -m -u 1000 -s /bin/bash -c "TALA kullanicisi" -G video,input,render,audio,wheel tala
 pacman --root "$kok" --config "$is/pacman.conf" -Q | tr ' ' '\t' > "$cikti/paketler.tsv"

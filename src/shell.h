@@ -319,7 +319,7 @@ static void calendar_icon(float x, float y, float s, int op) {
     const Font *mf = FT(s < 90 ? F_M11 : F_S15), *nf = FT(s < 90 ? F_B28 : F_L44);
     int total = lineh(mf) + lineh(nf) - (s < 90 ? 8 : 10);
     int ty = by + (bs - total) / 2;
-    text_c(mf, cx, ty, MONTHS_S[(now_t.month + 11) % 12], RGBA(0xFF3B30, k));
+    text_c(mf, cx, ty, AY_K((now_t.month + 11) % 12), RGBA(0xFF3B30, k));
     text_c(nf, cx, ty + lineh(mf) - (s < 90 ? 5 : 7), num, RGBA(0x1D1D1F, k));
 }
 
@@ -489,8 +489,8 @@ static void menubar_draw(Panel *p) {
     clock_text(t, 24, now_t, cfg.seconds);
     int wd = weekday(now_t.year, now_t.month, now_t.day);
     if (!cfg.show_date) scpy(date, t, 64);
-    else if (cfg.date_fmt) fmt(date, 64, u"%s %02d.%02d  %s", DAYS_S[wd], now_t.day, now_t.month, t);
-    else fmt(date, 64, u"%s %d %s  %s", DAYS_S[wd], now_t.day, MONTHS_S[now_t.month - 1], t);
+    else if (cfg.date_fmt) fmt(date, 64, u"%s %02d.%02d  %s", GUN_K(wd), now_t.day, now_t.month, t);
+    else fmt(date, 64, u"%s %d %s  %s", GUN_K(wd), now_t.day, AY_K(now_t.month - 1), t);
     const Font *f = FT(F_M13);
     int rx = p->r.w - 14;
     int dw = textw(f, date);
@@ -710,8 +710,8 @@ static void nc_draw(Panel *p) {
     int wd = weekday(now_t.year, now_t.month, now_t.day);
     CH s[64];
     rrect(12, 12, w - 24, 250, 16, cfg.dark ? RGBA(0x3A3A3C, 150) : RGBA(0xFFFFFF, 170));
-    text(FT(F_M13), 30, 26, DAYS[wd], RGB(0xFF3B30));
-    fmt(s, 64, u"%d %s %d", now_t.day, MONTHS[now_t.month - 1], now_t.year);
+    text(FT(F_M13), 30, 26, GUN(wd), RGB(0xFF3B30));
+    fmt(s, 64, u"%d %s %d", now_t.day, AY(now_t.month - 1), now_t.year);
     text(FT(F_B22), 30, 44, s, T.text);
     int cw = (w - 60) / 7, x0 = 30, y0 = 82;
     for (int i = 0; i < 7; i++) text_c(FT(F_M11), x0 + i * cw + cw / 2, y0, DAYS_1[i], T.text2);
@@ -755,6 +755,28 @@ static float alert_dim;
 static int wrap_text(const Font *f, const CH *s, int maxw, int x, int y, int lh, u32 c, int draw, int centered) {
     int lines = 0;
     CH buf[128];
+    s = cev(s);
+    if (dil_rtl()) { /* metin gorsel sirada: satirlar sondan basa dogru bolunur, saga dayanir */
+        int n = slen(s), var = 0;
+        for (int i = 0; i < n; i++) var |= s[i] >= 0xE000;
+        while (var && n > 0) {
+            int w = 0, i = n, cut = -1;
+            while (i > 0 && s[i - 1] != u'\n' && ((w + chw64(f, s[i - 1])) >> 6) <= maxw && n - i < 126) {
+                w += chw64(f, s[--i]);
+                if (s[i] == u' ') cut = i;
+            }
+            int bas = i, son = i;
+            if (i > 0 && s[i - 1] == u'\n') son = i - 1;
+            else if (i > 0 && cut > 0) { bas = cut + 1; son = cut; }
+            else if (i > 0 && i == n) { bas = son = n - 1; } /* satira sigmayan sozcuk */
+            memcpy(buf, s + bas, (u64)(n - bas) * 2);
+            buf[n - bas] = 0;
+            if (draw) textn(f, centered ? x - textwn(f, buf, 999) / 2 : x + maxw - textwn(f, buf, 999), y + lines * lh, buf, 999, c);
+            lines++;
+            n = son;
+        }
+        if (var) return lines;
+    }
     while (*s) {
         int w = 0, i = 0, cut = -1;
         while (s[i] && s[i] != u'\n' && ((w + chw64(f, s[i])) >> 6) <= maxw && i < 127) {
@@ -1086,7 +1108,7 @@ static void spot_search(void) {
         }
     }
     for (int i = 0; i < P_COUNT && nres < 8 && cfg.spot_settings; i++) {
-        if (!scontains(PANE_NAMES[i], q)) continue;
+        if (!ad_uyar(PANE_NAMES[i], q)) continue;
         Result *r = &res[nres++];
         r->kind = 2; r->app = i; r->icon = IC_SETTINGS;
         scpy(r->title, PANE_NAMES[i], 96);
@@ -1246,13 +1268,14 @@ static void avatar(int cx, int cy, int r) {
     icon(IC_USER, cx - r, cy - r + r / 8, 2 * r, 255);
 }
 static void render_lock(void) {
+    if (kur_acik) { kur_render(); return; }
     Surf s = surf(lock_px, W, H);
     Surf *old = G;
     G = &s;
     for (u64 i = 0; i < (u64)W * H; i++) lock_px[i] = scale_pm(wall_px[i], 225) | 0xFF000000u;
     CH d[64], t[16];
     int wd = weekday(now_t.year, now_t.month, now_t.day);
-    fmt(d, 64, u"%d %s %s", now_t.day, MONTHS[now_t.month - 1], DAYS[wd]);
+    fmt(d, 64, u"%d %s %s", now_t.day, AY(now_t.month - 1), GUN(wd));
     text_c(FT(F_B22), W / 2, 86, d, RGBA(0xFFFFFF, 220));
     TIME tt = now_t;
     if (!cfg.h24) tt.hour = tt.hour % 12 ? tt.hour % 12 : 12;
@@ -1375,7 +1398,7 @@ static void draw_saver(void) {
     TIME tt = now_t;
     if (!cfg.h24) tt.hour = tt.hour % 12 ? tt.hour % 12 : 12;
     fmt(tm, 16, u"%02d:%02d", tt.hour, tt.minute);
-    fmt(d, 64, u"%d %s %s", now_t.day, MONTHS[now_t.month - 1], DAYS[weekday(now_t.year, now_t.month, now_t.day)]);
+    fmt(d, 64, u"%d %s %s", now_t.day, AY(now_t.month - 1), GUN(weekday(now_t.year, now_t.month, now_t.day)));
     int cx = W / 2, cy = H / 2 - 60;
     if (cfg.saver_style) { /* yavasca suzulen duvar kagidi */
         float z = 1.14f;

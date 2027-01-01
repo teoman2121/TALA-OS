@@ -36,7 +36,7 @@ mmdebstrap --mode=root --variant=essential "${secenek[@]}" --architectures="$mim
   --dpkgopt='path-include=/usr/share/locale/tr/*' --dpkgopt='path-include=/usr/share/locale/en*/*' \
   --essential-hook='mkdir -p "$1/etc/initramfs-tools/conf.d"; mkdir -p "$1/usr/sbin"' \
   --customize-hook='chroot "$1" localedef -i tr_TR -c -f UTF-8 tr_TR.UTF-8' \
-  --customize-hook='chroot "$1" localedef -i en_US -c -f UTF-8 en_US.UTF-8' \
+  --customize-hook='for l in en_US de_DE fr_FR es_ES it_IT pt_BR nl_NL pl_PL ru_RU uk_UA el_GR ar_SA zh_CN ja_JP ko_KR id_ID; do chroot "$1" localedef -i $l -c -f UTF-8 $l.UTF-8 || true; done; for l in fa_IR hi_IN vi_VN az_AZ; do chroot "$1" localedef -i $l -c -f UTF-8 $l || true; done' \
   --customize-hook='chroot "$1" useradd -m -u 1000 -s /bin/bash -c "TALA kullanicisi" -G video,input,render,audio tala' \
   --customize-hook='chroot "$1" dpkg-query -W > "'"$cikti"'/paketler.tsv"' \
   "$dagitim" "$kok" "$is/kaynaklar.list"

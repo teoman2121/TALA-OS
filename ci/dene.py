@@ -901,7 +901,12 @@ try:
     if KISA:
         yaz("GECTI (kilit ekranina kadar)")
         raise SystemExit(0)
-    m.tus("ret")
+    sayfa = 4 if LINUX is None or HAFIF else 5  # kurulum ekrani: dil, bolge, kullanici, (hesap), bitti
+    for i in range(sayfa):
+        if i:
+            kaydet(f"1-kurulum{i + 1}")
+        m.tus("ret")
+        time.sleep(1.5 * m.yavas)
     bekle("masaustu", lambda g: fark(kilit, g) > 0.02, 40)
     kaydet("2-masaustu")
     fareli = not VBOX or m.fare

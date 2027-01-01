@@ -670,6 +670,7 @@ static void dis_bitti(int no, int kod) {
     }
     if (no >= 3000) { mg_bitti(no, kod); return; }
     if (no == NO_DISKLER || no == NO_DISK) { disk_bitti(no, kod); return; }
+    if (no >= NO_HESAP_CIHAZ && no < NO_HESAP_SON) { hesap_bitti(no, kod); return; }
     if (no >= NO_AYAR && no < NO_AYAR_SON) { ayar_bitti(no, kod); return; }
     if (no < 0 || no >= APP_MAX || !acilan[no].t || acilan[no].pencere) return;
     if (k_calisiyor(no)) return;
@@ -812,6 +813,7 @@ static void dis_esitle(u64 t) {
     }
     mg_yokla(t);
     ayar_esitle(t);
+    hesap_esitle(t);
     static int son_ses = -1;
     static u64 ses_t;
     if (cfg.ses != son_ses && sis.cikis.n && !locked && t - ses_t > 120000 && !k_calisiyor(NO_ARAC + 1)) {

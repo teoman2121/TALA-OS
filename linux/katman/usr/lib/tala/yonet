@@ -2,7 +2,7 @@
 # Yonetici isleri (sudo ile): masaustu normal kullanicidir, bu birkac is disinda yetkisi yoktur.
 #   yonet guc kapat|yeniden|bios    yonet takas    yonet disk-ac    yonet disk-ayir <aygit>    yonet diskler
 #   yonet disk-kullan <aygit>    yonet sistem-sifirla    yonet sistem-atla
-#   yonet guncelleme-bak    yonet guncelle    yonet ad <bilgisayar-adi>    yonet dilim <-12..14>
+#   yonet saat otomatik|<saniye>    yonet guncelleme-bak    yonet guncelle    yonet ad <bilgisayar-adi>    yonet dilim <-12..14>
 set -eu
 ETIKET=TALA-VERI
 V=/run/tala/veri
@@ -84,6 +84,12 @@ ad)
   echo "$a" > /etc/hostname
   printf '127.0.0.1 localhost %s\n::1 localhost ip6-localhost ip6-loopback\n' "$a" > /etc/hosts
   echo "$a" > /proc/sys/kernel/hostname ;;
+saat) # otomatik: internetten; sayi: 1970'ten beri saniye (UTC)
+  case ${2:-} in
+    otomatik) systemctl enable --now systemd-timesyncd 2>/dev/null ;;
+    '' | *[!0-9]*) exit 2 ;;
+    *) systemctl disable --now systemd-timesyncd 2>/dev/null || true; date -u -s "@$2" > /dev/null; hwclock -w -u 2>/dev/null || true ;;
+  esac ;;
 dilim) # UTC'den fark, saat; Turkiye'ninki adiyla yazilir
   n=${2:-}
   case ${n#-} in [0-9] | 1[0-4]) ;; *) echo "gecersiz saat dilimi" >&2; exit 2 ;; esac

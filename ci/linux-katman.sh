@@ -31,6 +31,7 @@ mkdir -p "$k/etc/modprobe.d"
 echo 'blacklist qemu_fw_cfg' > "$k/etc/modprobe.d/tala.conf"
 fi
 cp assets/ASSETS.BIN assets/FONTS.txt assets/OFL.txt "$k/usr/share/tala/"
+[ ! -d dil-paket ] || cp -R dil-paket "$k/usr/share/tala/DIL" # ci/dil-paket.py
 cp -R linux/tarayici linux/gtk "$k/usr/share/tala/"
 cp linux/tarayici/tala-autoconfig.js "$ff/defaults/pref/"
 cp linux/tarayici/tala.cfg "$ff/"

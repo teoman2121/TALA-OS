@@ -714,7 +714,7 @@ static void open_fonts(NSString *set) {
         {@"r20", @"Regular", 20, 0, 0}, {@"b22", @"Bold", 22, 0, 1}, {@"b28", @"Bold", 28, 0, 1},
         {@"mono", @"Regular", 13, 1, 0}};
     for (unsigned i = 0; i < sizeof f / sizeof f[0]; i++) open_font(f[i].id_, f[i].size, f[i].w, f[i].mono, f[i].bold, set);
-    open_font(@"l44", 44, @"Light", 0, 0, @"0123456789.,:-−+×÷=%()eE Hata∞ Sıfırbölünemz");
+    open_font(@"l44", 44, @"Light", 0, 0, @"0123456789.,:-−+×÷=%()∞ ıöüABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
     open_font(@"clk", 116, @"SemiBold", 0, 1, @"0123456789: ");
 }
 // lisans dosyasi: telif satirlari yazi tiplerinin kendisinden okunur

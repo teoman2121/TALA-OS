@@ -43,7 +43,7 @@ enum { CU_AVATAR, CU_APPEARANCE, CU_ACCENT, CU_WALLGRID, CU_DISPLAY, CU_STORAGE,
 enum {
     B_NAME, B_COMPUTER, B_PASS_SET, B_PASS_REMOVE, B_EMPTY_TRASH, B_DELETE_SHOTS, B_BACKUP, B_RESTORE, B_ERASE,
     B_FIRMWARE, B_RESTART, B_LOCK_MSG, B_TEST_NOTIF, B_LOCKDOWN_ON, B_LOCKDOWN_OFF, B_SAVER_NOW, B_ST_RESET, B_SHUTDOWN, B_SURUMLER, B_HESAP,
-    B_GUNCEL_BAK, B_GUNCELLE, B_SISTEM_SIFIRLA,
+    B_GUNCEL_BAK, B_GUNCELLE, B_SISTEM_SIFIRLA, B_TALA_GIRIS, B_TALA_CIKIS,
     B_DISK, /* ve sonraki numaralar: bos diskler */
     B_UYG = B_DISK + 16 /* ve sonraki numaralar: kurulu uygulamalar */
 };
@@ -106,6 +106,12 @@ static void r_slider(const CH *label, int *var, int lo, int hi) {
     r->var = var;
     r->min = lo;
     r->max = hi;
+}
+
+static void dil_sec(int d) {
+    cfg.dil = iclamp(d, 0, NDIL - 1);
+    dil_uygula();
+    DIS(k_dil(DILLER[cfg.dil].kod);)
 }
 
 /* ---- secenek listeleri ---- */
@@ -231,8 +237,8 @@ static void erase_all_cb(int b, const CH *t) {
                             u"\\TALA\\Notlar", u"\\TALA\\Yapışkanlar", u"\\TALA\\TRASH"};
     for (int i = 0; i < 8; i++) wipe_dir(d[i]);
     static const CH *f[] = {u"\\TALA\\SETTINGS.TXT", u"\\TALA\\REMINDERS.TXT", u"\\TALA\\EVENTS.TXT",
-                            u"\\TALA\\SCREENTIME.TXT", u"\\TALA\\TRASHINFO.TXT"};
-    for (int i = 0; i < 5; i++)
+                            u"\\TALA\\SCREENTIME.TXT", u"\\TALA\\TRASHINFO.TXT", u"\\TALA\\HESAP.TXT"};
+    for (int i = 0; i < 6; i++)
         if (fs_exists(f[i])) fs_delete_one(f[i]);
     RT->ResetSystem(0, 0, 0, NULL);
 }
@@ -329,7 +335,12 @@ static void build_pane(SettingsSt *s) {
         r_note(u"Bu hesap yalnızca bu bilgisayarda bulunur. Bulut hesabı ve eşzamanlama yoktur.");
         r_title(u"TALA Hesabı");
         r_custom(CU_TALA);
-        DIS(r_button(u"Hesap sayfası", u"Tarayıcıda Giriş Yap", B_HESAP);)
+#ifdef TALA_LINUX
+        r_value(u"Giriş yapılan hesap", hesap_eposta[0] ? hesap_eposta : u"Yok");
+        r_button(u"TALA Hesabı", hesap_eposta[0] ? u"Çıkış Yap" : u"Giriş Yap…", hesap_eposta[0] ? B_TALA_CIKIS : B_TALA_GIRIS);
+        r_value(u"Bu bilgisayarın numarası", makine_no[0] ? makine_no : cfg.kayit ? u"Henüz alınmadı" : u"Kayıtlı değil");
+        r_button(u"Hesap sayfası", u"Tarayıcıda Aç", B_HESAP);
+#endif
         break;
     case P_WIFI:
         r_value(u"Wi-Fi", u"Donanım yok");
@@ -556,6 +567,7 @@ static void build_pane(SettingsSt *s) {
         r_value(u"Mikrofon", u"Donanım yok");
 #endif
         r_value(u"Analiz ve İyileştirme", u"Veri toplanmaz");
+        DIS(r_value(u"Makine kaydı", makine_no[0] ? makine_no : u"Yok");)
         r_value(u"Disk Şifreleme", u"Kapalı (desteklenmiyor)");
         r_title(u"Güvenlik");
         r_custom(CU_LOCKDOWN);
@@ -691,11 +703,19 @@ static void build_pane(SettingsSt *s) {
         }
         break;
     case P_LANGUAGE:
-        r_value(u"Sistem dili", u"Türkçe");
+        for (int i = 0; i < NDIL; i++) {
+            Row *r = radd(R_CHECK, NULL);
+            const CH *ad = dil_bul(&dil_ad, dil_ozet(DILLER[i].ad));
+            scpy(rbuf(r), ad ? ad : DILLER[i].ad, 64);
+            r->label = rbuf(r);
+            r->val = cfg.dil == i;
+            r->id = (i16)(1000 + i);
+        }
+        r_title(u"Bölge");
         r_seg(u"Haftanın ilk günü", &cfg.week_start, O_WEEK, V_01, 2);
         r_seg(u"Menü çubuğu tarih biçimi", &cfg.date_fmt, O_DATEFMT, V_01, 2);
         r_toggle(u"24 saat biçimi", &cfg.h24);
-        r_note(u"Şimdilik tek arayüz dili Türkçedir.");
+        r_note(u"Açık Linux uygulamaları yeni dili yeniden açılınca kullanır.");
         break;
     case P_DATETIME: {
         Row *r = radd(R_STEP, u"Saat dilimi");
@@ -708,7 +728,7 @@ static void build_pane(SettingsSt *s) {
         r_toggle(u"Saniyeleri göster", &cfg.seconds);
         CH t[24];
         clock_text(t, 24, now_t, 1);
-        fmt(v, 128, u"%d %s %d, %s", now_t.day, MONTHS[(now_t.month + 11) % 12], now_t.year, t);
+        fmt(v, 128, u"%d %s %d, %s", now_t.day, AY((now_t.month + 11) % 12), now_t.year, t);
         r_value(u"Şu an", v);
 #ifdef TALA_LINUX
         r_value(u"Sistemin saat dilimi", sis.dilim);
@@ -807,7 +827,7 @@ static int draw_custom(const Row *r, int y) {
     case CU_APPEARANCE: {
         rrect(gx_, y, gw_, 130, 10, T.card);
         text(FT(F_R13), gx_ + 14, y + 16, u"Görünüş", T.text);
-        static const CH *names[] = {u"Açık", u"Koyu", u"Otomatik"};
+        static const CH *names[] = {u"Açık tema", u"Koyu", u"Otomatik"};
         int cur = cfg.auto_dark ? 2 : cfg.dark;
         for (int i = 0; i < 3; i++) {
             int x = gx_ + gw_ - 300 + i * 100, yy = y + 16;
@@ -1009,7 +1029,7 @@ static void settings_sidebar(Win *w, SettingsSt *s, int sb, int h) {
     for (int i = 0; i < NSIDEBAR; i++) {
         int p = SIDEBAR[i];
         if (p < 0) { if (!s->q[0]) y += 10; continue; }
-        if (s->q[0] && !scontains(PANE_NAMES[p], s->q)) continue;
+        if (s->q[0] && !ad_uyar(PANE_NAMES[p], s->q)) continue;
         int sel = sel_pane == p;
         int ht = p == P_ACCOUNT ? 50 : 30;
         if (y + ht > 80 && y < h) {
@@ -1102,6 +1122,8 @@ static void settings_button(int id) {
 #ifdef TALA_LINUX
     if (id >= B_UYG) { open_app(id - B_UYG, NULL); return; }
     if (id >= B_DISK) { disk_sor(id - B_DISK); return; }
+    if (id == B_TALA_GIRIS) { lock_screen(1); kurulum_ac(1); return; }
+    if (id == B_TALA_CIKIS) { const char *a[] = {"tala-hesap", "cikis", NULL}; k_baslat(2402, a); return; }
     if (id == B_GUNCEL_BAK) { guncelleme_bak(); return; }
     if (id == B_GUNCELLE) { guncelleme_sor(); return; }
     if (id == B_SISTEM_SIFIRLA) { sistem_sifirla_sor(); return; }
@@ -1192,7 +1214,10 @@ static void settings_click(Win *w, int act, int arg, int x, int y, int btn, int 
         break;
     }
     case 104: settings_button(rows[arg].id); break;
-    case 105: set_resolution(rows[arg].id); break;
+    case 105:
+        if (rows[arg].id >= 1000) { dil_sec(rows[arg].id - 1000); settings_changed(); }
+        else set_resolution(rows[arg].id);
+        break;
     case 106: popup_open(w, &rows[arg], y); break;
     case 110:
         cfg.auto_dark = arg == 2;
@@ -1227,7 +1252,7 @@ static int settings_key(Win *w, const Key *k) {
         if (k->scan == 0x17) { s->focus_search = 0; ed_set(&s->search, u""); w->redraw = 1; return 1; }
         if (k->ch == 13) {
             for (int i = 0; i < P_COUNT; i++)
-                if (s->q[0] && scontains(PANE_NAMES[i], s->q)) { s->pane = i; s->scroll = 0; break; }
+                if (s->q[0] && ad_uyar(PANE_NAMES[i], s->q)) { s->pane = i; s->scroll = 0; break; }
             ed_set(&s->search, u"");
             s->focus_search = 0;
             w->redraw = 1;

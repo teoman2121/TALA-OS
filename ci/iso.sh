@@ -21,6 +21,7 @@ trap 'rm -rf "${tmp:?}"' EXIT
 mkdir -p "$tmp/esp/EFI/BOOT" "$tmp/esp/TALA/SYS" "$(dirname "$out")"
 cp "$efi" "$tmp/esp/EFI/BOOT/$boot.EFI"
 cp assets/ASSETS.BIN "$tmp/esp/TALA/SYS/"
+[ ! -d dil-paket ] || cp -R dil-paket "$tmp/esp/TALA/SYS/DIL"
 cp assets/FONTS.txt "$tmp/esp/TALA/SYS/FONTS.TXT"
 cp assets/OFL.txt "$tmp/esp/TALA/SYS/OFL.TXT"
 printf 'fs0:\\EFI\\BOOT\\%s.EFI\r\n' "$boot" > "$tmp/esp/startup.nsh"

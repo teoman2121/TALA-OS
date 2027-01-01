@@ -1,0 +1,822 @@
+Kullanıcı Hesabı	User Account
+Ağ	Network
+Pil	Battery
+Genel	General
+Erişilebilirlik	Accessibility
+Görünüm	Appearance
+Yapay Zekâ ve Sesli Asistan	AI & Voice Assistant
+Denetim Merkezi	Control Center
+Masaüstü ve Dock	Desktop & Dock
+Ekranlar	Displays
+Ekran Koruyucu	Screen Saver
+Duvar Kâğıdı	Wallpaper
+Bildirimler	Notifications
+Ses	Sound
+Odak	Focus
+Ekran Süresi	Screen Time
+Kilit Ekranı	Lock Screen
+Gizlilik ve Güvenlik	Privacy & Security
+Parola	Password
+Kullanıcılar ve Gruplar	Users & Groups
+İnternet Hesapları	Internet Accounts
+Oyun Merkezi	Game Center
+Cüzdan ve Ödeme	Wallet & Payment
+Klavye	Keyboard
+Fare	Mouse
+İzleme Dörtgeni	Trackpad
+Yazıcılar ve Tarayıcılar	Printers & Scanners
+Hakkında	About
+Yazılım Güncelleme	Software Update
+Depolama	Storage
+Yakınla Paylaşım	Nearby Sharing
+Oturum Açma Öğeleri	Login Items
+Dil ve Bölge	Language & Region
+Tarih ve Saat	Date & Time
+Paylaşma	Sharing
+Zaman Makinesi	Time Machine
+Aktar veya Sıfırla	Transfer or Reset
+Başlangıç Diski	Startup Disk
+%u bayt	%u bytes
+%u,%u MB	%u.%u MB
+%u,%u GB	%u.%u GB
+Çöp Sepeti	Trash
+Dosya	File
+Düzen	Edit
+Görüntü	View
+Pencere	Window
+Yardım	Help
+Bu Bilgisayar Hakkında	About This Computer
+Sistem Ayarları…	System Settings…
+Görev Yöneticisi…	Task Manager…
+Uyku	Sleep
+Yeniden Başlat…	Restart…
+Bilgisayarı Kapat…	Shut Down…
+Ekranı Kilitle	Lock Screen
+%s Hakkında	About %s
+Gizle	Hide
+Diğerlerini Gizle	Hide Others
+Çık	Quit
+Yeni Pencere	New Window
+Yeni Klasör	New Folder
+Pencereyi Kapat	Close Window
+Geri Al	Undo
+Kes	Cut
+Kopyala	Copy
+Yapıştır	Paste
+Tümünü Seç	Select All
+Büyütmeden Çık	Exit Zoom
+Pencereyi Büyüt	Zoom Window
+Masaüstünü Göster	Show Desktop
+Uygulamalar	Apps
+Küçült	Minimize
+Büyüt	Zoom
+Sonraki Pencere	Next Window
+Klavye Kısayolları	Keyboard Shortcuts
+Spotlight ile Ara	Search with Spotlight
+⌘Boşluk	⌘Space
+Türkçe Q	Turkish Q
+Türkçe F	Turkish F
+İngilizce (US)	English (US)
+Klavye Ayarları…	Keyboard Settings…
+şimdi	now
+Bildirim Merkezi	Notification Center
+Temizle	Clear
+Yeni bildirim yok	No new notifications
+Sonuç bulunamadı	No results
+Hata	Error
+Hesap sonucu (Enter: kopyala)	Result (Enter: copy)
+Uygulama	App
+Sistem Ayarları	System Settings
+Spotlight'ta Ara	Spotlight Search
+Koyu Mod	Dark Mode
+Açık	On
+Kapalı	Off
+Gece Işığı	Night Light
+Fare Tuşları	Mouse Keys
+Ekran Parlaklığı	Display Brightness
+Ekran Resmi Al	Take Screenshot
+Ekran resmi alınamadı	Could not take screenshot
+Bellek yetersiz.	Not enough memory.
+Ekran resmi kaydedilemedi	Could not save screenshot
+Disk salt okunur veya dolu olabilir.	The disk may be read-only or full.
+Kilitli Mod	Lockdown Mode
+Parolayı Girin	Enter Password
+Açmak için Enter'a basın veya tıklayın	Press Enter or click to unlock
+Çözünürlük değiştirilemedi	Could not change the resolution
+Aygıt yazılımı bu modu reddetti.	The firmware rejected this mode.
+Tamam	OK
+Bu çözünürlük korunsun mu?	Keep this resolution?
+15 saniye içinde onaylanmazsa eski çözünürlüğe dönülecek.	The old resolution returns in 15 seconds if you do not confirm.
+Koru	Keep
+%d saniye içinde onaylanmazsa eski çözünürlüğe dönülecek.	The old resolution returns in %d seconds if you do not confirm.
+%d sn	%d s
+%d dk	%d min
+%d sa %d dk	%d h %d min
+Asla	Never
+1 dakika	1 minute
+5 dakika	5 minutes
+10 dakika	10 minutes
+30 dakika	30 minutes
+2 dakika	2 minutes
+20 dakika	20 minutes
+Her dakika	Every minute
+5 dakikada bir	Every 5 minutes
+15 dakikada bir	Every 15 minutes
+Saatte bir	Every hour
+Ekranı Uyut	Put Display to Sleep
+Hızlı Not	Quick Note
+Büyük	Large
+Çok büyük	Extra large
+Genie efekti	Genie effect
+Ölçek efekti	Scale effect
+Saat	Clock
+Süzülen duvar kâğıdı	Drifting wallpaper
+Sınır yok	No limit
+1 saat	1 hour
+2 saat	2 hours
+4 saat	4 hours
+Hızlı	Fast
+Yavaş	Slow
+31 Ara	31 Dec
+Masaüstü	Desktop
+Belgeler	Documents
+Resimler	Pictures
+Notlar	Notes
+Yedekleme tamamlandı.	Backup finished.
+Yedekleme başarısız oldu (disk dolu olabilir).	Backup failed (the disk may be full).
+Son yedek geri yüklendi.	The last backup was restored.
+Geri yükleme tamamlanamadı.	The restore could not finish.
+Desteklenmiyor	Not supported
+Bu aygıt yazılımı ayar ekranına yeniden başlatmayı desteklemiyor.	This firmware cannot restart into its settings screen.
+Ayarlanamadı	Could not set
+Aygıt yazılımı değişkeni yazılamadı.	The firmware variable could not be written.
+Kilitli Mod açılsın mı?	Turn on Lockdown Mode?
+Dosya önizlemeleri ve indirilenleri açma kapatılır, ekran 1 dakikada kilitlenir, pano silinir, kilitliyken yeni USB aygıtları tanınmaz. Bilgisayar yeniden başlar.	File previews and opening downloads are turned off, the screen locks after 1 minute, the clipboard is cleared, and new USB devices are ignored while locked. The computer restarts.
+Aç	Open
+Vazgeç	Cancel
+Yanlış parola	Wrong password
+Parola kaldırılmadı.	The password was not removed.
+Ad	Name
+Adı Değiştir	Change Name
+Bu hesap yalnızca bu bilgisayarda bulunur. Bulut hesabı ve eşzamanlama yoktur.	This account exists only on this computer. There is no cloud account or sync.
+TALA Hesabı	TALA Account
+Hesap sayfası	Account page
+Tarayıcıda Giriş Yap	Sign In in Browser
+Donanım yok	No hardware
+Bu sistemde Wi-Fi sürücüsü yoktur; sanal makinelerde kablosuz bağdaştırıcı da bulunmaz.	This system has no Wi-Fi driver, and virtual machines have no wireless adapter.
+Bluetooth sürücüsü yoktur. Klavye ve fare USB üzerinden çalışır.	There is no Bluetooth driver. Keyboard and mouse work over USB.
+Adres bekleniyor…	Waiting for address…
+Kablo takılı değil	Cable unplugged
+    Donanım adresi	    Hardware address
+Bağdaştırıcı yok	No adapter
+İnternet	Internet
+Bağlı	Connected
+Bağlı değil	Not connected
+Ağ adresi otomatik alınır (DHCP). Sanal makinede ağ kartının takılı olması yeterlidir.	The address is assigned automatically (DHCP). In a virtual machine the network card only needs to be connected.
+kablo takılı	cable connected
+kablo yok	no cable
+Bağdaştırıcı bilgisi aygıt yazılımından okunur. Hafif kipte ağ yığını yoktur; internet için Linux katmanıyla açın.	Adapter details come from the firmware. Light mode has no network; start with the Linux layer for internet.
+Pil durumu	Battery status
+Okunamıyor	Cannot be read
+Ekranı uyut	Turn display off
+Ekran koruyucu	Screen saver
+UEFI'de standart bir pil arayüzü yoktur; dizüstünde pil yüzdesi gösterilemez.	UEFI has no standard battery interface, so laptops cannot show the charge.
+Görme	Vision
+Hareketi azalt (animasyonları kapat)	Reduce motion (turn off animations)
+Saydamlığı azalt	Reduce transparency
+Kontrastı artır	Increase contrast
+Renkleri ters çevir	Invert colors
+Gri tonlama	Grayscale
+Yakınlaştırma (⌃⌥ + / −, ⌃⌥0 sıfırlar)	Zoom (⌃⌥ + / −, ⌃⌥0 resets)
+İmleç boyutu	Pointer size
+Fiziksel ve Motor	Physical & Motor
+Fare Tuşları (8/2/4/6 ve 5)	Mouse Keys (8/2/4/6 and 5)
+⌃⌥ + ok tuşları imleci her zaman oynatır; ⌃⌥↩ tıklar, ⌃⌥Boşluk basılı tutar.	⌃⌥ + arrow keys always move the pointer; ⌃⌥↩ clicks, ⌃⌥Space holds.
+Sesli asistan	Voice assistant
+Yok	None
+TALA-OS'ta yapay zekâ özellikleri ve sesli asistan yoktur.	TALA-OS has no AI features or voice assistant.
+Menü Çubuğunda Göster	Show in Menu Bar
+Spotlight simgesi	Spotlight icon
+Denetim Merkezi simgesi	Control Center icon
+Klavye dili	Keyboard language
+Tarih	Date
+Saniyeler	Seconds
+Boyut	Size
+Büyütme	Magnification
+Büyütme boyutu	Magnification size
+Dock'u otomatik gizle	Automatically hide the Dock
+Pencereleri küçültme efekti	Minimize windows using
+Açık uygulama göstergeleri	Show indicators for open apps
+Diskleri göster	Show disks
+Duvar kâğıdına tıklayınca masaüstünü göster	Click wallpaper to show desktop
+Sıcak Köşeler	Hot Corners
+Sol üst	Top left
+Sağ üst	Top right
+Sol alt	Bottom left
+Sağ alt	Bottom right
+Çözünürlük	Resolution
+Parlaklık ve Renk	Brightness & Color
+Parlaklık	Brightness
+Gece Işığı (sıcak renkler)	Night Light (warm colors)
+Sıcaklık	Warmth
+Güvenli çizim (ekran donarsa; ⌃⌥B)	Safe drawing (if the screen freezes; ⌃⌥B)
+Şu kadar süre sonra başlat	Start after
+Önizleme	Preview
+Şimdi Dene	Try Now
+Arama sonuçlarında göster	Show in search results
+Dosya ve klasörler	Files and folders
+Hesap makinesi	Calculator
+Spotlight'ı ⌘Boşluk ile açın.	Open Spotlight with ⌘Space.
+Duvar kâğıdını otomatik değiştir	Change wallpaper automatically
+Rahatsız Etme	Do Not Disturb
+Kilit ekranında bildirimleri göster	Show notifications on the lock screen
+Uygulama Bildirimleri	App Notifications
+Anımsatıcılar	Reminders
+Takvim	Calendar
+Sistem	System
+Bildirimleri dene	Test notifications
+Deneme Bildirimi	Test Notification
+Çıkış aygıtı	Output device
+Ses düzeyi	Volume
+Tarayıcıdaki videolar ve Linux uygulamaları bu aygıttan duyulur.	Browser videos and Linux apps play through this device.
+Giriş aygıtı	Input device
+Ses aygıtı bulunamadı; uyarılar ekranda gösterilir.	No sound device found; alerts are shown on screen.
+Zamanlanmış odak	Scheduled focus
+Başlangıç	From
+Bitiş	To
+Odak açıkken bildirim afişleri gösterilmez; Bildirim Merkezi'nde birikir.	While Focus is on, banners are hidden and collected in Notification Center.
+Bugün toplam	Total today
+En çok kullanılanlar	Most used
+Henüz veri yok	No data yet
+Günlük sınır	Daily limit
+Bugünün verisi	Today's data
+Sıfırla	Reset
+Boştayken ekranı kilitle	Lock screen when idle
+Boştayken ekranı uyut	Turn display off when idle
+Kilit ekranında büyük saat	Large clock on the lock screen
+Kilit ekranı mesajı	Lock screen message
+Düzenle	Edit
+Kilitli Mod açık: ekran en geç 1 dakikada kilitlenir.	Lockdown Mode is on: the screen locks after 1 minute at most.
+Konum Servisleri	Location Services
+Kamera	Camera
+Mikrofon	Microphone
+Analiz ve İyileştirme	Analytics & Improvements
+Veri toplanmaz	No data is collected
+Disk Şifreleme	Disk Encryption
+Kapalı (desteklenmiyor)	Off (not supported)
+Güvenlik	Security
+Kilitli Mod açık	Lockdown Mode is on
+Kapat…	Turn Off…
+Aç…	Turn On…
+Apple'ın Lockdown Mode'unun basit bir karşılığıdır; gerçek bir güvenlik garantisi vermez. Disk şifrelenmediği için diske erişen biri ayarları silebilir.	A simple counterpart to Apple's Lockdown Mode; it is not a real security guarantee. The disk is not encrypted, so anyone with access to it can delete the settings.
+Ayarlı	Set
+Değiştir	Change
+Parola Belirle	Set Password
+Parolayı kaldır	Remove password
+Kaldır	Remove
+Parola tuzlanmış SHA-256 özeti olarak saklanır. Parmak izi okuyucu desteklenmez.	The password is stored as a salted SHA-256 hash. Fingerprint readers are not supported.
+Hesap türü	Account type
+Yönetici	Administrator
+Kullanıcı adı	User name
+Linux kullanıcısı	Linux user
+Yönetici yetkisi (sudo)	Administrator rights (sudo)
+Kilit ekranı parolanızla	With your lock screen password
+Parola belirlenmedi, sorulmaz	No password set, not asked
+E-posta, takvim ve kişiler	E-mail, calendar and contacts
+E-posta ve takvim hesaplarınızı tarayıcıda kullanabilirsiniz. TALA Hesabı'na web'den giriş yapılır.	Use your e-mail and calendar accounts in the browser.
+Çevrimiçi oyun hizmeti ağ gerektirir. Satranç çevrimdışı oynanır.	Online gaming needs a network. Chess is played offline.
+Ödeme yöntemleri	Payment methods
+Ödeme için ağ, güvenli öğe ve NFC donanımı gerekir; TALA-OS hiçbir ödeme bilgisi tutmaz.	Payments need a network, a secure element and NFC; TALA-OS stores no payment data.
+Giriş kaynağı	Input source
+Klavye Kısayolları (⌘ = Ctrl veya sağ ⌘)	Keyboard Shortcuts (⌘ = Ctrl or right ⌘)
+Uygulama değiştir	Switch app
+Pencereyi kapat	Close window
+Uygulamadan çık	Quit app
+Küçült (Shift: ağır çekim)	Minimize (Shift: slow motion)
+Masaüstünü göster	Show desktop
+Ekran resmi	Screenshot
+Ekranı kilitle	Lock screen
+Güvenli çizim	Safe drawing
+Tuş yineleme	Key Repeat
+Yineleme hızı	Repeat rate
+Yinelemeden önceki gecikme	Delay before repeat
+Tuş yineleme hızı aygıt yazılımı tarafından belirlenir.	The firmware sets the key repeat rate.
+Doğal kaydırma	Natural scrolling
+İmleç hızı (göreli fare)	Pointer speed (relative mouse)
+Çift tıklama hızı	Double-click speed
+Sağ tuşu birincil yap	Use right button as primary
+Sanal tablette imleç hızını ana bilgisayar belirler.	With a virtual tablet the host sets the pointer speed.
+İzleme dörtgeni	Trackpad
+USB fare veya tablet kullanılır. İki parmak hareketleri desteklenmez.	Use a USB mouse or tablet. Two-finger gestures are not supported.
+Yazıcılar	Printers
+Yazıcı ve tarayıcı desteği yoktur: USB yazıcı sürücüsü ve ağ bulunmaz.	Printers and scanners are not supported: there is no USB printer driver or network.
+İşlemci	Processor
+Bellek	Memory
+Mimari	Architecture
+Ekran	Display
+Aygıt yazılımı	Firmware
+Bilgisayar adı	Computer name
+Yüklü sürüm	Installed version
+Otomatik güncelleme	Automatic updates
+Yeni sürümler GitHub'daki sürüm sayfasında yayınlanır. Uygulamalar Uygulama Mağazası'ndan güncellenir.	New versions appear on the GitHub releases page. Apps update from the App Store.
+Yeni sürümler	New versions
+Sürüm Sayfasını Aç	Open Releases Page
+Dosyaların yeri	Your files are on
+Disk (kalıcı)	Disk (permanent)
+Geçici bellek (kapatınca silinir)	Temporary memory (deleted at shutdown)
+Boş disk: %s, %s	Empty disk: %s, %s
+Bu Diski Kullan…	Use This Disk…
+Kalıcı saklamak için sanal makineye boş bir disk ekleyin ya da ISO'yu USB belleğe yazıp oradan açın.	To keep your files, add an empty disk to the virtual machine, or write the ISO to a USB drive and start from it.
+Yedekler	Backups
+Boşalt	Empty
+Ekran resimleri	Screenshots
+Tümünü Sil	Delete All
+Yakınla paylaşım	Nearby sharing
+Yakındaki aygıtlarla paylaşım için Wi-Fi ve Bluetooth gerekir.	Sharing with nearby devices needs Wi-Fi and Bluetooth.
+Oturum açınca şu uygulamaları aç	Open these apps at login
+Sistem dili	System language
+Haftanın ilk günü	First day of week
+Menü çubuğu tarih biçimi	Menu bar date format
+24 saat biçimi	24-hour time
+Saat dilimi	Time zone
+Saniyeleri göster	Show seconds
+Şu an	Now
+Sistemin saat dilimi	System time zone
+İnternet saatiyle eşitleme	Internet time sync
+Eşitlendi	Synced
+Henüz eşitlenmedi	Not synced yet
+Seçtiğiniz saat dilimi Arch Linux'a da yazılır; açık uygulamalar yeniden açılınca kullanır.	The time zone also applies to Arch Linux; open apps use it after they are reopened.
+Saat, aygıt yazılımının gerçek zaman saatinden (UTC) okunur.	The time comes from the firmware clock (UTC).
+Dosya ve ekran paylaşımı	File and screen sharing
+Ağdaki ad	Name on network
+Bilgisayar adı Arch Linux'a da yazılır; ağdaki ad bundan türetilir.	The computer name also applies to Arch Linux; the network name is derived from it.
+Paylaşım hizmetleri ağ gerektirir. Bilgisayar adı Terminal'de görünür.	Sharing services need a network. The computer name appears in Terminal.
+Son yedek	Last backup
+Masaüstü, Belgeler, Resimler, Notlar	Desktop, Documents, Pictures, Notes
+Şimdi Yedekle	Back Up Now
+Son yedeği geri yükle	Restore the last backup
+Geri Yükle…	Restore…
+Yedekler aynı diskte \\Yedekler klasöründe tutulur; diskin kaybına karşı korumaz.	Backups are kept in \\Yedekler on the same disk; they do not protect against losing the disk.
+Tüm belgeler, resimler, notlar, anımsatıcılar, takvim etkinlikleri, yedekler ve ayarlar kalıcı olarak silinir.	All documents, pictures, notes, reminders, calendar events, backups and settings are permanently deleted.
+Tüm İçeriği ve Ayarları Sil	Erase All Content and Settings
+Sil…	Erase…
+pacman ile yapılan değişiklikler	Changes made with pacman
+Sıfırla…	Reset…
+Yalnızca sistem ilk günkü hâline döner; dosyalarınız ve ayarlarınız kalır.	Only the system returns to its first state; your files and settings stay.
+Bu oturum geçici olduğu için sistem değişiklikleri kapatınca kendiliğinden silinir.	This session is temporary, so system changes disappear at shutdown.
+Başlangıç diski	Startup disk
+Bilgisayar	Computer
+Yeniden Başlat	Restart
+Kapat	Shut Down
+Aygıt yazılımı ayarları	Firmware settings
+Şu anda bulut yok, yalnızca giriş var	There is no cloud yet, only sign-in
+Aşağıdaki düğme giriş sayfasını tarayıcıda açar; karekodu telefonunuzla da okutabilirsiniz. Notlarınız, dosyalarınız ve ayarlarınız bu bilgisayarda kalır.	The button below opens the sign-in page in the browser; you can also scan the code with your phone. Your notes, files and settings stay on this computer.
+Hafif kipte internet olmadığı için buradan giriş yapılamaz. Karekodu telefonunuzla okutun veya adresi başka bir tarayıcıda açın. Notlarınız, dosyalarınız ve ayarlarınız bu bilgisayarda kalır.	Light mode has no internet, so you cannot sign in here. Scan the code with your phone or open the address in another browser. Your notes, files and settings stay on this computer.
+Hesap adresi bu derlemeye eklenmemiş.	No account address was built into this version.
+Görünüş	Appearance
+Koyu	Dark
+Otomatik	Auto
+Vurgu rengi	Accent color
+Bu Mac'in duvar kâğıdı	This Mac's wallpaper
+TALA duvar kâğıdı	TALA wallpaper
+Ekran · %d × %d	Display · %d × %d
+TALA HD — %s / %s kullanılıyor	TALA HD — %s of %s used
+Kilitli Mod kapalı	Lockdown Mode is off
+Saldırı yüzeyini küçültür: dosya önizlemeleri ve indirilenlerden açma kapatılır, ekran 1 dakikada kilitlenir, kilitlerken pano silinir, kilit ekranında bildirim gösterilmez ve kilitliyken yeni USB aygıtları tanınmaz.	Reduces the attack surface: file previews and opening downloads are off, the screen locks after 1 minute, the clipboard is cleared when locking, the lock screen shows no notifications, and new USB devices are ignored while locked.
+Kullanıcı Adı	User Name
+Yeni adı yazın.	Type the new name.
+Kaydet	Save
+Bilgisayar Adı	Computer Name
+Yeni parolayı yazın.	Type the new password.
+Parolayı Kaldır	Remove Password
+Devam etmek için mevcut parolayı yazın.	Type the current password to continue.
+%d ekran resmi Çöp Sepeti'ne taşındı.	%d screenshots moved to the Trash.
+Son yedek geri yüklensin mi?	Restore the last backup?
+Aynı adlı dosyaların üzerine yedekteki sürüm yazılır.	Files with the same name are replaced by the backed-up version.
+Geri Yükle	Restore
+Yedek yok	No backup
+Önce \"Şimdi Yedekle\" ile bir yedek alın.	Make a backup first with \"Back Up Now\".
+Her şey silinsin mi?	Erase everything?
+Masaüstü, Belgeler, İndirilenler, Resimler, notlar, anımsatıcılar, takvim, yedekler ve ayarlar kalıcı olarak silinir. Bu işlem geri alınamaz.	Desktop, Documents, Downloads, Pictures, notes, reminders, calendar, backups and settings are permanently deleted. This cannot be undone.
+Hepsini Sil	Erase All
+Kilit Ekranı Mesajı	Lock Screen Message
+Kilit ekranında gösterilecek metni yazın (boş bırakılabilir).	Type the text to show on the lock screen (may be empty).
+Bildirimler çalışıyor.	Notifications work.
+Önce parola belirleyin	Set a password first
+Kilitli Mod parola gerektirir.	Lockdown Mode needs a password.
+Devam	Continue
+Kilitli Mod kapatılsın mı?	Turn off Lockdown Mode?
+Bilgisayar yeniden başlar.	The computer restarts.
+Daha Fazla Bilgi…	More Info…
+TALA-OS bağımsız bir projedir;	TALA-OS is an independent project;
+Apple ile ilişkisi yoktur.	it is not affiliated with Apple.
+Şarj oluyor	Charging
+Dolu	Full
+Pilden çalışıyor	On battery
+Prize takılı, şarj olmuyor	Plugged in, not charging
+Bilinmiyor	Unknown
+%d Arch Linux paketi güncellenecek, %s indirilecek. Kurulum sürerken bilgisayarı kapatmayın.	%d Arch Linux packages will be updated, %s to download. Do not turn off the computer during installation.
+Paketler güncellensin mi?	Update packages?
+Güncelle	Update
+Sistem değişiklikleri silinsin mi?	Delete system changes?
+pacman ile kurduğunuz programlar, güncellemeler ve değiştirdiğiniz sistem dosyaları silinir; Arch Linux ilk günkü hâline döner. Belgeleriniz ve ayarlarınız kalır. Bu işlem geri alınamaz.	Programs installed with pacman, updates and system files you changed are deleted; Arch Linux returns to its first state. Your documents and settings stay. This cannot be undone.
+Sistem değişiklikleri kullanılmadı	System changes were not used
+Masaüstü son açılışta başlatılamadı. TALA-OS bu kez pacman ile yapılan değişiklikler olmadan açıldı; dosyalarınız yerinde. Sorun sürerse değişiklikleri sıfırlayın.	The desktop could not start last time. TALA-OS started without the changes made with pacman; your files are safe. If this keeps happening, reset the changes.
+Güncelleme tamamlanamadı	The update could not finish
+Ayrıntılar TALA\\Onbellek\\guncelleme.txt dosyasında. Bağlantıyı denetleyip yeniden deneyin.	Details are in TALA\\Onbellek\\guncelleme.txt. Check the connection and try again.
+Arch Linux güncellendi	Arch Linux was updated
+Yeni sürümlerin kullanılması için bilgisayarı yeniden başlatın.	Restart the computer to use the new versions.
+Sonra	Later
+Sıfırlanamadı	Could not reset
+Kalıcı disk bulunamadı; sistem değişiklikleri zaten kapatınca silinir.	No permanent disk was found; system changes are deleted at shutdown anyway.
+Sıfırlama hazır	Ready to reset
+Sistem değişiklikleri yeniden başlatınca silinecek.	System changes will be deleted at the next restart.
+Kısa	Short
+Uzun	Long
+Bağdaştırıcı var, kullanılamıyor	Adapter found, cannot be used
+Wi-Fi aygıt yazılımları indirme boyunu büyüttüğü için TALA-OS'a eklenmedi. İnternet için Ethernet kablosu kullanın.	Wi-Fi firmware is not included in TALA-OS because of its size. Use an Ethernet cable for internet.
+Bu bilgisayarda Wi-Fi bağdaştırıcısı yok. Sanal makineler ana bilgisayarın bağlantısını Ethernet olarak kullanır.	This computer has no Wi-Fi adapter. Virtual machines use the host's connection as Ethernet.
+Bağdaştırıcı var	Adapter found
+Aygıt eşleme henüz Ayarlar'da yok. Terminal'de “sudo pacman -S bluez bluez-utils” ile kurup bluetoothctl kullanabilirsiniz.	Settings cannot pair devices yet. Install “sudo pacman -S bluez bluez-utils” in Terminal and use bluetoothctl.
+Bu bilgisayarda Bluetooth bağdaştırıcısı yok. Klavye ve fare USB üzerinden çalışır.	This computer has no Bluetooth adapter. Keyboard and mouse work over USB.
+Yok, prizden çalışıyor	None, on mains power
+Mikrofon düzeyi	Microphone level
+Firefox ve Linux uygulamaları seçili aygıtı kullanır.	Firefox and Linux apps use the selected device.
+İki parmakla kaydırılır; tıklamak için yüzeye basılır.	Scroll with two fingers; press the surface to click.
+Dizüstü bilgisayarlarda kendiliğinden tanınır.	Detected automatically on laptops.
+Yazıcı	Printer
+Yazıcı hizmeti (CUPS) kurulu gelmez. Terminal'de “sudo pacman -S cups” ile kurulur, http://localhost:631 adresinden ayarlanır.	The print service (CUPS) is not preinstalled. Install it in Terminal with “sudo pacman -S cups” and set it up at http://localhost:631.
+Steam ve Heroic	Steam and Heroic
+Bu sürümde yok	Not in this version
+Epic Games, GOG ve Amazon oyunları Heroic ile açılır. Satranç çevrimdışı oynanır.	Epic Games, GOG and Amazon games open with Heroic. Chess is played offline.
+Steam ve Heroic yalnızca x86_64 ve ARM64 sürümlerinde bulunur. Satranç çevrimdışı oynanır.	Steam and Heroic are only in the x86_64 and ARM64 versions. Chess is played offline.
+Yeni TALA-OS sürümleri	New TALA-OS versions
+Sistem paketleri	System packages
+Bu sürümün paketleri yeni TALA-OS sürümleriyle güncellenir.	Packages in this version are updated with new TALA-OS versions.
+%d (son değişiklik %s)	%d (last change %s)
+Kurulu paket	Installed packages
+Güncellemeler	Updates
+Denetleniyor…	Checking…
+Kuruluyor: %d / %d	Installing: %d / %d
+İndiriliyor: %d / %d	Downloading: %d / %d
+Güncelleme	Update
+Sistem güncel	The system is up to date
+%d paket, %s	%d packages, %s
+Bütün paketler	All packages
+Güncelle…	Update…
+Denetlenemedi, interneti denetleyin	Could not check, look at your internet connection
+Kuruldu, yeniden başlatın	Installed, restart the computer
+Tamamlanamadı	Not finished
+Arch Linux paketleri	Arch Linux packages
+Denetle	Check
+Çekirdek TALA-OS sürümüyle birlikte yenilenir. Bir güncelleme masaüstünün açılmasını engellerse TALA-OS değişiklikler olmadan yeniden başlar.	The kernel is updated with TALA-OS. If an update keeps the desktop from starting, TALA-OS restarts without the changes.
+Güncelleme kurmak için kalıcı disk gerekir: Genel › Depolama.	Installing updates needs a permanent disk: General › Storage.
+Yönlendirici	Router
+Çekirdek	Kernel
+Ekran kartı	Graphics card
+Hesap Makinesi	Calculator
+Fotoğraflar	Photos
+Metin Düzenleyici	Text Editor
+Satranç	Chess
+Yapışkan Notlar	Stickies
+Görev Yöneticisi	Task Manager
+Tarayıcı	Browser
+Uygulama Mağazası	App Store
+Linux Uygulaması	Linux App
+Kilitli Mod açıkken indirilen dosyalar ve görüntüler açılmaz.	Downloaded files and images do not open in Lockdown Mode.
+Bu tür bir dosyayı açabilecek uygulama yok.	No app can open this kind of file.
+Dosya Metin Düzenleyici için çok büyük (en fazla 32 KB).	The file is too large for Text Editor (32 KB at most).
+Bilgisayar yeniden başlatılsın mı?	Restart the computer?
+Açık pencereler kapatılır; notlarınız kaydedilir.	Open windows are closed; your notes are saved.
+Bilgisayar kapatılsın mı?	Shut down the computer?
+Firefox ESR (Mozilla).\nTALA-OS bu tarayıcıyı değiştirmeden kullanır.	Firefox ESR (Mozilla).\nTALA-OS uses this browser unmodified.
+Linux uygulaması.\nTALA-OS'un Linux katmanında çalışır.	Linux app.\nRuns on the Linux layer of TALA-OS.
+Sürüm 	Version 
+\nTALA-OS ile birlikte gelir.	\nComes with TALA-OS.
+⌘ = Ctrl veya sağ ⌘\n⌘Boşluk Spotlight · ⌘Tab uygulama\n⌘W kapat · ⌘Q çık · ⌘M küçült\nF3 Mission Control · F4 Uygulamalar\nF11 masaüstü · F12 ekran resmi\n⌘L kilitle · ⌃⌥oklar fareyi oynatır	⌘ = Ctrl or right ⌘\n⌘Space Spotlight · ⌘Tab apps\n⌘W close · ⌘Q quit · ⌘M minimize\nF3 Mission Control · F4 Apps\nF11 desktop · F12 screenshot\n⌘L lock · ⌃⌥arrows move the pointer
+Çöp Sepetindeki öğeler kalıcı olarak silinsin mi?	Permanently delete the items in the Trash?
+Bu işlemi geri alamazsınız.	You cannot undo this.
+Çöp Sepetini Boşalt	Empty Trash
+İndirilenler	Downloads
+Değiştirilme Tarihi	Date Modified
+Çöp Sepeti boş	The Trash is empty
+Bu klasör boş	This folder is empty
+Favoriler	Favorites
+Konumlar	Locations
+%d öğe, %s boş	%d items, %s free
+Çöp Sepeti'ndeki bir öğeyi açmak için önce geri koyun.	To open an item in the Trash, put it back first.
+Yeniden adlandırılamadı	Could not rename
+Bu adda bir öğe zaten olabilir.	An item with this name may already exist.
+Yeniden Adlandır	Rename
+Adlandır	Rename
+Tür: %s\nBoyut: %s\nKonum: %s\nDeğiştirilme: %s	Kind: %s\nSize: %s\nWhere: %s\nModified: %s
+Klasör	Folder
+Belge	Document
+Çöp Sepetine Taşı	Move to Trash
+Bilgi Ver	Get Info
+Geri Koy	Put Back
+Hemen Sil	Delete Immediately
+Çoğalt	Duplicate
+Simge Olarak	As Icons
+Liste Olarak	As List
+Yeni Finder Penceresi	New Finder Window
+Adsız	Untitled
+Belge kaydedilemedi	The document could not be saved
+Farklı Kaydet	Save As
+Belge, Belgeler klasörüne kaydedilir.	The document is saved in the Documents folder.
+ — Düzenlendi	 — Edited
+Yeni	New
+Yeni Not	New Note
+Yazmaya başlayın	Start typing
+Not yok — yeni not için ⌘N	No notes — ⌘N for a new note
+Notu Sil	Delete Note
+Gösterilecek görüntü yok. Fotoğraflar'dan bir görüntü açın.	No image to show. Open one from Photos.
+Fotoğraflar'ı Aç	Open Photos
+Duvar Kâğıdı Yap	Set as Wallpaper
+Duvar Kâğıtları	Wallpapers
+Ekran Resimleri	Screenshots
+Kilitli Mod açık: resimlerinizin önizlemesi kapalı.	Lockdown Mode is on: picture previews are off.
+Henüz ekran resmi yok. ⌘⇧3 veya F12 ile alabilirsiniz.	No screenshots yet. Take one with ⌘⇧3 or F12.
+tsh: komut başlatılamadı	tsh: could not start the command
+ls [-l]   cd <klasör>   pwd   cat <dosya>   echo <metin> [> dosya]	ls [-l]   cd <folder>   pwd   cat <file>   echo <text> [> file]
+Linux komutlarının hepsi de çalışır: bash, nano, ping, curl, top… (Ctrl+C durdurur)	All Linux commands work too: bash, nano, ping, curl, top… (Ctrl+C stops)
+Paket kurmak için: sudo pacman -S <paket>   aramak için: pacman -Ss <ad>	Install a package: sudo pacman -S <package>   search: pacman -Ss <name>
+ls: %s: Böyle bir dosya ya da klasör yok	ls: %s: No such file or folder
+cd: böyle bir klasör yok: %s	cd: no such folder: %s
+cat: %s: Okunamadı	cat: %s: Cannot be read
+echo: yazılamadı	echo: could not write
+mkdir: zaten var	mkdir: already exists
+mkdir: oluşturulamadı	mkdir: could not create
+touch: oluşturulamadı	touch: could not create
+rm: sistem klasörü korunuyor	rm: system folder is protected
+rm: böyle bir dosya yok	rm: no such file
+rm: bu bir klasör (rm -r kullanın)	rm: this is a folder (use rm -r)
+%s: başarısız (hedef var olabilir)	%s: failed (the target may exist)
+Pt Sa Ça Pe Cu Ct Pz	Mo Tu We Th Fr Sa Su
+çalışma süresi: %u dakika %u saniye, pencere: %d	uptime: %u minutes %u seconds, windows: %d
+Bilgisayar: %s   Kullanıcı: %s	Computer: %s   User: %s
+Ekran: %dx%d   Disk boş: %u MB / %u MB	Display: %dx%d   Disk free: %u MB / %u MB
+İşlemci: %s	Processor: %s
+TALA HD   toplam %s   kullanılan %s   boş %s	TALA HD   total %s   used %s   free %s
+open: bulunamadı: %s	open: not found: %s
+Ağ desteği yok.	No network support.
+tsh: komut bulunamadı: %s	tsh: command not found: %s
+Son giriş: %d %s %02d:%02d — ttys000	Last login: %d %s %02d:%02d — ttys000
+Komutlar için 'help' yazın.	Type 'help' for commands.
+bash Başlat	Start bash
+Ekranı Temizle	Clear Screen
+Sıfıra bölünemez	Cannot divide by zero
+Bugün	Today
+%d %s: yeni etkinlik yazıp Enter'a basın	%d %s: type a new event and press Enter
+Yaklaşan	Upcoming
+Etkinlik yok	No events
+Günün Etkinliklerini Sil	Delete This Day's Events
+Anımsatıcı	Reminder
+Anımsatıcı yok	No reminders
+Yeni anımsatıcı (ör. Su iç 18:30)	New reminder (e.g. Drink water 18:30)
+Zamanlayıcı	Timer
+Süre doldu.	Time is up.
+Süre doldu	Time is up
+Zamanlayıcı bitti.	The timer has ended.
+Dünya Saati	World Clock
+Kronometre	Stopwatch
+İstanbul	Istanbul
+Londra	London
+Sidney	Sydney
+Yarın	Tomorrow
+Dün	Yesterday
+%s, %s%d sa	%s, %s%d h
+Tur	Lap
+Durdur	Stop
+Başlat	Start
+Tur %d	Lap %d
+İptal	Cancel
+Çizim Resimler klasörüne kaydedildi.	The drawing was saved in the Pictures folder.
+Çizim kaydedilemedi.	The drawing could not be saved.
+Tuvali Temizle	Clear Canvas
+Süreç Adı	Process Name
+Çizim (ms)	Drawing (ms)
+aygıt yazılımı (EDK II)	firmware (EDK II)
+İşlemci Yükü	CPU Load
+Yük: %d%%	Load: %d%%
+Kare/sn: %u · %u,%u ms	Frames/s: %u · %u.%u ms
+Bellek: %u MB	Memory: %u MB
+Açık kalma: %u dk %u sn	Uptime: %u min %u s
+Yapışkan Not	Sticky Note
+Sıra sizde (beyaz)	Your turn (white)
+Şah mat! Kazandınız.	Checkmate! You won.
+Şah mat! Siyah kazandı.	Checkmate! Black won.
+Pat: berabere.	Stalemate: a draw.
+Şah! Siyah düşünüyor	Check! Black is thinking
+Şah çekildi! Sıra sizde	You are in check! Your turn
+Siyah düşünüyor…	Black is thinking…
+Yeni Oyun	New Game
+Hamleyi Geri Al	Take Back Move
+Klavye: %d   USB fare/tablet: %d   PS/2 fare: %s   İşaretçi: %d	Keyboard: %d   USB mouse/tablet: %d   PS/2 mouse: %s   Pointer: %d
+HID aygıtı	HID device
+aygıt	device
+   kullanılıyor	   in use
+Duvar Kâğıdını Değiştir…	Change Wallpaper…
+Kullanıcı	User
+TALA-OS bir sorun nedeniyle yeniden başlatılacak.	TALA-OS will restart because of a problem.
+20 saniye içinde otomatik olarak yeniden başlar.	Restarts automatically in 20 seconds.
+Bugünkü süre sınırınıza ulaştınız.	You reached today's time limit.
+Çok fazla pencere açık	Too many windows are open
+Yeni pencere açmadan önce birkaç pencere kapatın.	Close a few windows before opening a new one.
+Tarayıcı açılamadı	The browser could not open
+Çok fazla uygulama çalışıyor.	Too many apps are running.
+Uygulama başlatılamadı: çok fazla uygulama çalışıyor.	The app could not start: too many apps are running.
+Uygulama taşınamadı	The app could not be moved
+Dosya Uygulamalar klasörüne taşınamadı; disk dolu olabilir.	The file could not be moved to the Apps folder; the disk may be full.
+Kilitli Mod açıkken Linux uygulamaları açılmaz.	Linux apps do not open in Lockdown Mode.
+Bu dosya geçerli bir AppImage değil; indirme yarım kalmış olabilir.	This file is not a valid AppImage; the download may be incomplete.
+Bu uygulama %s işlemciler için hazırlanmış; bu bilgisayar %s. Uygulamanın sayfasından %s sürümünü indirin.	This app is made for %s processors; this computer is %s. Download the %s version from the app's page.
+%s açılsın mı?	Open %s?
+Bu uygulama internetten indirilmiş olabilir ve dosyalarınıza erişebilir. Yalnızca kaynağına güveniyorsanız açın. Uygulama, Uygulamalar klasöründe durur ve Launchpad'de görünür.	This app may have been downloaded from the internet and can access your files. Open it only if you trust its source. The app stays in the Apps folder and appears in Launchpad.
+%s açılıyor. İlk açılışta Windows ortamı hazırlanır, biraz sürebilir.	Opening %s. The first launch prepares the Windows environment and may take a while.
+Kilitli Mod açıkken Windows programları açılmaz.	Windows programs do not open in Lockdown Mode.
+Windows programları yalnızca x86_64 ve ARM64 sürümlerinde açılır.	Windows programs open only in the x86_64 and ARM64 versions.
+Bu bir Windows programı. Dosyalarınıza erişebilir; yalnızca kaynağına güveniyorsanız açın. Oyunlar için Proton önerilir.	This is a Windows program. It can access your files; open it only if you trust its source. Proton is recommended for games.
+Wine ile Aç	Open with Wine
+Proton ile Aç	Open with Proton
+Yeni Sekme	New Tab
+Gizli Pencere	Private Window
+Adres Aç…	Open Address…
+Sekmeyi Kapat	Close Tab
+Yazdır…	Print…
+Bul…	Find…
+Yeniden Yükle	Reload
+Gerçek Boyut	Actual Size
+Geçmiş	History
+Tam Ekrandan Çık	Exit Full Screen
+Tam Ekrana Geç	Enter Full Screen
+“%s” yanıt vermiyor. Zorla kapatılsın mı? Kaydedilmemiş değişiklikler kaybolur.	“%s” is not responding. Force it to quit? Unsaved changes will be lost.
+Uygulama yanıt vermiyor	The app is not responding
+Zorla Kapat	Force Quit
+Disk hazırlanıyor…	Preparing the disk…
+TALA-OS şu anda CD'den çalışıyor; dosyalarınız ve uygulamalarınız kapatınca silinir. Boş bir disk var: %s, %s. Bu disk biçimlendirilip dosyalarınız için kullanılsın mı?	TALA-OS is running from the CD; your files and apps are deleted at shutdown. There is an empty disk: %s, %s. Format this disk and use it for your files?
+Dosyalarınız diskte saklansın mı?	Keep your files on the disk?
+Diski Kullan	Use Disk
+Şimdi Değil	Not Now
+Disk hazırlanamadı	The disk could not be prepared
+Disk boş değil ya da biçimlendirilemedi; hiçbir şey değiştirilmedi.	The disk is not empty or could not be formatted; nothing was changed.
+Disk hazır	The disk is ready
+Yeniden başlatınca dosyalarınız, ayarlarınız ve uygulamalarınız bu diskte saklanacak.	After a restart your files, settings and apps are kept on this disk.
+Uygulama pencere açmadan kapandı (kod %d).%s%s	The app closed without opening a window (code %d).%s%s
+Keşfet	Discover
+Çalışma	Productivity
+Grafik	Graphics
+Müzik ve Video	Music & Video
+Oyun	Games
+Araçlar	Tools
+Yüklü	Installed
+Kilitli Mod açıkken uygulama yüklenmez.	Apps cannot be installed in Lockdown Mode.
+%s için %s gerekir; diskte %s boş.%s	%s needs %s; the disk has %s free.%s
+ Bu oturum geçici bellekte çalışıyor: Sistem Ayarları > Depolama'dan bir disk seçebilirsiniz.	 This session runs in temporary memory: choose a disk in System Settings > Storage.
+Yeterli yer yok	Not enough space
+%s yüklendi.	%s was installed.
+İndirilen dosya, geliştiricinin yayınladığı özetle eşleşmedi; güvenlik için silindi. Daha sonra yeniden deneyin.	The downloaded file did not match the checksum published by the developer and was deleted for safety. Try again later.
+Disk dolduğu için indirme tamamlanamadı.	The download could not finish because the disk is full.
+İndirilemedi. İnternet bağlantınızı denetleyip yeniden deneyin.	Could not download. Check your internet connection and try again.
+GÜNCELLE	UPDATE
+AÇ	OPEN
+Sürüm	Version
+Yayın tarihi	Release date
+Lisans	License
+Doğrulama	Verification
+SHA-256 özetiyle doğrulanır	Verified with a SHA-256 checksum
+Geliştirici özet yayınlamıyor	The developer publishes no checksum
+Web Sitesi	Website
+Dosya doğrudan geliştiricinin yayın sayfasından indirilir. Linux uygulamaları dosyalarınıza erişebilir.	The file is downloaded directly from the developer's release page. Linux apps can access your files.
+Arama Sonuçları	Search Results
+Bu oturum geçici: yüklenen uygulamalar kapatınca silinir.	This session is temporary: installed apps are deleted at shutdown.
+Disk Seç…	Choose Disk…
+Bu işlemci (%s) için katalogda uygulama yok.	The catalog has no apps for this processor (%s).
+Katalog yükleniyor… (%s)	Loading catalog… (%s)
+Henüz uygulama yüklemediniz	You have not installed any apps yet
+%d uygulama · %s · katalog %s	%d apps · %s · catalog %s
+%s Çöp Sepetine taşınır.	%s is moved to the Trash.
+Uygulama kaldırılsın mı?	Remove the app?
+Süreçler	Processes
+Başarım	Performance
+Web sayfası (Tarayıcı)	Web page (Browser)
+Eklentiler (Tarayıcı)	Extensions (Browser)
+Yeni sekme (Tarayıcı)	New tab (Browser)
+Ağ (Tarayıcı)	Network (Browser)
+Ses ve video (Tarayıcı)	Audio and video (Browser)
+Yardımcı (Tarayıcı)	Helper (Browser)
+Başlatıcı (Tarayıcı)	Launcher (Browser)
+TALA masaüstü	TALA desktop
+Xwayland (X11 uygulamaları)	Xwayland (X11 apps)
+systemd (sistem yöneticisi)	systemd (system manager)
+“%s” sisteme ait; kapatılamaz.	“%s” belongs to the system and cannot be closed.
+İzin yok	No permission
+“%s” zorla kapatılsın mı?	Force “%s” to quit?
+“%s” sonlandırılsın mı?	End “%s”?
+Kaydedilmemiş değişiklikler kaybolur.	Unsaved changes will be lost.
+Uygulama kaydedilmemiş değişiklikleriniz varsa size sorabilir.	The app may ask you about unsaved changes.
+Sonlandır	End
+%s/sn	%s/s
+%s · %d çekirdek	%s · %d cores
+%d süreç · %d iş parçacığı · açık kalma %u sa %u dk	%d processes · %d threads · uptime %u h %u min
+%s / %s kullanılıyor	%s of %s used
+Önbellek %s · sıkıştırılmış takas %s	Cache %s · compressed swap %s
+Alınan %s	Received %s
+Okunan %s	Read %s
+Gönderilen %s	Sent %s
+Yazılan %s	Written %s
+Açılıştan beri alınan %s, gönderilen %s	Since startup received %s, sent %s
+Açılıştan beri okunan %s, yazılan %s	Since startup read %s, written %s
+% İşlemci	% CPU
+İş Parç.	Threads
+No	PID
+Sahip	Owner
+Açık uygulama yok	No open apps
+Açık tema	Light
+%d %s %s	%d %s, %s
+%s (%s)	%s (%s)
+%%%d · %s	%%%d · %s
+İşlemci %%%d   ·   Bellek %s / %s   ·   %d süreç	CPU %%%d   ·   Memory %s / %s   ·   %d processes
+Ocak	January
+Şubat	February
+Mart	March
+Nisan	April
+Mayıs	May
+Haziran	June
+Temmuz	July
+Ağustos	August
+Eylül	September
+Ekim	October
+Kasım	November
+Aralık	December
+Pazartesi	Monday
+Salı	Tuesday
+Çarşamba	Wednesday
+Perşembe	Thursday
+Cuma	Friday
+Cumartesi	Saturday
+Pazar	Sunday
+ay:1	Jan
+ay:2	Feb
+ay:3	Mar
+ay:4	Apr
+ay:5	May
+ay:6	Jun
+ay:7	Jul
+ay:8	Aug
+ay:9	Sep
+ay:10	Oct
+ay:11	Nov
+ay:12	Dec
+gun:1	Mon
+gun:2	Tue
+gun:3	Wed
+gun:4	Thu
+gun:5	Fri
+gun:6	Sat
+gun:7	Sun
+Ara	Search
+ ÖÖ	 AM
+ ÖS	 PM
+Dilinizi seçin	Choose your language
+Klavye, tarih ve saat	Keyboard, date and time
+Bu bilgisayarı kim kullanacak?	Who will use this computer?
+Her şey hazır	All set
+Tarih ve saat internetten ayarlansın	Set date and time from the internet
+Saat ve dakika	Hour and minute
+Adınız	Your name
+Parola (isteğe bağlı)	Password (optional)
+Parola yeniden	Password again
+Bu parola bilgisayarın kilidini açar ve yalnızca bu bilgisayarda, özeti alınarak saklanır. TALA Hesabı parolanızdan ayrıdır.	This password unlocks the computer and is stored only here, as a hash. It is separate from your TALA Account password.
+Giriş Yap	Sign In
+Hesap Oluştur	Create Account
+E-posta	E-mail
+TALA Hesabı parolası (en az 8 karakter)	TALA Account password (at least 8 characters)
+Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz. Şu anda bulut eşzamanlaması yoktur.	An account is optional; TALA-OS works fully without one. You can sign in later from System Settings. There is no cloud sync yet.
+Bu bilgisayarı TALA'ya kaydet	Register this computer with TALA
+Bilgisayara bir numara verilir. Sunucumuzda yalnızca numara, kurulum tarihi, sürüm, işlemci türü ve dil şifrelenmiş olarak saklanır; giriş yaparsanız numara hesabınıza bağlanır.	The computer gets a number. Our server stores only the number, setup date, version, processor type and language, encrypted; if you sign in, the number is linked to your account.
+Hoş geldiniz, %s	Welcome, %s
+Bu bilgisayarın numarası	This computer's number
+Bilgisayar numarası şimdi alınamadı; internet olunca kendiliğinden alınacak.	The number could not be assigned now; it will be when there is internet.
+Şu anda geçici oturumdasınız. Dosyalarınız bir diske kaydedilince bilgisayara numara verilir.	This is a temporary session. The computer gets a number once your files are kept on a disk.
+Bu seçimlerin hepsini Sistem Ayarları'ndan değiştirebilirsiniz.	You can change all of these choices in System Settings.
+Sunucuya bağlanılıyor…	Connecting to the server…
+Geri	Back
+Başla	Start
+Parolalar aynı değil.	The passwords do not match.
+E-posta ya da parola yanlış.	Wrong e-mail or password.
+Bu e-posta ile zaten bir hesap var.	An account with this e-mail already exists.
+Geçerli bir e-posta adresi yazın.	Type a valid e-mail address.
+Parola en az 8 karakter olmalı.	The password must have at least 8 characters.
+Çok fazla deneme yapıldı. Biraz sonra yeniden deneyin.	Too many attempts. Try again in a while.
+Sunucuya ulaşılamadı. İnternet bağlantınızı denetleyin.	The server could not be reached. Check your internet connection.
+İşlem yapılamadı. Daha sonra yeniden deneyin.	This did not work. Try again later.
+Giriş yapılan hesap	Signed-in account
+Çıkış Yap	Sign Out
+Giriş Yap…	Sign In…
+Henüz alınmadı	Not assigned yet
+Kayıtlı değil	Not registered
+Tarayıcıda Aç	Open in Browser
+Bölge	Region
+Açık Linux uygulamaları yeni dili yeniden açılınca kullanır.	Open Linux apps use the new language after they are reopened.
+Makine kaydı	Computer registration

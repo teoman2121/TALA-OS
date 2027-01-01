@@ -245,7 +245,7 @@ static void term_run(Term *t, Win *w) {
             for (int i = 0; i < n; i++) {
                 TIME tm = time_shift(e[i].time, cfg.tz);
                 fmt(s, TC, u"%s  %8u  %02d %s %02d:%02d  %s%s", e[i].dir ? u"d" : u"-", e[i].size, tm.day,
-                    MONTHS_S[(tm.month + 11) % 12], tm.hour, tm.minute, e[i].name, e[i].dir ? u"/" : u"");
+                    AY_K((tm.month + 11) % 12), tm.hour, tm.minute, e[i].name, e[i].dir ? u"/" : u"");
                 tput(t, s);
             }
         } else {
@@ -319,11 +319,11 @@ static void term_run(Term *t, Win *w) {
     } else if (seq(c, u"clear")) t->n = 0;
     else if (seq(c, u"date")) {
         TIME n = now_t;
-        fmt(s, TC, u"%d %s %d %s %02d:%02d:%02d +%02d00", n.day, MONTHS[n.month - 1], n.year,
-            DAYS[weekday(n.year, n.month, n.day)], n.hour, n.minute, n.second, cfg.tz);
+        fmt(s, TC, u"%d %s %d %s %02d:%02d:%02d +%02d00", n.day, AY(n.month - 1), n.year,
+            GUN(weekday(n.year, n.month, n.day)), n.hour, n.minute, n.second, cfg.tz);
         tput(t, s);
     } else if (seq(c, u"cal")) {
-        fmt(s, TC, u"      %s %d", MONTHS[now_t.month - 1], now_t.year);
+        fmt(s, TC, u"      %s %d", AY(now_t.month - 1), now_t.year);
         tput(t, s);
         tput(t, u"Pt Sa Ça Pe Cu Ct Pz");
         int first = weekday(now_t.year, now_t.month, 1), nd = mdays(now_t.year, now_t.month);
@@ -404,7 +404,7 @@ static void term_open(Win *w, const CH *arg) {
     scpy(t->cwd, u"\\", 256);
     ed_init(&t->ed, t->in, TC, 0);
     CH s[120];
-    fmt(s, 120, u"Son giriş: %d %s %02d:%02d — ttys000", now_t.day, MONTHS[now_t.month - 1], now_t.hour, now_t.minute);
+    fmt(s, 120, u"Son giriş: %d %s %02d:%02d — ttys000", now_t.day, AY(now_t.month - 1), now_t.hour, now_t.minute);
     tput(t, s);
     tput(t, u"Komutlar için 'help' yazın.");
 }
@@ -750,12 +750,12 @@ static void cal_draw(Win *w, int wd, int h) {
     int cw = gw / 7, ch = gh / 6;
     fill(sb, 0, gw, h, T.bg);
     CH s[64];
-    fmt(s, 64, u"%s %d", MONTHS[c->m - 1], c->y);
+    fmt(s, 64, u"%s %d", AY(c->m - 1), c->y);
     text(FT(F_B28), gx + 16, 30, s, T.text);
     button(wd - 188, 36, 30, 26, u"‹", 0, 10, 0);
     button(wd - 152, 36, 84, 26, u"Bugün", 0, 11, 0);
     button(wd - 62, 36, 30, 26, u"›", 0, 13, 0);
-    for (int i = 0; i < 7; i++) text_r(FT(F_M11), gx + i * cw + cw - 8, gy - 18, DAYS_S[i], T.text2);
+    for (int i = 0; i < 7; i++) text_r(FT(F_M11), gx + i * cw + cw - 8, gy - 18, GUN_K(i), T.text2);
     int pm = c->m == 1 ? 12 : c->m - 1, py = c->m == 1 ? c->y - 1 : c->y;
     int pn = mdays(py, pm);
     for (int k = 0; k < 42; k++) {
@@ -788,7 +788,7 @@ static void cal_draw(Win *w, int wd, int h) {
     fill(sb, h - 52, gw, 1, T.sep);
     rrect(sb + 16, fy, gw - 32, 30, 8, T.field);
     rline(sb + 16, fy, gw - 32, 30, 8, 1, c->focus_in ? RGBA(T.accent & 0xFFFFFF, 160) : T.ctlb);
-    fmt(s, 64, u"%d %s: yeni etkinlik yazıp Enter'a basın", c->d, MONTHS[c->m - 1]);
+    fmt(s, 64, u"%d %s: yeni etkinlik yazıp Enter'a basın", c->d, AY(c->m - 1));
     hit(sb + 16, fy, gw - 32, 30, 14, 0);
     if (!c->in[0]) text(FT(F_R13), sb + 28, fy + 7, s, T.text3);
     ed_draw(&c->ed, sb + 28, fy + 7, gw - 56, 18, F_R13, T.text, c->focus_in && win_active() == w);
@@ -807,7 +807,7 @@ static void cal_draw(Win *w, int wd, int h) {
         for (int e = 0; e < ne && shown < 6 && y < h - 40; e++, shown++) {
             fill(18, y + 2, 3, 28, T.accent);
             text_fit(FT(F_M13), 28, y, sb - 40, events[idx[e]].title, T.text);
-            fmt(s, 64, u"%d %s", d.day, MONTHS[d.month - 1]);
+            fmt(s, 64, u"%d %s", d.day, AY(d.month - 1));
             text(FT(F_R11), 28, y + 17, s, T.text2);
             y += 40;
         }

@@ -391,6 +391,30 @@ void k_paralel(void (*is)(int), int n) {
 /* ================= surecler ================= */
 static struct { int no; pid_t pid; } cocuk[64], gecmis[64]; /* gecmis: bitse de alt surecleri surebilir */
 static int ncocuk, ngecmis;
+void k_dil(const char *kod) {
+    static const char *const Y[] = {"tr_TR", "en_US", "de_DE", "fr_FR", "es_ES", "it_IT", "pt_BR", "nl_NL", "pl_PL", "ru_RU", "uk_UA",
+        "el_GR", "ar_SA", "fa_IR", "hi_IN", "zh_CN", "ja_JP", "ko_KR", "id_ID", "vi_VN", "az_AZ"};
+    for (size_t i = 0; i < sizeof Y / sizeof *Y; i++)
+        if (!strncmp(Y[i], kod, 2)) {
+            char s[24];
+            snprintf(s, sizeof s, "%s%s", Y[i], i == 13 || i == 14 || i == 19 || i == 20 ? "" : ".UTF-8"); /* glibc'de bu dillerin adi kisa */
+            setenv("LANG", s, 1);
+        }
+}
+static int girdi_ucu = -1;
+int k_baslat_girdi(int no, const char *const *arg, const char *girdi) {
+    int b[2], ok;
+    if (pipe(b)) return 0;
+    fcntl(b[1], F_SETFD, FD_CLOEXEC);
+    size_t n = strlen(girdi);
+    ssize_t y = write(b[1], girdi, n); /* borunun arabelleginden kucuk: beklemez */
+    close(b[1]);
+    girdi_ucu = b[0];
+    ok = y == (ssize_t)n && k_baslat(no, arg);
+    girdi_ucu = -1;
+    close(b[0]);
+    return ok;
+}
 int k_baslat(int no, const char *const *arg) {
     char s[24];
     if (ncocuk == 64) return 0;
@@ -404,6 +428,7 @@ int k_baslat(int no, const char *const *arg) {
         signal(SIGPIPE, SIG_DFL);
         setsid();
         setenv("TALA_UYG", s, 1); /* pencerenin hangi uygulamadan geldigi bundan anlasilir */
+        if (girdi_ucu >= 0) { dup2(girdi_ucu, 0); close(girdi_ucu); }
         if (chdir(k_kok())) _exit(127);
         execvp(arg[0], (char *const *)arg);
         _exit(127);

@@ -393,7 +393,8 @@ int main(int argc, char **argv) {
 
         NSMutableString *set = [NSMutableString string];
         for (unichar c = 32; c < 127; c++) [set appendFormat:@"%C", c];
-        [set appendString:@"ÇĞİÖŞÜçğıöşüÂÎÛâîûéÉ°±²³·×÷µ«»•…–—‘’“”‹›€₺©®™←→↑↓✓✕⌘⌥⇧⌃⌫↩−№▲▼●○■□"];
+        [set appendString:@"ÇĞİÖŞÜçğıöşüÂÎÛâîûéÉ°±²³·×÷µ«»•…–—‘’“”‹›€₺©®™←→↑↓✓✕⌘⌥⇧⌃⌫↩−№▲▼●○■□"
+                          @"ÀÁÃÄÅÆÈÊËÌÍÏÐÑÒÓÔÕØÙÚÝàáãäåæèêëìíïðñòóôõøùúýÿßŒœ¿¡ĄąĆćĘęŁłŃńŚśŹźŻż"];
 #ifdef TALA_OPEN
         open_fonts(set);
 #else
@@ -409,11 +410,11 @@ int main(int argc, char **argv) {
                                       : [NSFont systemFontOfSize:fonts[i].size weight:fonts[i].w];
             font(fonts[i].id_, f, set);
         }
-        font(@"l44", [NSFont systemFontOfSize:44 weight:NSFontWeightLight], @"0123456789.,:-−+×÷=%()eE Hata∞ Sıfırbölünemz");
+        font(@"l44", [NSFont systemFontOfSize:44 weight:NSFontWeightLight], @"0123456789.,:-−+×÷=%()∞ ıöüABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
         font(@"clk", [NSFont monospacedDigitSystemFontOfSize:116 weight:NSFontWeightSemibold], @"0123456789: ");
 #endif
 
-        logo(16); logo(96); logo(160);
+        logo(16); logo(34); logo(96); logo(160);
         if (argc > 2) {
             NSString *u = [NSString stringWithContentsOfFile:@(argv[2]) encoding:NSUTF8StringEncoding error:NULL];
             u = [u stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];

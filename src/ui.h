@@ -21,6 +21,7 @@ static struct {
     int show_spot, show_cc, show_input, show_date, spot_apps, spot_files, spot_settings, spot_calc, shuffle;
     /* guvenlik, oturum */
     int lockdown, login_mask;
+    int dil, kurulum, kayit, saat_oto; /* arayuz dili; kurulum ekrani gecildi; makine numarasi istendi; saat internetten */
     int ses, tekrar, gecikme; /* Linux kipi: ses duzeyi (yuzde); tus yineleme hizi ve gecikmesi 0..2 */
     CH user[32], computer[32], lockmsg[64];
     char pass_hash[65], salt[17];
@@ -37,6 +38,7 @@ static void cfg_defaults(void) {
     cfg.notif_rem = cfg.notif_cal = cfg.notif_clock = cfg.notif_sys = 1;
     cfg.show_spot = cfg.show_cc = cfg.show_input = cfg.show_date = 1;
     cfg.spot_apps = cfg.spot_files = cfg.spot_settings = cfg.spot_calc = 1;
+    cfg.kayit = cfg.saat_oto = 1;
     cfg.ses = 60; cfg.tekrar = cfg.gecikme = 1;
     scpy(cfg.user, u"Kullanıcı", 32);
     scpy(cfg.computer, u"TALA", 32);
@@ -50,7 +52,41 @@ static const u32 ACCENTS[8][2] = { /* acik, koyu */
     {0x007AFF, 0x0A84FF}, {0xAF52DE, 0xBF5AF2}, {0xFF2D55, 0xFF375F}, {0xFF3B30, 0xFF453A},
     {0xFF9500, 0xFF9F0A}, {0xFFC400, 0xFFD60A}, {0x34C759, 0x30D158}, {0x8E8E93, 0x8E8E93}};
 
+/* dil paketi: \TALA\SYS\DIL\xx.TLD */
+static int dil_yukle(DilPaket *p, const char *kod, u32 taban) {
+    CH y[64] = u"\\TALA\\SYS\\DIL\\", k[8];
+    u64 boy = 0;
+    sfrom(k, kod, 8);
+    scat(y, k, 64);
+    scat(y, u".TLD", 64);
+    if (p->b) { xfree((void *)p->b); p->b = NULL; }
+    if (!fs_stat(y, &boy, NULL, NULL) || boy < sizeof(DilBas) || boy > 64u << 20) return 0;
+    u8 *b = xalloc(boy);
+    if (!b) return 0;
+    const DilBas *h = (const DilBas *)b;
+    u64 s = sizeof *h, harf, sek;
+    if (fs_read(y, b, (int)boy) != (int)boy || h->imza != 0x314C4454u || h->nyazi != F_COUNT || h->nsekil > 0x1000) { xfree(b); return 0; }
+    harf = s + (u64)h->nmetin * sizeof(DilMetin);
+    sek = (harf + (u64)h->nharf * 2 + 3) & ~3ull;
+    if (sek + (u64)h->nyazi * h->nsekil * sizeof(Glyph) > boy) { xfree(b); return 0; }
+    p->m = (const DilMetin *)(b + s);
+    p->harf = (const CH *)(b + harf);
+    p->sekil = b + sek;
+    p->pix = p->sekil + (u64)h->nyazi * h->nsekil * sizeof(Glyph);
+    p->taban = taban;
+    p->b = h;
+    return 1;
+}
+static void dil_uygula(void) {
+    static int ad_bakildi, yuklu = -1;
+    if (!ad_bakildi) { ad_bakildi = 1; dil_yukle(&dil_ad, "ADLAR", 0xF000); }
+    if (cfg.dil == yuklu) return;
+    dil = 0;
+    if (cfg.dil > 1) dil_yukle(&dil_p, DILLER[cfg.dil].kod, 0xE000);
+    dil = yuklu = cfg.dil;
+}
 static void theme_apply(void) {
+    if (yazi_tipleri) dil_uygula();
     int tr = cfg.reduce_transp;
     if (cfg.dark) {
         T.bg = RGB(0x1E1E1E); T.bg2 = RGB(0x1C1C1E); T.sidebar = RGBA(0x2C2C2E, tr ? 255 : 196);

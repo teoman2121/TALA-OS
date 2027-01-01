@@ -153,7 +153,7 @@ static void finder_close(Win *w) {
 }
 static void date_short(CH *d, int cap, TIME t) {
     TIME l = time_shift(t, cfg.tz);
-    fmt(d, cap, u"%d %s %d %02d:%02d", l.day, MONTHS_S[(l.month + 11) % 12], l.year, l.hour, l.minute);
+    fmt(d, cap, u"%d %s %d %02d:%02d", l.day, AY_K((l.month + 11) % 12), l.year, l.hour, l.minute);
 }
 static void finder_draw(Win *wn, int w, int h) {
     Finder *f = wn->st;
@@ -719,7 +719,7 @@ static void notes_draw(Win *w, int wd, int h) {
     if (s->sel >= 0) {
         CH d[64];
         TIME t = time_shift(s->when[s->sel], cfg.tz);
-        fmt(d, 64, u"%d %s %d %02d:%02d", t.day, MONTHS[(t.month + 11) % 12], t.year, t.hour, t.minute);
+        fmt(d, 64, u"%d %s %d %02d:%02d", t.day, AY((t.month + 11) % 12), t.year, t.hour, t.minute);
         text_c(FT(F_R11), sb + (wd - sb) / 2, top + 10, d, T.text3);
         hit(sb + 1, top, wd - sb, h - top, 12, 0);
         ed_draw(&s->ed, sb + 28, top + 36, wd - sb - 52, h - top - 48, F_R14, T.text, focused && !s->focus_search);

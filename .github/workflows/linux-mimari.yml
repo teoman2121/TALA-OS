@@ -131,7 +131,7 @@ jobs:
         run: |
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates curl git python3 cpio squashfs-tools dosfstools mtools xorriso \
-            zstd fdisk qemu-utils ipxe-qemu e2fsprogs ${{ inputs.paket }} > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
+            zstd fdisk qemu-utils ipxe-qemu e2fsprogs python3-pil python3-babel libraqm0 fonts-noto-core fonts-noto-cjk ${{ inputs.paket }} > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
       - name: ISO
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -139,6 +139,7 @@ jobs:
           mkdir -p out
           [ ! -d gelen/oyun-${{ inputs.deb }} ] || mv gelen/oyun-${{ inputs.deb }} gelen/oyun
           chmod +x gelen/yapim-${{ inputs.deb }}/*
+          python3 ci/dil-paket.py assets/ASSETS.BIN dil-paket
           python3 magaza/uret.py katalog
           DAGITIM=${{ inputs.dagitim }} ARCH=${{ inputs.arch }} KATALOG=katalog/katalog-${{ inputs.kat }}.tsv ci/linux-katman.sh gelen/yapim-${{ inputs.deb }} gelen/taban-${{ inputs.deb }} lx
           ci/derle.sh ${{ inputs.m }} tala.efi
@@ -146,7 +147,7 @@ jobs:
           case ${{ inputs.ad }} in x86_64|arm64) ci/iso.sh ${{ inputs.m }} tala.efi out/TALA-OS-${{ inputs.ad }}.vdi lx ;; esac
           # deneme surumu: ayni dosyalar, seri kapiya gunluk
           cp -r lx lx-deneme
-          echo "console=tty0 console=${{ inputs.seri }},115200 loglevel=4 vt.global_cursor_default=0 systemd.journald.forward_to_console=1 systemd.journald.max_level_console=notice" > lx-deneme/KOMUT.TXT
+          echo "console=tty0 console=${{ inputs.seri }},115200 loglevel=4 vt.global_cursor_default=0 systemd.journald.forward_to_console=1 systemd.journald.max_level_console=notice tala.deneme" > lx-deneme/KOMUT.TXT
           ci/iso.sh ${{ inputs.m }} tala.efi deneme.iso lx-deneme
       - uses: actions/upload-artifact@v4
         with: { name: "iso-${{ inputs.ad }}", path: "out/*.iso", compression-level: 0, retention-days: 3 }

@@ -250,11 +250,15 @@ static int sicmp(const CH *a, const CH *b) {
     return (int)fold(*a) - (int)fold(*b);
 }
 
-/* kucuk printf: %s (UTF-16), %a (ASCII), %d, %u (u64), %02d, %c */
+#include "dil.h"
+
+/* kucuk printf; bicim cevrilmis bir arayuz metniyse %s ile gelen parcalar da cevrilir. %s (UTF-16), %a (ASCII), %d, %u (u64), %02d, %c */
 static void fmt(CH *out, int cap, const CH *f, ...) {
     __builtin_va_list ap;
     __builtin_va_start(ap, f);
     int k = 0;
+    const CH *cf = cev_(f);
+    if (cf) f = cf;
 #define PUT(c) do { if (k < cap - 1) out[k++] = (c); } while (0)
     while (*f) {
         if (*f != u'%') { PUT(*f); f++; continue; }
@@ -265,6 +269,7 @@ static void fmt(CH *out, int cap, const CH *f, ...) {
         CH spec = *f++;
         if (spec == u's') {
             const CH *s = __builtin_va_arg(ap, const CH *);
+            if (cf) s = cev(s);
             while (s && *s) PUT(*s++);
         } else if (spec == u'a') {
             const char *s = __builtin_va_arg(ap, const char *);

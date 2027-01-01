@@ -5,7 +5,7 @@ locales ca-certificates curl tzdata iproute2 iputils-ping fdisk e2fsprogs util-l
 # masaustu (wlroots) ve X11 uygulamalari
 libwlroots-0.18 xwayland xkb-data libgdk-pixbuf-2.0-0 librsvg2-common libxcb-icccm4 libxcb-ewmh2
 # tarayici
-firefox-esr firefox-esr-l10n-tr libpci3 libavcodec61
+firefox-esr firefox-esr-l10n-tr firefox-esr-l10n-de firefox-esr-l10n-fr firefox-esr-l10n-es-es firefox-esr-l10n-it firefox-esr-l10n-pt-br firefox-esr-l10n-nl firefox-esr-l10n-pl firefox-esr-l10n-ru firefox-esr-l10n-uk firefox-esr-l10n-el firefox-esr-l10n-ar firefox-esr-l10n-fa firefox-esr-l10n-hi-in firefox-esr-l10n-zh-cn firefox-esr-l10n-ja firefox-esr-l10n-ko firefox-esr-l10n-id firefox-esr-l10n-vi firefox-esr-l10n-az libpci3 libavcodec61
 # gorunum: tema ayarlari, yazi tipleri (Latin, CJK, emoji)
 gsettings-desktop-schemas dconf-gsettings-backend libglib2.0-bin adwaita-icon-theme
 fonts-inter fonts-dejavu-core fonts-liberation fonts-noto-color-emoji fonts-droid-fallback

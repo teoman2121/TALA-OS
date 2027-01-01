@@ -58,8 +58,8 @@ static void sym(const char *alias, int pt, int cx, int cy, u32 c) {
 }
 
 static void logo(int size, int cx, int cy, u32 c) {
-    int s = size <= 16 ? 16 : size <= 96 ? 96 : 160;
-    const AEntry *e = asset(s == 16 ? "logo.16" : s == 96 ? "logo.96" : "logo.160");
+    int s = size <= 16 ? 16 : size <= 34 ? 34 : size <= 96 ? 96 : 160;
+    const AEntry *e = asset(s == 16 ? "logo.16" : s == 34 ? "logo.34" : s == 96 ? "logo.96" : "logo.160");
     if (e) mask(cx - e->w / 2, cy - e->h / 2, apack + e->off, e->w, e->h, c);
 }
 

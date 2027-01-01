@@ -434,7 +434,14 @@ typedef struct { u16 cp, adv; i16 xoff, yoff; u16 w, h; u32 off; } Glyph;
 typedef struct { u16 px, ascent, descent, lineh, n, pad; } FontHdr;
 typedef struct { const FontHdr *h; const Glyph *g; const u8 *pix; u16 map[0x180]; } Font;
 
+static Font *yazi_tipleri;      /* assets.h: FNT; dil paketinde ayni sirayla */
+static const Glyph *dil_sekil(const DilPaket *p, const Font *f, u32 i) {
+    return (const Glyph *)p->sekil + (u64)(f - yazi_tipleri) * p->b->nsekil + i;
+}
+static const DilPaket *dil_paketi(CH c) { return c >= 0xF000 && c < 0xF900 ? &dil_ad : c >= 0xE000 && c < 0xF000 ? &dil_p : NULL; }
 static const Glyph *glyph(const Font *f, CH c) {
+    const DilPaket *p = dil_paketi(c);
+    if (p && p->b && c - p->taban < p->b->nsekil) return dil_sekil(p, f, c - p->taban);
     if (c < 0x180 && f->map[c]) return &f->g[f->map[c] - 1];
     for (int i = 0; i < f->h->n; i++)
         if (f->g[i].cp == c) return &f->g[i];
@@ -446,7 +453,7 @@ static int textwn(const Font *f, const CH *s, int n) {
     for (int i = 0; i < n && s[i]; i++) w += chw64(f, s[i]);
     return (w + 32) >> 6;
 }
-static int textw(const Font *f, const CH *s) { return textwn(f, s, 1 << 30); }
+static int textw(const Font *f, const CH *s) { return textwn(f, cev(s), 1 << 30); }
 static int lineh(const Font *f) { return f->h->lineh; }
 
 /* (x, y): satirin sol ust kosesi; donus: kalem x */
@@ -454,16 +461,20 @@ static int textn(const Font *f, int x, int y, const CH *s, int n, u32 c) {
     int pen = x * 64;
     for (int i = 0; i < n && s[i]; i++) {
         const Glyph *g = glyph(f, s[i]);
-        if (g->w) mask(((pen + 32) >> 6) + g->xoff, y + g->yoff, f->pix + g->off, g->w, g->h, c);
+        if (g->w) {
+            const DilPaket *p = dil_paketi(s[i]);
+            mask(((pen + 32) >> 6) + g->xoff, y + g->yoff, (p && p->b ? p->pix : f->pix) + g->off, g->w, g->h, c);
+        }
         pen += g->adv;
     }
     return (pen + 32) >> 6;
 }
-static int text(const Font *f, int x, int y, const CH *s, u32 c) { return textn(f, x, y, s, 1 << 30, c); }
+static int text(const Font *f, int x, int y, const CH *s, u32 c) { return textn(f, x, y, cev(s), 1 << 30, c); }
 static void text_c(const Font *f, int cx, int y, const CH *s, u32 c) { text(f, cx - textw(f, s) / 2, y, s, c); }
 static void text_r(const Font *f, int rx, int y, const CH *s, u32 c) { text(f, rx - textw(f, s), y, s, c); }
 /* sigmayan metni "…" ile keser */
 static int text_fit(const Font *f, int x, int y, int maxw, const CH *s, u32 c) {
+    s = cev(s);
     if (textw(f, s) <= maxw) return text(f, x, y, s, c);
     static const CH dots[] = u"…";
     int dw = textw(f, dots), w = 0, n = 0;

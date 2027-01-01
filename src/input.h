@@ -449,6 +449,7 @@ static void desktop_menu(int x, int y, int on_item) {
 static void on_move(void) {
     int x = mouse_x, y = mouse_y;
     hot_corner_check();
+    if (locked == 1 && kur_acik) kur_fare();
     if (asleep || locked || saver_on) return;
     if (drag.kind == 1) {
         Win *w = &wins[drag.win];
@@ -530,7 +531,8 @@ static void on_down(int button) {
     if (asleep) { wake(); return; }
     if (saver_on) { saver_stop(); return; }
     if (locked) {
-        if (locked == 1 && !cfg.pass_hash[0]) unlock_try();
+        if (locked == 1 && kur_acik) kur_tikla();
+        else if (locked == 1 && !cfg.pass_hash[0]) unlock_try();
         return;
     }
     if (panel_live(&alertp)) {
@@ -786,6 +788,7 @@ static void on_key(const Key *k) {
     if (saver_on) { saver_stop(); return; }
     if (locked) {
         if (locked != 1) return;
+        if (kur_acik) { kur_tus(k); return; }
         if (!cfg.pass_hash[0]) { unlock_try(); return; }
         if (k->ch == 13) unlock_try();
         else if (k->scan == 0x17) ed_set(&lock_ed, u"");

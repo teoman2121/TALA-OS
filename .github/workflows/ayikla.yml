@@ -1,27 +1,68 @@
-# gecici: ISO bir bellege yazilinca sonundaki bos alan kullanici dosyalarina ayriliyor mu
+# gecici: dil paketlerini uretir, kurulum ekranindaki gibi gosterir
 name: Ayikla
 on:
   push:
     branches: [linux-katmani]
-    paths: [".github/workflows/ayikla.yml"]
-permissions: { contents: read }
+    paths: [".github/workflows/ayikla.yml", "ci/dil-paket.py", "tools/dil/**"]
+permissions: { contents: write }
 jobs:
-  usb:
+  dil:
     runs-on: ubuntu-24.04
+    container: { image: "debian:trixie" }
+    env: { GH_TOKEN: "${{ github.token }}" }
     steps:
+      - run: apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git ca-certificates curl python3-pil python3-babel libraqm0 fonts-noto-core fonts-noto-cjk zstd > /dev/null 2>&1
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq; sudo NEEDRESTART_MODE=l apt-get install -y -qq xorriso mtools dosfstools qemu-utils > /dev/null
-      - shell: bash
+      - run: time python3 ci/dil-paket.py assets/ASSETS.BIN dil-paket; du -sh dil-paket; tar -c dil-paket | zstd -19 -T0 | wc -c
+      - shell: python3 {0}
         run: |
-          set +e
-          mkdir lx; for f in CEKIRDEK INITRD TALA.SQFS; do head -c 20000000 /dev/urandom > lx/$f; done; head -c 400000000 /dev/urandom > lx/KOK.SQFS; echo x > lx/KIMLIK
-          cp lx/INITRD tala.efi; bash ci/iso.sh x86_64 tala.efi a.iso lx > /dev/null 2>&1; ls -l a.iso
-          truncate -s $(( ($(stat -c %s a.iso) + (4 << 30)) / 512 * 512 )) a.iso
-          L=$(sudo losetup -fP --show a.iso); sudo fdisk -l $L; ls ${L}*
-          for p in ${L}p1 ${L}p2 ${L}p3 $L; do echo "$p: $(sudo blkid -p -o value -s TYPE $p)"; done
-          # acilis betigindeki sira: once bolumler, sonra disk; ISO dosya sistemi bagliyken
-          mkdir m; for p in ${L}p* $L; do sudo mount -t iso9660 -o ro $p m 2> /dev/null && [ -f m/TALA/LINUX/KOK.SQFS ] && { echo "ortam: $p"; o=$p; break; }; done
-          sudo sh -x linux/katman/usr/lib/tala/yonet disk-ayir $o; echo "sonuc $?"
-          sudo sfdisk -l $L; sudo blkid ${L}p*
-          cmp m/TALA/LINUX/KOK.SQFS lx/KOK.SQFS && echo "ISO icerigi saglam"
-          sudo sh linux/katman/usr/lib/tala/yonet disk-ayir $o; echo "ikinci acilis $?"; sudo sfdisk -l $L | grep -c "^/dev/loop"
+          import struct, sys, pathlib
+          from PIL import Image
+          sys.path.insert(0, "ci")
+          d = {}
+          import importlib.util
+          s = importlib.util.spec_from_file_location("dp", "ci/dil-paket.py"); dp = importlib.util.module_from_spec(s); s.loader.exec_module(dp)
+          a = open("assets/ASSETS.BIN", "rb").read()
+          # ana yazi tipi: sekiller
+          import re
+          m = re.search(r"typedef struct \{([^}]*)\} AEntry;", open("src/assets.h").read()); boy, yer, n = dp.aentry(re.sub(r"\s+", " ", m.group(1)))
+          ana = {}
+          for i in range(struct.unpack_from("<I", a, 4)[0]):
+              e = a[8 + i * boy:8 + (i + 1) * boy]; ad = e[:n].split(b"\0")[0].decode()
+              if ad.startswith("f."):
+                  o = struct.unpack_from("<I", e, yer["off"])[0]; h = struct.unpack_from("<6H", a, o)
+                  ana[ad[2:]] = (h, {struct.unpack_from("<HHhhHHI", a, o + 12 + 16 * j)[0]: struct.unpack_from("<HHhhHHI", a, o + 12 + 16 * j) for j in range(h[4])}, a, o + 12 + 16 * h[4])
+          class P:
+              def __init__(s, y):
+                  b = s.b = open(y, "rb").read(); _, nm, nh, ny, s.ns = struct.unpack_from("<5I", b)
+                  s.m = dict(struct.unpack_from("<II", b, 20 + 8 * i) for i in range(nm)); s.h = 20 + 8 * nm; s.g = (s.h + 2 * nh + 3) & ~3; s.p = s.g + ny * s.ns * 16
+              def al(s, t):
+                  o = s.h + 2 * s.m[dp.ozet(t)]; r = []
+                  while True:
+                      c, = struct.unpack_from("<H", s.b, o); o += 2
+                      if not c: return r
+                      r.append(c)
+          im = Image.new("L", (1900, 1500), 255)
+          def ciz(x, y, font, kod, p):
+              h, g, b, t = ana[font]; pen = x * 64
+              for c in kod:
+                  if c >= 0xE000:
+                      taban = 0xF000 if c >= 0xF000 else 0xE000
+                      k = struct.unpack_from("<HHhhHHI", p.b, p.g + (dp.AD.index(font) * p.ns + c - taban) * 16); kay, pt = p.b, p.p
+                  else: k = g.get(c) or g[63]; kay, pt = b, t
+                  if k[4]:
+                      q = Image.frombytes("L", (k[4], k[5]), kay[pt + k[6]:pt + k[6] + k[4] * k[5]])
+                      im.paste(0, (((pen + 32) >> 6) + k[2], y + k[3]), q)
+                  pen += k[1]
+          pak = P("dil-paket/ADLAR.TLD"); kodlar = re.findall(r'\{"(\w\w)", u"([^"]+)"\}', open("src/dil.h", encoding="utf-8").read())
+          y = 10
+          for i, (k, ad) in enumerate(kodlar):
+              ciz(10, y, "r13", pak.al(ad), pak)
+              if k not in ("tr", "en"):
+                  p = P(f"dil-paket/{k}.TLD")
+                  ciz(130, y - 4, "b22", p.al("Dilinizi seçin"), p); ciz(520, y, "r13", p.al("Gizlilik ve Güvenlik"), p); ciz(800, y, "m13", p.al("Cuma"), p); ciz(900, y, "s15", p.al("ay:1"), p)
+                  ciz(980, y, "r13", p.al("%s Hakkında"), p); ciz(1180, y, "r13", p.al("Sunucuya ulaşılamadı. İnternet bağlantınızı denetleyin."), p)
+                  ciz(130, y + 32, "r11", p.al("Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz. Şu anda bulut eşzamanlaması yoktur."), p)
+              y += 70
+          pathlib.Path("goruntuler").mkdir(); im.save("goruntuler/dil.png")
+      - run: ci/goruntu-gonder.sh goruntuler ekran-linux paket-

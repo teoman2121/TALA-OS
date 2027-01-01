@@ -11,7 +11,7 @@ static int uyg_uyuyor(int a, const CH *q) {
         {APP_ACTIVITY, u"etkinlik monitörü, sistem izleyici, task manager"}, {APP_BROWSER, u"firefox, internet, web, safari, chrome"},
         {APP_STORE, u"app store, program yükle"}, {APP_TERMINAL, u"konsol, komut satırı"}, {APP_FINDER, u"dosya yöneticisi, gezgin"},
         {APP_SETTINGS, u"denetim masası, tercihler"}, {APP_TEXTEDIT, u"not defteri, belge"}, {APP_FREEFORM, u"çizim, resim yap"}};
-    if (scontains(APPS[a].name, q)) return 1;
+    if (ad_uyar(APPS[a].name, q)) return 1;
     for (u64 i = 0; i < sizeof OBUR / sizeof *OBUR; i++)
         if (OBUR[i].app == a && slen(q) > 2 && scontains(OBUR[i].ad, q)) return 1;
     return 0;
@@ -148,7 +148,8 @@ static const struct { const CH *k; int *v; int lo, hi; } KEYS[] = {
     {u"mdate", &cfg.show_date, 0, 1}, {u"sapps", &cfg.spot_apps, 0, 1}, {u"sfiles", &cfg.spot_files, 0, 1},
     {u"ssettings", &cfg.spot_settings, 0, 1}, {u"scalc", &cfg.spot_calc, 0, 1}, {u"shuffle", &cfg.shuffle, 0, 1440},
     {u"lockdown", &cfg.lockdown, 0, 1}, {u"login", &cfg.login_mask, 0, 0xFFFFF}, {u"ses", &cfg.ses, 0, 100},
-    {u"tekrar", &cfg.tekrar, 0, 2}, {u"gecikme", &cfg.gecikme, 0, 2}};
+    {u"tekrar", &cfg.tekrar, 0, 2}, {u"gecikme", &cfg.gecikme, 0, 2},
+    {u"dil", &cfg.dil, 0, NDIL - 1}, {u"kurulum", &cfg.kurulum, 0, 1}, {u"kayit", &cfg.kayit, 0, 1}, {u"saatoto", &cfg.saat_oto, 0, 1}};
 #define NKEYS ((int)(sizeof KEYS / sizeof KEYS[0]))
 static u64 save_at;
 static void ascii_of(char *out, const CH *in, int cap) {

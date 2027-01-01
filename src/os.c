@@ -20,6 +20,7 @@
 #include "settings.h"
 #include "chess.h"
 #include "apps.h"
+#include "kurulum.h"
 #include "input.h"
 #ifdef TALA_LINUX
 #include "linux/dis.h"
@@ -368,6 +369,7 @@ static int animate(u64 t) {
         dirty_all();
         busy = 1;
     }
+    if (locked == 1 && kur_acik && kur_ui.animating) { lock_redraw = 1; busy = 1; }
     if (lock_shake) {
         if ((i64)(t - lock_shake) > 420000) lock_shake = 0;
         lock_redraw = 1;
@@ -490,7 +492,7 @@ static void periodic(u64 t) {
         if (spot.open) spot.redraw = 1;
         if (alertp.open && al.has_field) alertp.redraw = 1;
         if (lp_open && lp_query[0]) dirty_all();
-        if (locked == 1 && cfg.pass_hash[0]) lock_redraw = 1;
+        if (locked == 1 && (cfg.pass_hash[0] || (kur_acik && kur_ui.has_caret))) lock_redraw = 1;
     }
     if (mouse_btn == 0 && drag.kind) drag.kind = 0;
     for (int i = 0; i < MAXWIN; i++)
@@ -542,6 +544,9 @@ STATUS efi_main(HANDLE image, SYSTAB *st) {
         con->Out(con, (CH *)u"\r\nTALA-OS: \\TALA\\SYS\\ASSETS.BIN okunamadi.\r\n");
         for (;;) BS->Stall(1000000);
     }
+    yazi_tipleri = fnt;
+    dil_uygula();
+    DIS(k_dil(DILLER[cfg.dil].kod);)
 #ifndef TALA_LINUX
     boot_draw(1);
     linux_baslat(image);
@@ -580,6 +585,7 @@ STATUS efi_main(HANDLE image, SYSTAB *st) {
     boot_to(0.8f, 200);
 
     first_run_files();
+    if (had_settings && !cfg.kurulum && cfg.pass_hash[0]) cfg.kurulum = 1; /* eski surumden gelen, parolasi olan kurulum: kilit ekrani atlanmasin */
     if (!had_settings) {
         welcome_file();
         settings_save();
@@ -607,6 +613,7 @@ STATUS efi_main(HANDLE image, SYSTAB *st) {
     /* acilis ekranindan kilit ekranina capraz gecis */
     locked = 1;
     lock_t = 1;
+    if (!cfg.kurulum) kurulum_ac(0);
     render_lock();
     u32 *splash = xalloc(bytes);
     if (splash) memcpy(splash, back.px, (u64)W * H * 4);
