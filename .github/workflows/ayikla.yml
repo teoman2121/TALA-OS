@@ -1,0 +1,44 @@
+# gecici: i686 acilisinda sifirlanmanin nedeni
+name: Ayikla
+on:
+  push:
+    branches: [linux-katmani]
+    paths: [".github/workflows/ayikla.yml"]
+permissions: { contents: read, actions: read }
+jobs:
+  i686:
+    runs-on: ubuntu-24.04
+    container: { image: "debian:trixie", options: "--privileged" }
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4, 5, 6, 7, 8] } }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: deneme-i686, run-id: 53141322890, github-token: "${{ github.token }}" }
+      - run: apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends python3 mtools xorriso qemu-system-x86 ovmf-ia32 > /dev/null 2>&1
+      - shell: python3 {0}
+        run: |
+          import subprocess as s, os, time, shutil, re, collections, glob
+          print([l for l in open("/proc/cpuinfo") if l.startswith(("model name", "stepping", "model\t"))][:3])
+          for f in glob.glob("/sys/devices/system/cpu/vulnerabilities/*"): print(os.path.basename(f), open(f).read().strip())
+          s.run("xorriso -osirrox on -indev deneme.iso -report_el_torito plain 2>/dev/null; xorriso -osirrox on -indev deneme.iso -extract_boot_images boyle >/dev/null 2>&1; ls -la boyle", shell=True)
+          for f in sorted(glob.glob("boyle/*")):
+              if s.run(["mcopy", "-n", "-i", f, "::/TALA/LINUX/CEKIRDEK", "::/TALA/LINUX/INITRD", "."], capture_output=True).returncode == 0: print("cekirdek:", f); break
+          temel = "console=ttyS0,115200 ignore_loglevel systemd.journald.forward_to_console=0 drm_kms_helper.fbdev_emulation=0 efi=noruntime tala.deneme"
+          SEC = {"temel": "", "its=off": " indirect_target_selection=off", "mitigations=off": " mitigations=off", "udev1": " udev.children_max=1"}
+          def baslat(ad, ek, i):
+              v = f"/tmp/v{ad}{i}"; shutil.copy("/usr/share/OVMF/OVMF32_VARS_4M.fd", v); g = f"/tmp/g-{ad}-{i}".replace("=", "")
+              return s.Popen(["qemu-system-i386", "-machine", "q35,smm=on,accel=kvm", "-cpu", "max", "-global", "driver=cfi.pflash01,property=secure,value=on",
+                "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF32_CODE_4M.secboot.fd", "-drive", f"if=pflash,format=raw,file={v}",
+                "-m", "2048", "-smp", "4", "-display", "none", "-no-reboot", "-nic", "user,model=virtio-net-pci", "-serial", f"file:{g}", "-vga", "none", "-device", "virtio-gpu-pci",
+                "-device", "qemu-xhci", "-device", "usb-kbd", "-device", "usb-tablet", "-drive", "if=none,id=o,format=raw,readonly=on,file=deneme.iso", "-device", "virtio-scsi-pci", "-device", "scsi-cd,drive=o",
+                "-kernel", "CEKIRDEK", "-initrd", "INITRD", "-append", temel + ek]), g
+          for ad, ek in SEC.items():
+              son = collections.Counter()
+              for tur in range(2):
+                  p = [baslat(ad, ek, tur * 10 + i) for i in range(3)]; time.sleep(32)
+                  for q, g in p:
+                      oldu = q.poll() is not None; t = open(g, errors="replace").read(); hazir = "graphical.target" in t or "Graphical" in t or "tala.service" in t
+                      son["SIFIRLANDI" if oldu else "acildi" if hazir else "bekliyor"] += 1
+                      if oldu and son["SIFIRLANDI"] <= 2: print("---", ad, "son satirlar"); print("\n".join(re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", l)[:170] for l in t.splitlines()[-9:]))
+                      q.kill()
+              print("SONUC", ad, dict(son), flush=True)
