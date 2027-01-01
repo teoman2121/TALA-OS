@@ -16,7 +16,7 @@ jobs:
       - shell: bash
         run: |
           grep -m1 'model name' /proc/cpuinfo; ls /usr/share/OVMF
-          xorriso -osirrox on -indev iso/TALA-OS-i686.iso -extract /TALA/LINUX/CEKIRDEK k -extract /TALA/LINUX/INITRD i 2> /dev/null
+          set +e; xorriso -osirrox on -indev iso/TALA-OS-i686.iso -extract /TALA/LINUX/CEKIRDEK k -extract /TALA/LINUX/INITRD i 2> /dev/null
           ac() { # $1: ad, $2: islemci, $3: ek komut satiri
             cp /usr/share/OVMF/OVMF32_VARS_4M.fd v-$1
             timeout 32 qemu-system-i386 -machine q35,smm=on,accel=kvm -cpu $2 -global driver=cfi.pflash01,property=secure,value=on \
@@ -26,10 +26,9 @@ jobs:
               -append "console=ttyS0,115200 ignore_loglevel initcall_debug efi=noruntime drm_kms_helper.fbdev_emulation=0 $3" > q-$1 2>&1
             r=$?; [ $r = 124 ] && echo "$1 acildi" || { echo "$1 COKTU ($r)"; tr -d '\r' < s-$1 | grep -vE 'returned 0|probe of' | tail -12 | cut -c1-200; }
           }
-          kripto=aesni_intel,cryptd,crypto_simd,ghash_clmulni_intel,crc32_pclmul,crct10dif_pclmul,sha512_ssse3,sha256_ssse3,sha1_ssse3,crc32c_intel
-          ac duz max '' & ac fare max modprobe.blacklist=psmouse & wait
-          ac kripto max modprobe.blacklist=$kripto & ac ekran max modprobe.blacklist=virtio_gpu & wait
-          ac frekans max modprobe.blacklist=acpi_cpufreq,pcc_cpufreq,i2c_i801,lpc_ich,iTCO_wdt & ac nehalem Nehalem '' & wait
-          ac tek max maxcpus=1 & ac epyc EPYC '' & wait
-          ac hepsi max modprobe.blacklist=psmouse,$kripto,acpi_cpufreq,pcc_cpufreq,i2c_i801,lpc_ich,iTCO_wdt & ac noxsave max noxsave & wait
-          echo "== son satirlar"; tr -d '\r' < s-duz | tail -40 | cut -c1-200
+          set +e
+          for t in 1 2 3; do
+            ac exps-$t max psmouse.proto=exps & ac exps-b$t max psmouse.proto=exps & wait
+            ac duz-$t max '' & ac yok-$t max modprobe.blacklist=psmouse & wait
+          done
+          grep -iE 'psmouse|mouse as|PS/2' s-exps-1 | cut -c1-160 | tail -8
