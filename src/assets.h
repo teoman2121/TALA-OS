@@ -13,12 +13,12 @@ static const AEntry *asset(const char *name) {
 enum {
     IC_FINDER, IC_APPS, IC_NOTES, IC_CALC, IC_REMINDERS, IC_CLOCK, IC_PHOTOS, IC_PREVIEW, IC_TEXTEDIT, IC_FREEFORM,
     IC_CHESS, IC_STICKIES, IC_ACTIVITY, IC_TERMINAL, IC_SETTINGS, IC_FOLDER, IC_DOC, IC_IMGDOC, IC_EXEC, IC_DISK,
-    IC_TRASH, IC_TRASHFULL, IC_COMPUTER, IC_USER, IC_CAUTION, IC_BROWSER, IC_APPIMAGE, IC_STORE, IC_WINEXE, IC_COUNT
+    IC_TRASH, IC_TRASHFULL, IC_COMPUTER, IC_USER, IC_CAUTION, IC_BROWSER, IC_APPIMAGE, IC_STORE, IC_WINEXE, IC_DESTEK, IC_COUNT
 };
 static const char *IC_NAMES[IC_COUNT] = {
     "finder", "apps", "notes", "calc", "reminders", "clock", "photos", "preview", "textedit", "freeform",
     "chess", "stickies", "activity", "terminal", "settings", "folder", "doc", "imgdoc", "exec", "disk",
-    "trash", "trashfull", "computer", "user", "caution", "browser", "appimage", "store", "winexe"};
+    "trash", "trashfull", "computer", "user", "caution", "browser", "appimage", "store", "winexe", "destek"};
 static const int MIPS[4] = {128, 64, 32, 18};
 static const u32 *icon_px[IC_COUNT][4];
 

@@ -19,6 +19,7 @@
 #include "apps_tools.h"
 #include "settings.h"
 #include "chess.h"
+#include "destek.h"
 #include "apps.h"
 #include "kurulum.h"
 #include "input.h"

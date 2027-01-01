@@ -670,6 +670,7 @@ static void dis_bitti(int no, int kod) {
     }
     if (no >= 3000) { mg_bitti(no, kod); return; }
     if (no == NO_DISKLER || no == NO_DISK) { disk_bitti(no, kod); return; }
+    if (no >= NO_DESTEK_MOD && no < NO_DESTEK_SON) { destek_bitti(no, kod); return; }
     if (no >= NO_HESAP_CIHAZ && no < NO_HESAP_SON) { hesap_bitti(no, kod); return; }
     if (no >= NO_AYAR && no < NO_AYAR_SON) { ayar_bitti(no, kod); return; }
     if (no < 0 || no >= APP_MAX || !acilan[no].t || acilan[no].pencere) return;

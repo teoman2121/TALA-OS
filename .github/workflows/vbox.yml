@@ -2,10 +2,7 @@ name: VirtualBox
 
 # x86_64 ve i686 ISO'larını gerçek VirtualBox'ta açar (üç ekran denetleyicisi, USB tablet ve PS/2 fare).
 # ARM64 sürümü Apple Silicon'da elle denenir: GitHub'ın makinelerinde ARM için VirtualBox çalışmaz.
-on:
-  push:
-    branches: [main]
-    paths: ["src/**", "assets/**", "tools/*.py", "ci/**", ".github/workflows/vbox.yml"]
+on: # yalnizca elle: bu denemeler artik linux.yml icinde
   workflow_dispatch:
 
 permissions:

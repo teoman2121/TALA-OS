@@ -192,7 +192,7 @@ Giriş Yap	サインイン
 Hesap Oluştur	アカウント作成
 E-posta	メール
 TALA Hesabı parolası (en az 8 karakter)	TALAアカウントのパスワード（8文字以上）
-Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz. Şu anda bulut eşzamanlaması yoktur.	アカウントは任意です。なくてもTALA-OSのすべての機能を使えます。あとでシステム設定からサインインできます。クラウド同期はまだありません。
+Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz.	アカウントは任意です。なくてもTALA-OSのすべての機能を使えます。あとでシステム設定からサインインできます。
 Bu bilgisayarı TALA'ya kaydet	このコンピュータをTALAに登録
 Bilgisayara bir numara verilir. Sunucumuzda yalnızca numara, kurulum tarihi, sürüm, işlemci türü ve dil şifrelenmiş olarak saklanır; giriş yaparsanız numara hesabınıza bağlanır.	コンピュータに番号が付きます。サーバには番号、設定日、バージョン、プロセッサの種類、言語だけを暗号化して保存します。サインインすると番号がアカウントに関連付けられます。
 Hoş geldiniz, %s	ようこそ、%s
@@ -220,3 +220,25 @@ Tarayıcıda Aç	ブラウザで開く
 Bölge	地域
 Açık Linux uygulamaları yeni dili yeniden açılınca kullanır.	開いているLinuxアプリは、開き直すと新しい言語になります。
 Makine kaydı	コンピュータの登録
+Bu bilgisayar TALA'ya kayıtlı.	このコンピュータはTALAに登録されています。
+Giriş için bu bilgisayarın kayıtlı olması ve dosyaların diskte saklanması gerekir.	サインインするには、コンピュータの登録とディスクへのファイル保存が必要です。
+Kayıtlı	登録済み
+Giriş yaparsanız dil ve görünüm gibi tercihleriniz hesabınıza kaydedilir; dosyalarınız eşitlenmez.	サインインすると、言語や外観などの設定がアカウントに保存されます。ファイルは同期されません。
+Tercihler	環境設定
+Hesabınıza kaydedildi	アカウントに保存済み
+Yeniden giriş yapın	もう一度サインイン
+Bekliyor	待機中
+Destek	サポート
+TALA-OS Destek	TALA-OS サポート
+Sohbet şu anda kapalı.	チャットは現在停止中です。
+Bize e-posta yazın, elle yanıtlayalım:	メールをお送りください。担当者が返信します：
+Adresi Kopyala	アドレスをコピー
+Yeniden Dene	再試行
+Merhaba! TALA-OS hakkında ne sormak istersiniz?	こんにちは。TALA-OSについて何を知りたいですか？
+Yanıt yazılıyor…	返信を作成中…
+Sorunuzu yazın	質問を入力
+Gönder	送信
+Sorular Google Gemini'ye gönderilir; kişisel bilgi yazmayın. Yanıtlar yanlış olabilir.	質問はGoogle Geminiに送信されます。個人情報は入力しないでください。回答は誤っている場合があります。
+Adres kopyalandı.	アドレスをコピーしました。
+Soru sınırı doldu, daha sonra deneyin.	質問の上限に達しました。後でお試しください。
+Yanıt alınamadı. support@tala-os.com.tr adresine yazabilirsiniz.	返信がありません。support@tala-os.com.tr までご連絡ください。

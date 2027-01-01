@@ -171,9 +171,14 @@ def uret(is_):
             sys.exit(f"{dil}.tsv:{n}: bicim isaretleri farkli")
         p.ekle(a, b, dil, ortak)
     y = YEREL.get(dil, dil)
+
+    def kisa_ay(i):  # kimi dilde kisa adin tek basina bicimi yoktur, yerine sayi gelir
+        a = get_month_names("abbreviated", "stand-alone", y)[i]
+        return a if not a[0].isdigit() or dil in ("zh", "ja", "ko") else get_month_names("abbreviated", "format", y)[i]
+
     for i in range(12):
         p.ekle(AYLAR[i], get_month_names("wide", "stand-alone", y)[i + 1], dil, ortak)
-        p.ekle(f"ay:{i + 1}", get_month_names("abbreviated", "stand-alone", y)[i + 1].rstrip("."), dil, ortak)
+        p.ekle(f"ay:{i + 1}", kisa_ay(i + 1).rstrip("."), dil, ortak)
     for i in range(7):
         p.ekle(GUNLER[i], get_day_names("wide", "stand-alone", y)[i], dil, ortak)
         p.ekle(f"gun:{i + 1}", get_day_names("abbreviated", "stand-alone", y)[i].rstrip("."), dil, ortak)

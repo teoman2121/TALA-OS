@@ -192,7 +192,7 @@ Giriş Yap	ورود
 Hesap Oluştur	ساخت حساب
 E-posta	رایانامه
 TALA Hesabı parolası (en az 8 karakter)	گذرواژهٔ حساب TALA (دست‌کم ۸ نویسه)
-Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz. Şu anda bulut eşzamanlaması yoktur.	حساب اختیاری است؛ TALA-OS بدون آن هم کامل کار می‌کند. بعداً می‌توانید از تنظیمات سیستم وارد شوید. هنوز همگام‌سازی ابری وجود ندارد.
+Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz.	حساب اختیاری است؛ TALA-OS بدون آن هم کامل کار می‌کند. بعداً می‌توانید از تنظیمات سیستم وارد شوید.
 Bu bilgisayarı TALA'ya kaydet	ثبت این رایانه در TALA
 Bilgisayara bir numara verilir. Sunucumuzda yalnızca numara, kurulum tarihi, sürüm, işlemci türü ve dil şifrelenmiş olarak saklanır; giriş yaparsanız numara hesabınıza bağlanır.	به رایانه یک شماره داده می‌شود. سرور ما فقط شماره، تاریخ راه‌اندازی، نسخه، نوع پردازنده و زبان را رمزنگاری‌شده نگه می‌دارد؛ اگر وارد شوید شماره به حساب شما وصل می‌شود.
 Hoş geldiniz, %s	خوش آمدید، %s
@@ -220,3 +220,25 @@ Tarayıcıda Aç	باز کردن در مرورگر
 Bölge	منطقه
 Açık Linux uygulamaları yeni dili yeniden açılınca kullanır.	برنامه‌های باز لینوکس پس از باز شدن دوباره از زبان جدید استفاده می‌کنند.
 Makine kaydı	ثبت رایانه
+Bu bilgisayar TALA'ya kayıtlı.	این رایانه در TALA ثبت شده است.
+Giriş için bu bilgisayarın kayıtlı olması ve dosyaların diskte saklanması gerekir.	برای ورود، رایانه باید ثبت شده و پرونده‌ها روی دیسک باشند.
+Kayıtlı	ثبت‌شده
+Giriş yaparsanız dil ve görünüm gibi tercihleriniz hesabınıza kaydedilir; dosyalarınız eşitlenmez.	اگر وارد شوید، ترجیحاتی مانند زبان و ظاهر در حساب شما ذخیره می‌شوند؛ پرونده‌ها همگام نمی‌شوند.
+Tercihler	ترجیحات
+Hesabınıza kaydedildi	در حساب شما ذخیره شد
+Yeniden giriş yapın	دوباره وارد شوید
+Bekliyor	در انتظار
+Destek	پشتیبانی
+TALA-OS Destek	پشتیبانی TALA-OS
+Sohbet şu anda kapalı.	گفتگو اکنون بسته است.
+Bize e-posta yazın, elle yanıtlayalım:	به ما ایمیل بزنید تا شخصاً پاسخ دهیم:
+Adresi Kopyala	کپی نشانی
+Yeniden Dene	تلاش دوباره
+Merhaba! TALA-OS hakkında ne sormak istersiniz?	سلام! درباره TALA-OS چه می‌خواهید بپرسید؟
+Yanıt yazılıyor…	در حال نوشتن پاسخ…
+Sorunuzu yazın	پرسش خود را بنویسید
+Gönder	ارسال
+Sorular Google Gemini'ye gönderilir; kişisel bilgi yazmayın. Yanıtlar yanlış olabilir.	پرسش‌ها به Google Gemini فرستاده می‌شوند؛ اطلاعات شخصی ننویسید. پاسخ‌ها ممکن است نادرست باشند.
+Adres kopyalandı.	نشانی کپی شد.
+Soru sınırı doldu, daha sonra deneyin.	سقف پرسش‌ها پر شد، بعداً تلاش کنید.
+Yanıt alınamadı. support@tala-os.com.tr adresine yazabilirsiniz.	پاسخی دریافت نشد. می‌توانید به support@tala-os.com.tr بنویسید

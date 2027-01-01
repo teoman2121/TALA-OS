@@ -122,7 +122,7 @@ jobs:
     container:
       image: debian:trixie
       options: --privileged
-    timeout-minutes: 75
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -154,7 +154,31 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: inputs.ad == 'x86_64' || inputs.ad == 'arm64'
         with: { name: "vdi-${{ inputs.ad }}", path: "out/*.vdi", compression-level: 0, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: "deneme-${{ inputs.ad }}", path: "deneme.iso\nkatalog", compression-level: 0, retention-days: 1 }
+  dene: # her deneme ayri makinede, ayni anda
+    needs: iso
+    if: ${{ !cancelled() && needs.iso.result == 'success' }}
+    runs-on: ${{ inputs.iso_os }}
+    container:
+      image: debian:trixie
+      options: --privileged
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        is: ${{ fromJSON(inputs.ad == 'x86_64' && '["gez","ayar","oyun","disk","usb","hafif"]' || '["gez","hafif"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: "deneme-${{ inputs.ad }}" }
+      - name: Araclar
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates curl git python3 dosfstools mtools xorriso \
+            fdisk qemu-utils ipxe-qemu e2fsprogs python3-pil ${{ inputs.paket }} > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
       - name: Ac, gez, AppImage ac, magazadan yukle, kapat
+        if: matrix.is == 'gez'
         run: |
           adres() { awk -F'\t' -v i="$1" '$1 == i {print $11}' katalog/katalog-${{ inputs.kat }}.tsv; }
           uyg=
@@ -164,30 +188,36 @@ jobs:
           esac
           timeout 2700 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --virtio --linux=$uyg
       - name: Sistem Ayarlari Arch'i yonetiyor mu
-        if: ${{ !cancelled() && inputs.dagitim == 'arch' && inputs.ad == 'x86_64' }}
+        if: matrix.is == 'ayar'
         run: timeout 900 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --virtio --ayar
       - name: Gorev Yoneticisi, pacman, Wine, Proton, Heroic, Steam
-        if: ${{ !cancelled() && inputs.oyun && inputs.ad == 'x86_64' }}
+        if: matrix.is == 'oyun'
         run: |
           curl -fsSL --retry 4 -o /tmp/oyun.exe https://the.earth.li/~sgtatham/putty/latest/w64/putty.exe
           timeout 1500 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --virtio --oyun=/tmp/oyun.exe
       - name: Bos diske kaydet, yeniden baslat
-        if: ${{ !cancelled() && inputs.ad == 'x86_64' }}
+        if: matrix.is == 'disk'
         run: timeout 300 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --disk
       - name: USB bellekten ac
-        if: ${{ !cancelled() && inputs.ad == 'x86_64' }}
+        if: matrix.is == 'usb'
         run: timeout 300 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --usb --linux=
       - name: Az bellekle ac (hafif kip)
-        if: ${{ !cancelled() }}
+        if: matrix.is == 'hafif'
         run: timeout 600 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --hafif
-      - run: mkdir -p gecti && echo "${{ github.sha }}" > gecti/${{ inputs.ad }}
-      - uses: actions/upload-artifact@v4
-        with: { name: "gecti-${{ inputs.ad }}", path: gecti, retention-days: 3 }
       - name: Goruntuler
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: "[ ! -d goruntuler ] || ci/goruntu-gonder.sh goruntuler ekran-linux ${{ inputs.m }}-"
+        run: |
+          case ${{ matrix.is }} in gez) o=virtio-linux ;; ayar) o=virtio-ayar ;; oyun) o=virtio-oyun ;; *) o=${{ matrix.is }} ;; esac
+          [ ! -d goruntuler ] || ci/goruntu-gonder.sh goruntuler ekran-linux "${{ inputs.m }}-$o-"
+  gecti: # yalnizca butun denemeleri gecen mimari yayinlanir
+    needs: dene
+    runs-on: ubuntu-24.04
+    steps:
+      - run: mkdir -p gecti && echo "${{ github.sha }}" > "gecti/${{ inputs.ad }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: "gecti-${{ inputs.ad }}", path: gecti, retention-days: 3 }
   vbox:
     needs: iso
     if: ${{ !cancelled() && (inputs.ad == 'x86_64' || inputs.ad == 'i686') }}

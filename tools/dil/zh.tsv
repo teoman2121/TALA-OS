@@ -192,7 +192,7 @@ Giriş Yap	登录
 Hesap Oluştur	创建账户
 E-posta	电子邮件
 TALA Hesabı parolası (en az 8 karakter)	TALA 账户密码（至少 8 个字符）
-Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz. Şu anda bulut eşzamanlaması yoktur.	账户是可选的；没有账户也能完整使用 TALA-OS。您以后可以在系统设置中登录。目前还没有云同步。
+Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz.	账户是可选的；没有账户也能完整使用 TALA-OS。您以后可以在系统设置中登录。
 Bu bilgisayarı TALA'ya kaydet	向 TALA 注册这台电脑
 Bilgisayara bir numara verilir. Sunucumuzda yalnızca numara, kurulum tarihi, sürüm, işlemci türü ve dil şifrelenmiş olarak saklanır; giriş yaparsanız numara hesabınıza bağlanır.	电脑会获得一个编号。我们的服务器仅以加密形式保存编号、设置日期、版本、处理器类型和语言；如果您登录，编号会关联到您的账户。
 Hoş geldiniz, %s	欢迎，%s
@@ -220,3 +220,25 @@ Tarayıcıda Aç	在浏览器中打开
 Bölge	地区
 Açık Linux uygulamaları yeni dili yeniden açılınca kullanır.	已打开的 Linux 应用重新打开后会使用新语言。
 Makine kaydı	电脑注册
+Bu bilgisayar TALA'ya kayıtlı.	这台电脑已向 TALA 注册。
+Giriş için bu bilgisayarın kayıtlı olması ve dosyaların diskte saklanması gerekir.	要登录，电脑必须已注册且文件保存在磁盘上。
+Kayıtlı	已注册
+Giriş yaparsanız dil ve görünüm gibi tercihleriniz hesabınıza kaydedilir; dosyalarınız eşitlenmez.	登录后，语言和外观等偏好设置会保存到您的账户；文件不会同步。
+Tercihler	偏好设置
+Hesabınıza kaydedildi	已保存到您的账户
+Yeniden giriş yapın	请重新登录
+Bekliyor	等待中
+Destek	支持
+TALA-OS Destek	TALA-OS 支持
+Sohbet şu anda kapalı.	聊天目前已关闭。
+Bize e-posta yazın, elle yanıtlayalım:	请给我们发邮件，我们会亲自回复：
+Adresi Kopyala	复制地址
+Yeniden Dene	重试
+Merhaba! TALA-OS hakkında ne sormak istersiniz?	您好！想了解 TALA-OS 的什么？
+Yanıt yazılıyor…	正在撰写回复…
+Sorunuzu yazın	输入您的问题
+Gönder	发送
+Sorular Google Gemini'ye gönderilir; kişisel bilgi yazmayın. Yanıtlar yanlış olabilir.	问题会发送给 Google Gemini；请勿输入个人信息。回答可能有误。
+Adres kopyalandı.	地址已复制。
+Soru sınırı doldu, daha sonra deneyin.	已达提问上限，请稍后再试。
+Yanıt alınamadı. support@tala-os.com.tr adresine yazabilirsiniz.	未收到回复。您可以写信至 support@tala-os.com.tr。

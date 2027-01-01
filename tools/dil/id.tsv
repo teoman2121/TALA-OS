@@ -192,7 +192,7 @@ Giriş Yap	Masuk
 Hesap Oluştur	Buat Akun
 E-posta	E-mail
 TALA Hesabı parolası (en az 8 karakter)	Kata sandi Akun TALA (min. 8 karakter)
-Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz. Şu anda bulut eşzamanlaması yoktur.	Akun bersifat opsional; TALA-OS berfungsi penuh tanpanya. Anda dapat masuk nanti dari Pengaturan Sistem. Belum ada sinkronisasi cloud.
+Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz.	Akun bersifat opsional; TALA-OS berfungsi penuh tanpanya. Anda dapat masuk nanti dari Pengaturan Sistem.
 Bu bilgisayarı TALA'ya kaydet	Daftarkan komputer ini ke TALA
 Bilgisayara bir numara verilir. Sunucumuzda yalnızca numara, kurulum tarihi, sürüm, işlemci türü ve dil şifrelenmiş olarak saklanır; giriş yaparsanız numara hesabınıza bağlanır.	Komputer mendapat sebuah nomor. Server kami hanya menyimpan nomor, tanggal penyiapan, versi, jenis prosesor, dan bahasa secara terenkripsi; jika Anda masuk, nomor ditautkan ke akun Anda.
 Hoş geldiniz, %s	Selamat datang, %s
@@ -220,3 +220,25 @@ Tarayıcıda Aç	Buka di Browser
 Bölge	Wilayah
 Açık Linux uygulamaları yeni dili yeniden açılınca kullanır.	Aplikasi Linux yang terbuka memakai bahasa baru setelah dibuka kembali.
 Makine kaydı	Pendaftaran komputer
+Bu bilgisayar TALA'ya kayıtlı.	Komputer ini terdaftar di TALA.
+Giriş için bu bilgisayarın kayıtlı olması ve dosyaların diskte saklanması gerekir.	Untuk masuk, komputer harus terdaftar dan file Anda disimpan di disk.
+Kayıtlı	Terdaftar
+Giriş yaparsanız dil ve görünüm gibi tercihleriniz hesabınıza kaydedilir; dosyalarınız eşitlenmez.	Jika Anda masuk, preferensi seperti bahasa dan tampilan disimpan di akun Anda; file tidak disinkronkan.
+Tercihler	Preferensi
+Hesabınıza kaydedildi	Disimpan di akun Anda
+Yeniden giriş yapın	Masuk lagi
+Bekliyor	Menunggu
+Destek	Dukungan
+TALA-OS Destek	Dukungan TALA-OS
+Sohbet şu anda kapalı.	Obrolan sedang ditutup.
+Bize e-posta yazın, elle yanıtlayalım:	Kirim email kepada kami, kami akan menjawab langsung:
+Adresi Kopyala	Salin Alamat
+Yeniden Dene	Coba Lagi
+Merhaba! TALA-OS hakkında ne sormak istersiniz?	Halo! Apa yang ingin Anda tanyakan tentang TALA-OS?
+Yanıt yazılıyor…	Menulis balasan…
+Sorunuzu yazın	Ketik pertanyaan Anda
+Gönder	Kirim
+Sorular Google Gemini'ye gönderilir; kişisel bilgi yazmayın. Yanıtlar yanlış olabilir.	Pertanyaan dikirim ke Google Gemini; jangan tulis data pribadi. Jawaban bisa salah.
+Adres kopyalandı.	Alamat disalin.
+Soru sınırı doldu, daha sonra deneyin.	Batas pertanyaan tercapai, coba lagi nanti.
+Yanıt alınamadı. support@tala-os.com.tr adresine yazabilirsiniz.	Tidak ada balasan. Anda dapat menulis ke support@tala-os.com.tr.

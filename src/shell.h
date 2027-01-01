@@ -346,6 +346,7 @@ static void dock_layout(void) {
         for (int a = APP_COUNT; a < napp && pinned[i] == APP_STORE; a++) /* Steam ve Heroic kuruluysa hep Dock'ta */
             if (APPS[a].name && uyg_sabit(a)) ditems[n++] = (DItem){0, a, -1, 0, 0};
     }
+    if (app_window_count(APP_DESTEK)) ditems[n++] = (DItem){0, APP_DESTEK, -1, 0, 0};
     if (app_window_count(APP_STICKIES)) ditems[n++] = (DItem){0, APP_STICKIES, -1, 0, 0};
     for (int a = APP_DISARI; a < napp && n < 34; a++) /* calisan Linux uygulamalari */
         if (APPS[a].name && !uyg_sabit(a) && (app_window_count(a) || bounce_t[a])) ditems[n++] = (DItem){0, a, -1, 0, 0};

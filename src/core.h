@@ -12,7 +12,7 @@ typedef struct { u16 scan; CH ch, raw; u8 shift, ctrl, alt, cmd; } Key;
 
 enum {
     APP_FINDER, APP_APPS, APP_NOTES, APP_CALC, APP_CALENDAR, APP_REMINDERS, APP_CLOCK, APP_PHOTOS, APP_PREVIEW,
-    APP_TEXTEDIT, APP_FREEFORM, APP_CHESS, APP_STICKIES, APP_ACTIVITY, APP_TERMINAL, APP_SETTINGS, APP_ABOUT, APP_BROWSER, APP_STORE,
+    APP_TEXTEDIT, APP_FREEFORM, APP_CHESS, APP_STICKIES, APP_ACTIVITY, APP_TERMINAL, APP_SETTINGS, APP_ABOUT, APP_BROWSER, APP_STORE, APP_DESTEK,
     APP_DISARI, /* sahibi bilinmeyen Linux pencereleri */
     APP_COUNT
 };
@@ -168,7 +168,7 @@ static void settings_save(void);
 static void kurulum_ac(int yalniz_hesap);
 static void kur_render(void);
 static int kur_acik;
-static CH makine_no[32], hesap_eposta[96];
+static CH makine_kayitli[4], hesap_eposta[96]; /* numaranin kendisi masaustune hic gelmez */
 static void dil_sec(int d);
 static void appearance_changed(void);
 static void set_wallpaper(int i);
@@ -220,6 +220,8 @@ static void magaza_wheel(Win *w, int px, int x, int y);
 static void disk_bak(void);
 static void hesap_bitti(int no, int kod);
 static void hesap_esitle(u64 t);
+enum { ES_BEKLIYOR, ES_TAMAM, ES_OTURUM };
+static struct { int durum, okundu; u64 bak; CH son[640], aday[640]; u64 aday_t; } esit; /* hesaba kaydedilen tercihler (kurulum.h) */
 static void disk_sor(int i);
 static void mg_bitti(int no, int kod);
 static void mg_yokla(u64 t);

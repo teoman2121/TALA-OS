@@ -1,0 +1,18 @@
+#!/bin/sh
+# Destek uygulamasi icin: https://tala-os.com.tr/destek.php
+#   tala-destek mod    0: sohbet acik, 3: bu bolgede e-posta, 4: kapali, 20: baglanti yok
+#   tala-destek sor    girdi: JSON; yanit ~/TALA/Onbellek/destek.json'a yazilir. 14: soru siniri, 21: diger
+set -u
+umask 077
+a=https://tala-os.com.tr
+c="$HOME/TALA/Onbellek/destek.json"
+mkdir -p "$HOME/TALA/Onbellek"
+case ${1:-} in
+mod)
+  y=$(curl -sS --proto '=https' --max-time 15 --retry 1 "$a/destek.php" 2>/dev/null) || exit 20
+  case $y in *'"yz"'*) exit 0 ;; *'"posta"'*) exit 3 ;; *) exit 4 ;; esac ;;
+sor)
+  k=$(curl -sS --proto '=https' --max-time 60 -o "$c" -w '%{http_code}' -H "Origin: $a" -H 'Content-Type: application/json' --data-binary @- "$a/destek.php" 2>/dev/null) || exit 20
+  case $k in 200) exit 0 ;; 451) exit 3 ;; 503) exit 4 ;; 429) exit 14 ;; *) exit 21 ;; esac ;;
+*) exit 2 ;;
+esac

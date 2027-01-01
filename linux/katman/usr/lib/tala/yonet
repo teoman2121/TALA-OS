@@ -2,7 +2,7 @@
 # Yonetici isleri (sudo ile): masaustu normal kullanicidir, bu birkac is disinda yetkisi yoktur.
 #   yonet guc kapat|yeniden|bios    yonet takas    yonet disk-ac    yonet disk-ayir <aygit>    yonet diskler
 #   yonet disk-kullan <aygit>    yonet sistem-sifirla    yonet sistem-atla
-#   yonet saat otomatik|<saniye>    yonet guncelleme-bak    yonet guncelle    yonet ad <bilgisayar-adi>    yonet dilim <-12..14>
+#   yonet hesap cihaz|giris|yeni|cikis|tercih-al|tercih-ver    yonet saat otomatik|<saniye>    yonet guncelleme-bak    yonet guncelle    yonet ad <bilgisayar-adi>    yonet dilim <-12..14>
 set -eu
 ETIKET=TALA-VERI
 V=/run/tala/veri
@@ -39,6 +39,7 @@ disk-ac) # oturum acilmadan once: kullanicinin klasoru diske baglanir
   mkdir -p /run/tala/oturum
   chown tala:tala /run/tala/oturum
   echo gecici > /run/tala/saklama
+  [ -n "$(sed -n 's/^root:\([^:]*\):.*/\1/p' /etc/shadow)" ] || usermod -p '!' root # parolasiz root olmaz; sizin belirlediginiz parola kalir
   if mountpoint -q "$V"; then bagla; exit 0; fi
   b=$(blkid -L "$ETIKET" 2>/dev/null || true)
   if [ -n "$b" ]; then bagla "$b"; fi ;;
@@ -84,6 +85,7 @@ ad)
   echo "$a" > /etc/hostname
   printf '127.0.0.1 localhost %s\n::1 localhost ip6-localhost ip6-loopback\n' "$a" > /etc/hosts
   echo "$a" > /proc/sys/kernel/hostname ;;
+hesap) case ${2:-} in cihaz | giris | yeni | cikis | tercih-al | tercih-ver) exec /usr/lib/tala/hesap "$2" ;; *) exit 2 ;; esac ;;
 saat) # otomatik: internetten; sayi: 1970'ten beri saniye (UTC)
   case ${2:-} in
     otomatik) systemctl enable --now systemd-timesyncd 2>/dev/null ;;

@@ -1,14 +1,16 @@
 # TALA-OS
 
-macOS düzeninde, Türkçe bir masaüstü; altında **Arch Linux** çalışır. Menü çubuğu, Dock, pencereler ve kendi
+macOS düzeninde, 21 dilde bir masaüstü; altında **Arch Linux** çalışır. Menü çubuğu, Dock, pencereler ve kendi
 uygulamalarıyla gelir; Firefox, uygulama mağazası, Linux **AppImage** desteği, oyunlar için Steam, Heroic (Epic Games),
 Wine ve Proton hazırdır.
 
-**Site (21 dil):** https://teoman2121.github.io/TALA-OS/ ·
+**Site (21 dil):** https://tala-os.com.tr ·
 **İndirmeler:** [Releases](https://github.com/teoman2121/TALA-OS/releases)
 
 ## Neler var
 
+- **Kurulum ekranı:** ilk açılışta dil, klavye, tarih ve saat, kullanıcı ve isteğe bağlı TALA Hesabı
+- **21 dil:** Türkçe ve İngilizce eksiksizdir; öteki dillerde çevrilmemiş metinler İngilizce görünür
 - Açılış ve kilit ekranı, menü çubuğu, büyüteçli Dock, pencere animasyonları, Mission Control
 - Spotlight, Uygulamalar ekranı, Denetim ve Bildirim Merkezi, sıcak köşeler, ekran koruyucu
 - **Tarayıcı:** Firefox. Mozilla'nın Firefox'u değiştirilmeden kullanılır; yalnızca görünüm ayarları eklenmiştir
@@ -18,7 +20,7 @@ Wine ve Proton hazırdır.
 - **Görev Yöneticisi:** uygulamalar, süreçler, işlemci, bellek, ağ ve disk (Ctrl+Shift+Esc ya da ⌥⌘Esc)
 - **Terminal:** bash, `sudo`, `pacman`, nano… Kurduğunuz uygulamalar Uygulamalar ekranına eklenir
 - Finder, Notlar, Hesap Makinesi, Takvim, Anımsatıcılar, Saat, Fotoğraflar, Önizleme,
-  Metin Düzenleyici, Freeform, Satranç, Yapışkan Notlar, Sistem Ayarları
+  Metin Düzenleyici, Freeform, Satranç, Yapışkan Notlar, Sistem Ayarları, Destek
 - **Sistem Ayarları Arch'ı yönetir:** paket güncellemeleri, bilgisayar adı, saat dilimi, ses aygıtları, tuş yineleme;
   ağ, ekran kartı ve pil bilgisi; sistem değişikliklerini tek düğmeyle sıfırlama
 - Çözünürlük, koyu mod, erişilebilirlik, ekran süresi, parola ve Kilitli Mod
@@ -72,6 +74,21 @@ Disk varsa `pacman` ile kurduklarınız da diskte kalır. Yeni bir TALA-OS sür�
 alınır, dosyalarınız yerinde durur. Bir güncelleme masaüstünün açılmasını engellerse bilgisayar, sistem değişiklikleri
 olmadan yeniden başlar. `sudo`, kilit ekranı parolanızı sorar; parola belirlemediyseniz sormaz.
 
+## TALA Hesabı ve makine kaydı
+
+Hesap isteğe bağlıdır. Giriş yaparsanız dil, klavye, görünüm ve Dock gibi tercihler hesabınıza kaydedilir ve giriş
+yaptığınız öteki TALA-OS bilgisayarlarına gelir. Dosyalar, notlar, parolalar ve güvenlik ayarları gönderilmez.
+
+Kurulumda, kapatmazsanız ve dosyalar bir diskte saklanıyorsa, bilgisayara sunucumuzda sıralı bir numara verilir. Kayıtta
+yalnızca numara, kurulum tarihi, sürüm, işlemci türü, dil ve giriş yaptıysanız hesap bulunur; AES-256-GCM ile şifrelidir.
+Numara ekranda gösterilmez, bilgisayarda yalnızca root'un açabildiği bir klasörde durur. TALA-OS'tan hesaba giriş yalnızca
+kayıtlı bilgisayarlardan yapılabilir.
+
+**Destek** uygulamasında yazdığınız sorular Google Gemini'ye gönderilir. Avrupa Ekonomik Alanı, İsviçre ve Birleşik
+Krallık'ta sohbet kapalıdır, e-posta adresi gösterilir.
+
+Root girişi kapalıdır; yönetici işlemleri `sudo` ile yapılır. Kendi bilgisayarınızda `sudo passwd root` ile açabilirsiniz.
+
 ## Nasıl çalışır
 
 Masaüstü tek bir C programıdır (`src/`). İki biçimde derlenir: doğrudan UEFI üzerinde çalışan hafif kip ve
@@ -86,7 +103,9 @@ Sistem salt okunur üç katmandan oluşur: `KOK.SQFS` Arch paketleri, `OYUN.SQFS
 - `linux/` paket listeleri (`arch/`, 32 bit x86 için `paketler.txt`), açılış betiği, hizmetler, tarayıcı ayarları
 - `magaza/` mağazanın uygulama listesi ve her gün güncel sürümleri bulan betik
 - `ci/` derleme, ISO ve sanal makine denemeleri
-- `web/` indirme sitesi, giriş sayfası (giriş için Netlify Identity gerekir) ve çeviriler
+- `src/kurulum.h` kurulum ekranı ve hesap, `src/dil.h` diller, `src/destek.h` Destek; çeviriler `tools/dil/`, paketleri
+  üreten betik `ci/dil-paket.py`
+- `web/` indirme sitesi, hesap sayfası ve çeviriler
 
 ## Derleme
 
@@ -125,7 +144,7 @@ Yalnızca hafif kip macOS'ta da derlenir: `sh build-open.sh`
 - Bu depoda ve yayınlanan sürümlerde Apple'a ait hiçbir görsel, yazı tipi veya duvar kâğıdı yoktur:
   ikonlar, simgeler, imleçler ve satranç taşları `tools/openart.h` içinde çizilir, duvar kâğıtları sistem
   açılırken üretilir. Arayüz yazı tipleri Mukta Mahee (OFL) ve PT Mono'dur (ParaType Free Font License);
-  bkz. `assets/FONTS.txt`.
+  bkz. `assets/FONTS.txt`. Dil paketlerindeki harfler Google Noto yazı tiplerinden üretilir (OFL 1.1).
 - `tools/mkassets.m` istenirse **kendi Mac'inizdeki** ikon ve yazı tiplerini yerel bir derlemeye gömer
   (`sh build.sh`). Böyle bir disk yalnızca kişisel kullanım içindir, paylaşmayın.
 

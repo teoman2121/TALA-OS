@@ -462,6 +462,7 @@ setTimeout(()=>{let n=0,t0=performance.now(),e=0,s=t0;(function f(t){n++;e=Math.
     def __init__(self, dosyalar):
         import http.server
         import threading
+        dosyalar = {"teshis.sh": os.path.join(os.path.dirname(os.path.abspath(__file__)), "teshis.sh"), **dosyalar}
         istekler = self.istekler = []
         gelen = self.gelen = {}
 
@@ -516,12 +517,33 @@ def adrese_git(adres):
     m.tus("ret")
 
 
+def teshis(sunucu, ad_):
+    """acik Terminal'de ci/teshis.sh calistirilir; yazdiklari gunluge gecer"""
+    yazi("curl -o t.sh 10.0.2.2:8000/teshis.sh", trq=True)
+    m.tus("ret")
+    time.sleep(2 * m.yavas)
+    yazi("sh t.sh 10.0.2.2:8000 " + ad_, trq=True)
+    m.tus("ret")
+    son = time.time() + 30 * m.yavas
+    while "teshis-" + ad_ not in sunucu.gelen and time.time() < son:
+        time.sleep(1)
+    print(sunucu.gelen.get("teshis-" + ad_, "(teshis alinamadi)"), flush=True)
+
+
 def linux_akisi():
     adlar = [f"uyg{i + 1}.appimage" for i in range(len(LINUX))]  # kucuk harf: klavyeyle yazilabilsin
     sunucu = Sunucu(dict(zip(adlar, LINUX)))
     once = m.goruntu()
     spotlight("tarayici")
-    bekle("tarayici penceresi", lambda g: fark(once, g) > 0.25, 120)
+    if not bekle("tarayici penceresi", lambda g: fark(once, g) > 0.25, 120, sart=False):
+        kaydet("hata")
+        if acilmadi():
+            raise RuntimeError("aygit yazilimi ISO'yu acamadi")
+        spotlight("terminal")  # nedeni ekrana yazdir
+        time.sleep(3 * m.yavas)
+        teshis(sunucu, "tarayici")
+        kaydet("hata-gunluk")
+        raise RuntimeError("zaman asimi: tarayici penceresi")
     time.sleep(3 * m.yavas)
     kaydet("4-tarayici")
     adrese_git("10.0.2.2:8000/")
@@ -693,10 +715,7 @@ def oyun_akisi():
                     break
             else:
                 spotlight("terminal")  # baslatilamayan uygulamanin yazdiklari
-                yazi("curl -T TALA/Onbellek/gunluk.txt 10.0.2.2:8000/gunluk-" + ad_, trq=True)
-                m.tus("ret")
-                time.sleep(5)
-                print("\n".join(sunucu.gelen.get("gunluk-" + ad_, "(gunluk alinamadi)").splitlines()[-60:]))
+                teshis(sunucu, ad_)
                 raise RuntimeError("pencere gelmedi")
             bitir()
         return f
@@ -716,7 +735,7 @@ def oyun_akisi():
         dene("wine", windows(False))
         dene("proton", windows(True))
     dene("heroic", magaza_("heroic", 120, 0.2))
-    dene("steam", magaza_("steam", 420, 0.05))
+    dene("steam", magaza_("steam", 420, 0.03))
     if hatalar:
         raise RuntimeError("calismayanlar: " + ", ".join(hatalar))
 
@@ -725,11 +744,11 @@ def ayar_akisi():
     """Sistem Ayarlari Arch'i gercekten degistiriyor mu. Yerler 1920x1080 icin"""
     sunucu = Sunucu({})
 
-    def al(dosya, ad_):  # sanal makinedeki dosyanin icerigi
+    def al(dosya, ad_, sure=20):  # sanal makinedeki dosyanin icerigi; once calisan komut surerse sure uzatilir
         sunucu.gelen.pop(ad_, None)
         yazi(f"curl -T {dosya} 10.0.2.2:8000/{ad_}", trq=True)
         m.tus("ret")
-        for _ in range(40):
+        for _ in range(sure * 2):
             if ad_ in sunucu.gelen:
                 time.sleep(0.5)
                 return sunucu.gelen[ad_]
@@ -759,6 +778,18 @@ def ayar_akisi():
     m.tus("down")  # kenar cubugunda Bildirimler'den sonraki bolum: Ses
     time.sleep(1)
     kaydet("a2-ses")
+    spotlight("destek")
+    time.sleep(8)
+    kaydet("a2-destek")
+    m.tus("meta_l", "w")
+    time.sleep(1)
+    spotlight("dil ve bolge")
+    time.sleep(1.5)
+    kaydet("a2-dil-tr")
+    for ad_, y_ in (("en", 285), ("ar", 659), ("ja", 761), ("tr", 251)):  # listedeki satirlar; sonunda Turkceye donulur
+        tikla(900, y_)
+        time.sleep(1.5)
+        kaydet(f"a2-dil-{ad_}")
     spotlight("terminal")
     bilgi = al("TALA/Onbellek/sistem.tsv", "sistem")
     print(bilgi)
@@ -773,11 +804,8 @@ def ayar_akisi():
     # eski bir paket kurulur, Ayarlar'dan guncellenir
     yazi("sudo pacman -U --noconfirm https://archive.archlinux.org/packages/n/nano/nano-8.3-1-x86_64.pkg.tar.zst", trq=True)
     m.tus("ret")
-    for _ in range(12):
-        time.sleep(5)
-        if "downgraded nano" in al("/var/log/pacman.log", "gunluk"):
-            break
-    else:
+    time.sleep(5)
+    if "downgraded nano" not in al("/var/log/pacman.log", "gunluk", 180):  # curl, pacman bitince calisir
         kaydet("a-hata")
         raise RuntimeError("pacman eski paketi kurmadi")
     yaz("eski paket kuruldu")

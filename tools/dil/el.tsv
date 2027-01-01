@@ -192,7 +192,7 @@ Giriş Yap	Σύνδεση
 Hesap Oluştur	Δημιουργία λογαριασμού
 E-posta	E-mail
 TALA Hesabı parolası (en az 8 karakter)	Συνθηματικό λογαριασμού TALA (τουλάχιστον 8 χαρακτήρες)
-Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz. Şu anda bulut eşzamanlaması yoktur.	Ο λογαριασμός είναι προαιρετικός· το TALA-OS λειτουργεί πλήρως και χωρίς αυτόν. Μπορείτε να συνδεθείτε αργότερα από τις Ρυθμίσεις συστήματος. Δεν υπάρχει ακόμη συγχρονισμός cloud.
+Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz.	Ο λογαριασμός είναι προαιρετικός· το TALA-OS λειτουργεί πλήρως και χωρίς αυτόν. Μπορείτε να συνδεθείτε αργότερα από τις Ρυθμίσεις συστήματος.
 Bu bilgisayarı TALA'ya kaydet	Καταχώριση αυτού του υπολογιστή στην TALA
 Bilgisayara bir numara verilir. Sunucumuzda yalnızca numara, kurulum tarihi, sürüm, işlemci türü ve dil şifrelenmiş olarak saklanır; giriş yaparsanız numara hesabınıza bağlanır.	Ο υπολογιστής παίρνει έναν αριθμό. Ο διακομιστής μας αποθηκεύει κρυπτογραφημένα μόνο αριθμό, ημερομηνία ρύθμισης, έκδοση, τύπο επεξεργαστή και γλώσσα· αν συνδεθείτε, ο αριθμός συνδέεται με τον λογαριασμό σας.
 Hoş geldiniz, %s	Καλώς ήρθατε, %s
@@ -220,3 +220,25 @@ Tarayıcıda Aç	Άνοιγμα στον περιηγητή
 Bölge	Περιοχή
 Açık Linux uygulamaları yeni dili yeniden açılınca kullanır.	Οι ανοιχτές εφαρμογές Linux θα χρησιμοποιήσουν τη νέα γλώσσα όταν ανοίξουν ξανά.
 Makine kaydı	Καταχώριση υπολογιστή
+Bu bilgisayar TALA'ya kayıtlı.	Ο υπολογιστής είναι καταχωρισμένος στην TALA.
+Giriş için bu bilgisayarın kayıtlı olması ve dosyaların diskte saklanması gerekir.	Για σύνδεση, ο υπολογιστής πρέπει να είναι καταχωρισμένος και τα αρχεία σε δίσκο.
+Kayıtlı	Καταχωρισμένος
+Giriş yaparsanız dil ve görünüm gibi tercihleriniz hesabınıza kaydedilir; dosyalarınız eşitlenmez.	Αν συνδεθείτε, προτιμήσεις όπως η γλώσσα και η εμφάνιση αποθηκεύονται στον λογαριασμό σας· τα αρχεία δεν συγχρονίζονται.
+Tercihler	Προτιμήσεις
+Hesabınıza kaydedildi	Αποθηκεύτηκαν στον λογαριασμό
+Yeniden giriş yapın	Συνδεθείτε ξανά
+Bekliyor	Σε αναμονή
+Destek	Υποστήριξη
+TALA-OS Destek	Υποστήριξη TALA-OS
+Sohbet şu anda kapalı.	Η συνομιλία είναι κλειστή αυτή τη στιγμή.
+Bize e-posta yazın, elle yanıtlayalım:	Γράψτε μας και θα απαντήσουμε προσωπικά:
+Adresi Kopyala	Αντιγραφή διεύθυνσης
+Yeniden Dene	Δοκιμή ξανά
+Merhaba! TALA-OS hakkında ne sormak istersiniz?	Γεια σας! Τι θέλετε να ρωτήσετε για το TALA-OS;
+Yanıt yazılıyor…	Γράφεται η απάντηση…
+Sorunuzu yazın	Γράψτε την ερώτησή σας
+Gönder	Αποστολή
+Sorular Google Gemini'ye gönderilir; kişisel bilgi yazmayın. Yanıtlar yanlış olabilir.	Οι ερωτήσεις στέλνονται στο Google Gemini· μη γράφετε προσωπικά στοιχεία. Οι απαντήσεις μπορεί να είναι λανθασμένες.
+Adres kopyalandı.	Η διεύθυνση αντιγράφηκε.
+Soru sınırı doldu, daha sonra deneyin.	Το όριο ερωτήσεων εξαντλήθηκε, δοκιμάστε αργότερα.
+Yanıt alınamadı. support@tala-os.com.tr adresine yazabilirsiniz.	Δεν λήφθηκε απάντηση. Μπορείτε να γράψετε στο support@tala-os.com.tr.

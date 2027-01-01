@@ -2,10 +2,10 @@
  * (lock_px); girdiler input.h'den gelir. Ayarlar'dan "Giris Yap" yalnizca hesap sayfasini acar (kur_tek). */
 enum { KS_DIL, KS_BOLGE, KS_KULLANICI, KS_HESAP, KS_BITTI };
 enum { KA_DEVAM = 1, KA_GERI, KA_DIL, KA_KLAVYE, KA_TZ, KA_H24, KA_OTO, KA_TARIH, KA_ALAN, KA_MOD, KA_KAYIT };
-enum { NO_HESAP_CIHAZ = 2400, NO_HESAP_GIRIS, NO_HESAP_ARKA, NO_SAAT, NO_HESAP_SON };
+enum { NO_HESAP_CIHAZ = 2400, NO_HESAP_GIRIS, NO_HESAP_ARKA, NO_SAAT, NO_HESAP_AL, NO_HESAP_VER, NO_HESAP_SON };
 enum { EA_AD, EA_PAROLA, EA_PAROLA2, EA_EPOSTA, EA_HPAROLA, EA_N };
 static int kur_acik, kur_tek, kur_sayfa, kur_odak = -1, kur_mod = 2, kur_mesgul, kur_ust = -1;
-static CH kur_hata[160], kur_m[EA_N][96], makine_no[32], hesap_eposta[96];
+static CH kur_hata[160], kur_m[EA_N][96], makine_kayitli[4], hesap_eposta[96];
 static Editor kur_ed[EA_N];
 static int kur_tarih[5]; /* gun ay yil saat dakika */
 static Ui kur_ui;
@@ -32,7 +32,7 @@ static int satir_deger(const CH *yol, const char *k, CH *o, int cap) {
     return 0;
 }
 static void hesap_oku(void) {
-    satir_deger(u"\\TALA\\MAKINE.TXT", "id", makine_no, 32);
+    satir_deger(u"\\TALA\\MAKINE.TXT", "kayitli", makine_kayitli, 4);
     satir_deger(u"\\TALA\\HESAP.TXT", "eposta", hesap_eposta, 96);
 }
 static void kur_goster(void) { lock_redraw = 1; }
@@ -74,7 +74,7 @@ static void kur_kapat(void) {
 static void kur_calistir(int no, const char *is, const CH *const *satir, int n) {
     static char g[900];
     int k = 0;
-    const char *a[] = {"tala-hesap", is, NULL};
+    const char *a[] = {"sudo", "-n", "/usr/lib/tala/yonet", "hesap", is, NULL};
     for (int i = 0; i < n; i++) {
         k += utf16to8(satir[i], slen(satir[i]), (u8 *)g + k, (int)sizeof g - k - 2);
         g[k++] = '\n';
@@ -95,8 +95,101 @@ static void kur_giris(void) {
     kur_calistir(NO_HESAP_GIRIS, kur_mod ? "yeni" : "giris", s, kur_mod ? 3 : 2);
     kur_goster();
 }
+/* ---- tercihler hesapta: "dil=3;kb=1;..." ----
+ * Yalnizca asagidaki ayarlar gider; parola, bilgisayar adi, cozunurluk, saat dilimi ve dosyalar gitmez. */
+static const CH *const ESIT[] = {u"dil", u"kb", u"h24", u"seconds", u"weekstart", u"datefmt", u"dark", u"autodark", u"accent", u"wall",
+    u"contrast", u"motion", u"transp", u"cursor", u"dock", u"magnify", u"magsize", u"autohide", u"mineffect", u"indicators",
+    u"natural", u"tracking", u"dclick", u"saverstyle", u"bigclock", u"tekrar", u"gecikme"};
+#define NESIT ((int)(sizeof ESIT / sizeof *ESIT))
+static const CH ESIT_DOSYA[] = u"\\TALA\\ESIT.TXT", TERCIH_DOSYA[] = u"\\TALA\\TERCIH.TXT";
+static int esit_anahtar(const CH *k) {
+    for (int i = 0; i < NKEYS; i++) if (seq(KEYS[i].k, k)) return i;
+    return -1;
+}
+static void esit_metin(CH *o) {
+    CH s[40];
+    o[0] = 0;
+    for (int i = 0; i < NESIT; i++) {
+        int k = esit_anahtar(ESIT[i]);
+        if (k < 0) continue;
+        fmt(s, 40, u"%s%s=%d", o[0] ? u";" : u"", ESIT[i], *KEYS[k].v);
+        scat(o, s, 640);
+    }
+}
+static void esit_kaydet(const CH *s) {
+    static u8 b[700];
+    CH t[660];
+    scpy(esit.son, s, 640);
+    fmt(t, 660, u"son=%s\n", s);
+    fs_write(ESIT_DOSYA, b, utf16to8(t, slen(t), b, sizeof b));
+    esit.durum = ES_TAMAM;
+}
+static void esit_uygula(const CH *s) { /* hesaptan gelen: yalnizca listedeki anahtarlar, izin verilen sinirlar icinde */
+    int duvar = cfg.wall, eski_dil = cfg.dil;
+    while (*s) {
+        CH k[16];
+        int n = 0;
+        while (*s && *s != u'=' && *s != u';') { if (n < 15) k[n++] = *s; s++; }
+        k[n] = 0;
+        if (*s == u'=') {
+            int v = atoi_(++s), izin = 0, i = esit_anahtar(k);
+            for (int j = 0; j < NESIT; j++) izin |= seq(ESIT[j], k);
+            if (izin && i >= 0) { if (seq(k, u"wall")) duvar = iclamp(v, 0, nwall - 1); else *KEYS[i].v = iclamp(v, KEYS[i].lo, KEYS[i].hi); }
+        }
+        while (*s && *s != u';') s++;
+        if (*s) s++;
+    }
+    if (cfg.dil != eski_dil) dil_sec(cfg.dil);
+    set_wallpaper(duvar);
+    settings_changed();
+    if (kur_acik) kur_goster();
+}
+static void esit_al(void) { kur_calistir(NO_HESAP_AL, "tercih-al", NULL, 0); }
+static void esit_ver(void) {
+    esit_metin(esit.aday);
+    const CH *s[] = {esit.aday};
+    kur_calistir(NO_HESAP_VER, "tercih-ver", s, 1);
+}
+static void esit_bitti(int no, int kod) {
+    CH v[640];
+    if (kod == 10 || kod == 15) esit.durum = ES_OTURUM; /* oturum suresi doldu ya da makine kaydi silindi */
+    if (kod || !hesap_eposta[0]) return;
+    if (no == NO_HESAP_VER) { esit_kaydet(esit.aday); return; }
+    satir_deger(TERCIH_DOSYA, "tercih", v, 640);
+    fs_delete(TERCIH_DOSYA);
+    if (!v[0]) { esit_ver(); return; } /* yeni hesap: bu bilgisayarin tercihleri yazilir */
+    esit_uygula(v);
+    esit_metin(v);
+    esit_kaydet(v);
+}
+static void esit_yokla(u64 t) {
+    static CH simdi[640];
+    if (!hesap_eposta[0] || esit.durum == ES_OTURUM || kur_acik || k_calisiyor(NO_HESAP_AL) || k_calisiyor(NO_HESAP_VER) || t < esit.bak) return;
+    esit.bak = t + 2000000;
+    esit_metin(simdi);
+    if (!esit.okundu) { /* acilis: burada degisiklik yoksa hesaptaki alinir */
+        esit.okundu = 1;
+        satir_deger(ESIT_DOSYA, "son", esit.son, 640);
+        esit.bak = t + 60000000;
+        if (!esit.son[0] || seq(simdi, esit.son)) { esit_al(); return; }
+    }
+    if (esit.son[0] && seq(simdi, esit.son)) { esit.durum = ES_TAMAM; return; }
+    if (!seq(simdi, esit.aday)) { scpy(esit.aday, simdi, 640); esit.aday_t = t; esit.durum = ES_BEKLIYOR; return; } /* degisiklik bitsin */
+    if (t - esit.aday_t < 4000000) return;
+    esit.bak = t + 60000000; /* basarisiz olursa bir dakika sonra yeniden */
+    if (esit.son[0]) esit_ver(); else esit_al();
+}
 static void hesap_bitti(int no, int kod) {
+    if (no == NO_HESAP_AL || no == NO_HESAP_VER) { esit_bitti(no, kod); redraw_app(APP_SETTINGS); return; }
     hesap_oku();
+    if (no == NO_HESAP_GIRIS && !kod) {
+        memset(&esit, 0, sizeof esit);
+        esit.okundu = 1;
+        esit.bak = now_us() + 60000000;
+        fs_delete(ESIT_DOSYA);
+        esit_al();
+    }
+    if (!hesap_eposta[0]) { esit.son[0] = 0; fs_delete(ESIT_DOSYA); }
     redraw_app(APP_SETTINGS);
     if (no == NO_HESAP_CIHAZ && kur_acik) { /* numara alinamasa da kurulum surer: sonra arka planda yeniden denenir */
         if (kur_mod < 2) kur_giris();
@@ -109,6 +202,7 @@ static void hesap_bitti(int no, int kod) {
     scpy(kur_hata, kod == 10 ? u"E-posta ya da parola yanlış." : kod == 11 ? u"Bu e-posta ile zaten bir hesap var." :
          kod == 12 ? u"Geçerli bir e-posta adresi yazın." : kod == 13 ? u"Parola en az 8 karakter olmalı." :
          kod == 14 ? u"Çok fazla deneme yapıldı. Biraz sonra yeniden deneyin." :
+         kod == 15 ? u"Giriş için bu bilgisayarın kayıtlı olması ve dosyaların diskte saklanması gerekir." :
          kod == 20 ? u"Sunucuya ulaşılamadı. İnternet bağlantınızı denetleyin." : u"İşlem yapılamadı. Daha sonra yeniden deneyin.", 160);
     kur_goster();
 }
@@ -117,7 +211,8 @@ static void hesap_esitle(u64 t) {
     static u64 son;
     static int okundu;
     if (!okundu) { okundu = 1; hesap_oku(); }
-    if (locked || !cfg.kurulum || !cfg.kayit || makine_no[0] || !k_saklama() || (son && t - son < 600000000ull)) return;
+    esit_yokla(t);
+    if (locked || !cfg.kurulum || !cfg.kayit || makine_kayitli[0] || !k_saklama() || (son && t - son < 600000000ull)) return;
     son = t;
     makine_kaydet(NO_HESAP_ARKA);
 }
@@ -160,7 +255,12 @@ static void kur_devam(void) {
 #ifdef TALA_LINUX
         if (kur_mod < 2 && !kur_m[EA_EPOSTA][0]) { scpy(kur_hata, u"Geçerli bir e-posta adresi yazın.", 160); kur_goster(); return; }
         if (kur_mod < 2 && slen(kur_m[EA_HPAROLA]) < 8) { scpy(kur_hata, u"Parola en az 8 karakter olmalı.", 160); kur_goster(); return; }
-        if (cfg.kayit && !makine_no[0] && k_saklama()) { kur_mesgul = 1; makine_kaydet(NO_HESAP_CIHAZ); kur_goster(); return; }
+        if (kur_mod < 2 && ((!cfg.kayit && !makine_kayitli[0]) || !k_saklama())) { /* sunucu yalnizca kayitli makineleri kabul eder */
+            scpy(kur_hata, u"Giriş için bu bilgisayarın kayıtlı olması ve dosyaların diskte saklanması gerekir.", 160);
+            kur_goster();
+            return;
+        }
+        if (cfg.kayit && !makine_kayitli[0] && k_saklama()) { kur_mesgul = 1; makine_kaydet(NO_HESAP_CIHAZ); kur_goster(); return; }
         if (kur_mod < 2) { kur_giris(); return; }
 #endif
         if (kur_tek) kur_kapat(); else kur_sayfaya(KS_BITTI);
@@ -290,23 +390,23 @@ static void kur_ciz(void) {
         if (kur_mod < 2) {
             kur_alan(x, y + 46, iw, u"E-posta", EA_EPOSTA);
             kur_alan(x, y + 112, iw, u"TALA Hesabı parolası (en az 8 karakter)", EA_HPAROLA);
-        } else wrap_text(FT(F_R13), u"Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz. Şu anda bulut eşzamanlaması yoktur.",
-                         iw, x, y + 54, 19, T.text2, 1, 0);
+        } else wrap_text(FT(F_R13), u"Giriş yaparsanız dil ve görünüm gibi tercihleriniz hesabınıza kaydedilir; dosyalarınız eşitlenmez.", iw, x, y + 62 + 19 * wrap_text(FT(F_R13), u"Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz.",
+                         iw, x, y + 54, 19, T.text2, 1, 0), 19, T.text2, 1, 0);
         int ky = y + 188;
         kur_satir(x, ky, iw, u"Bu bilgisayarı TALA'ya kaydet");
         toggle(x + iw - 40, ky + 6, cfg.kayit, 92, KA_KAYIT, 0);
-        wrap_text(FT(F_R11), u"Bilgisayara bir numara verilir. Sunucumuzda yalnızca numara, kurulum tarihi, sürüm, işlemci türü ve dil şifrelenmiş olarak saklanır; giriş yaparsanız numara hesabınıza bağlanır.",
+        int ns = wrap_text(FT(F_R11), u"Bilgisayara bir numara verilir. Sunucumuzda yalnızca numara, kurulum tarihi, sürüm, işlemci türü ve dil şifrelenmiş olarak saklanır; giriş yaparsanız numara hesabınıza bağlanır.",
                   iw, x, ky + 44, 16, T.text2, 1, 0);
+        if (kur_mod < 2 && !kur_hata[0] && !kur_mesgul)
+            wrap_text(FT(F_R11), u"Giriş yaparsanız dil ve görünüm gibi tercihleriniz hesabınıza kaydedilir; dosyalarınız eşitlenmez.", iw, x, ky + 48 + ns * 16, 16, T.text2, 1, 0);
         break;
     }
     case KS_BITTI:
         fmt(v, 128, u"Hoş geldiniz, %s", cfg.user);
         text_c(FT(F_S15), W / 2, y + 16, v, T.text);
 #ifdef TALA_LINUX
-        if (makine_no[0]) {
-            text_c(FT(F_R13), W / 2, y + 66, u"Bu bilgisayarın numarası", T.text2);
-            text_c(FT(F_R20), W / 2, y + 88, makine_no, T.text);
-        } else if (cfg.kayit)
+        if (makine_kayitli[0]) text_c(FT(F_R13), W / 2, y + 66, u"Bu bilgisayar TALA'ya kayıtlı.", T.text2);
+        else if (cfg.kayit)
             wrap_text(FT(F_R13), k_saklama() ? u"Bilgisayar numarası şimdi alınamadı; internet olunca kendiliğinden alınacak." :
                       u"Şu anda geçici oturumdasınız. Dosyalarınız bir diske kaydedilince bilgisayara numara verilir.", iw - 60, W / 2, y + 66, 19, T.text2, 1, 1);
         if (hesap_eposta[0]) text_c(FT(F_R13), W / 2, y + 130, hesap_eposta, T.text2);

@@ -192,7 +192,7 @@ Giriş Yap	Đăng nhập
 Hesap Oluştur	Tạo tài khoản
 E-posta	E-mail
 TALA Hesabı parolası (en az 8 karakter)	Mật khẩu tài khoản TALA (ít nhất 8 ký tự)
-Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz. Şu anda bulut eşzamanlaması yoktur.	Tài khoản là tùy chọn; TALA-OS vẫn hoạt động đầy đủ khi không có. Bạn có thể đăng nhập sau trong Cài đặt hệ thống. Chưa có đồng bộ đám mây.
+Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz.	Tài khoản là tùy chọn; TALA-OS vẫn hoạt động đầy đủ khi không có. Bạn có thể đăng nhập sau trong Cài đặt hệ thống.
 Bu bilgisayarı TALA'ya kaydet	Đăng ký máy tính này với TALA
 Bilgisayara bir numara verilir. Sunucumuzda yalnızca numara, kurulum tarihi, sürüm, işlemci türü ve dil şifrelenmiş olarak saklanır; giriş yaparsanız numara hesabınıza bağlanır.	Máy tính sẽ nhận một số. Máy chủ của chúng tôi chỉ lưu số, ngày thiết lập, phiên bản, loại bộ xử lý và ngôn ngữ ở dạng mã hóa; nếu bạn đăng nhập, số được liên kết với tài khoản.
 Hoş geldiniz, %s	Chào mừng, %s
@@ -220,3 +220,25 @@ Tarayıcıda Aç	Mở trong trình duyệt
 Bölge	Vùng
 Açık Linux uygulamaları yeni dili yeniden açılınca kullanır.	Ứng dụng Linux đang mở sẽ dùng ngôn ngữ mới sau khi mở lại.
 Makine kaydı	Đăng ký máy tính
+Bu bilgisayar TALA'ya kayıtlı.	Máy tính này đã đăng ký với TALA.
+Giriş için bu bilgisayarın kayıtlı olması ve dosyaların diskte saklanması gerekir.	Để đăng nhập, máy tính phải được đăng ký và tệp được lưu trên ổ đĩa.
+Kayıtlı	Đã đăng ký
+Giriş yaparsanız dil ve görünüm gibi tercihleriniz hesabınıza kaydedilir; dosyalarınız eşitlenmez.	Khi đăng nhập, các tùy chọn như ngôn ngữ và giao diện được lưu vào tài khoản; tệp của bạn không được đồng bộ.
+Tercihler	Tùy chọn
+Hesabınıza kaydedildi	Đã lưu vào tài khoản
+Yeniden giriş yapın	Đăng nhập lại
+Bekliyor	Đang chờ
+Destek	Hỗ trợ
+TALA-OS Destek	Hỗ trợ TALA-OS
+Sohbet şu anda kapalı.	Trò chuyện hiện đang đóng.
+Bize e-posta yazın, elle yanıtlayalım:	Hãy gửi email, chúng tôi sẽ trực tiếp trả lời:
+Adresi Kopyala	Sao chép địa chỉ
+Yeniden Dene	Thử lại
+Merhaba! TALA-OS hakkında ne sormak istersiniz?	Xin chào! Bạn muốn hỏi gì về TALA-OS?
+Yanıt yazılıyor…	Đang viết câu trả lời…
+Sorunuzu yazın	Nhập câu hỏi
+Gönder	Gửi
+Sorular Google Gemini'ye gönderilir; kişisel bilgi yazmayın. Yanıtlar yanlış olabilir.	Câu hỏi được gửi tới Google Gemini; đừng nhập thông tin cá nhân. Câu trả lời có thể sai.
+Adres kopyalandı.	Đã sao chép địa chỉ.
+Soru sınırı doldu, daha sonra deneyin.	Đã hết lượt hỏi, hãy thử lại sau.
+Yanıt alınamadı. support@tala-os.com.tr adresine yazabilirsiniz.	Không nhận được trả lời. Bạn có thể viết tới support@tala-os.com.tr.

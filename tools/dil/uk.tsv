@@ -192,7 +192,7 @@ Giriş Yap	Увійти
 Hesap Oluştur	Створити запис
 E-posta	Ел. пошта
 TALA Hesabı parolası (en az 8 karakter)	Пароль облікового запису TALA (від 8 символів)
-Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz. Şu anda bulut eşzamanlaması yoktur.	Обліковий запис необов’язковий: TALA-OS повністю працює й без нього. Увійти можна пізніше в Системних параметрах. Хмарної синхронізації поки немає.
+Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz.	Обліковий запис необов’язковий: TALA-OS повністю працює й без нього. Увійти можна пізніше в Системних параметрах.
 Bu bilgisayarı TALA'ya kaydet	Зареєструвати цей комп’ютер у TALA
 Bilgisayara bir numara verilir. Sunucumuzda yalnızca numara, kurulum tarihi, sürüm, işlemci türü ve dil şifrelenmiş olarak saklanır; giriş yaparsanız numara hesabınıza bağlanır.	Комп’ютер отримає номер. На нашому сервері зашифровано зберігаються лише номер, дата налаштування, версія, тип процесора й мова; після входу номер прив’язується до вашого запису.
 Hoş geldiniz, %s	Вітаємо, %s
@@ -220,3 +220,25 @@ Tarayıcıda Aç	Відкрити в браузері
 Bölge	Регіон
 Açık Linux uygulamaları yeni dili yeniden açılınca kullanır.	Відкриті програми Linux перейдуть на нову мову після перезапуску.
 Makine kaydı	Реєстрація комп’ютера
+Bu bilgisayar TALA'ya kayıtlı.	Цей комп’ютер зареєстровано в TALA.
+Giriş için bu bilgisayarın kayıtlı olması ve dosyaların diskte saklanması gerekir.	Для входу комп’ютер має бути зареєстрований, а файли — зберігатися на диску.
+Kayıtlı	Зареєстровано
+Giriş yaparsanız dil ve görünüm gibi tercihleriniz hesabınıza kaydedilir; dosyalarınız eşitlenmez.	Якщо ввійти, налаштування, як-от мова та вигляд, зберігаються в обліковому записі; файли не синхронізуються.
+Tercihler	Уподобання
+Hesabınıza kaydedildi	Збережено в обліковому записі
+Yeniden giriş yapın	Увійдіть знову
+Bekliyor	Очікування
+Destek	Підтримка
+TALA-OS Destek	Підтримка TALA-OS
+Sohbet şu anda kapalı.	Чат зараз закрито.
+Bize e-posta yazın, elle yanıtlayalım:	Напишіть нам, ми відповімо особисто:
+Adresi Kopyala	Копіювати адресу
+Yeniden Dene	Спробувати ще раз
+Merhaba! TALA-OS hakkında ne sormak istersiniz?	Вітаємо! Що ви хочете дізнатися про TALA-OS?
+Yanıt yazılıyor…	Пишеться відповідь…
+Sorunuzu yazın	Введіть запитання
+Gönder	Надіслати
+Sorular Google Gemini'ye gönderilir; kişisel bilgi yazmayın. Yanıtlar yanlış olabilir.	Запитання надсилаються до Google Gemini; не вводьте особистих даних. Відповіді можуть бути хибними.
+Adres kopyalandı.	Адресу скопійовано.
+Soru sınırı doldu, daha sonra deneyin.	Ліміт запитань вичерпано, спробуйте пізніше.
+Yanıt alınamadı. support@tala-os.com.tr adresine yazabilirsiniz.	Відповідь не отримано. Ви можете написати на support@tala-os.com.tr.

@@ -332,13 +332,17 @@ static void build_pane(SettingsSt *s) {
         r_custom(CU_AVATAR);
         r_button(u"Ad", u"Adı Değiştir", B_NAME);
         r_link(u"Parola", P_PASSWORD);
+#ifndef TALA_LINUX
         r_note(u"Bu hesap yalnızca bu bilgisayarda bulunur. Bulut hesabı ve eşzamanlama yoktur.");
+#endif
         r_title(u"TALA Hesabı");
         r_custom(CU_TALA);
 #ifdef TALA_LINUX
         r_value(u"Giriş yapılan hesap", hesap_eposta[0] ? hesap_eposta : u"Yok");
         r_button(u"TALA Hesabı", hesap_eposta[0] ? u"Çıkış Yap" : u"Giriş Yap…", hesap_eposta[0] ? B_TALA_CIKIS : B_TALA_GIRIS);
-        r_value(u"Bu bilgisayarın numarası", makine_no[0] ? makine_no : cfg.kayit ? u"Henüz alınmadı" : u"Kayıtlı değil");
+        if (hesap_eposta[0]) r_value(u"Tercihler", esit.durum == ES_OTURUM ? u"Yeniden giriş yapın" : esit.durum == ES_TAMAM ? u"Hesabınıza kaydedildi" : u"Bekliyor");
+        r_note(u"Giriş yaparsanız dil ve görünüm gibi tercihleriniz hesabınıza kaydedilir; dosyalarınız eşitlenmez.");
+        r_value(u"Makine kaydı", makine_kayitli[0] ? u"Kayıtlı" : u"Kayıtlı değil");
         r_button(u"Hesap sayfası", u"Tarayıcıda Aç", B_HESAP);
 #endif
         break;
@@ -567,7 +571,7 @@ static void build_pane(SettingsSt *s) {
         r_value(u"Mikrofon", u"Donanım yok");
 #endif
         r_value(u"Analiz ve İyileştirme", u"Veri toplanmaz");
-        DIS(r_value(u"Makine kaydı", makine_no[0] ? makine_no : u"Yok");)
+        DIS(r_value(u"Makine kaydı", makine_kayitli[0] ? u"Kayıtlı" : u"Kayıtlı değil");)
         r_value(u"Disk Şifreleme", u"Kapalı (desteklenmiyor)");
         r_title(u"Güvenlik");
         r_custom(CU_LOCKDOWN);
@@ -1123,7 +1127,7 @@ static void settings_button(int id) {
     if (id >= B_UYG) { open_app(id - B_UYG, NULL); return; }
     if (id >= B_DISK) { disk_sor(id - B_DISK); return; }
     if (id == B_TALA_GIRIS) { lock_screen(1); kurulum_ac(1); return; }
-    if (id == B_TALA_CIKIS) { const char *a[] = {"tala-hesap", "cikis", NULL}; k_baslat(2402, a); return; }
+    if (id == B_TALA_CIKIS) { const char *a[] = {"sudo", "-n", "/usr/lib/tala/yonet", "hesap", "cikis", NULL}; k_baslat(2402, a); return; }
     if (id == B_GUNCEL_BAK) { guncelleme_bak(); return; }
     if (id == B_GUNCELLE) { guncelleme_sor(); return; }
     if (id == B_SISTEM_SIFIRLA) { sistem_sifirla_sor(); return; }

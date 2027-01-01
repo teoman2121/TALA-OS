@@ -10,7 +10,7 @@ static int uyg_uyuyor(int a, const CH *q) {
     static const struct { int app; const CH *ad; } OBUR[] = {
         {APP_ACTIVITY, u"etkinlik monitörü, sistem izleyici, task manager"}, {APP_BROWSER, u"firefox, internet, web, safari, chrome"},
         {APP_STORE, u"app store, program yükle"}, {APP_TERMINAL, u"konsol, komut satırı"}, {APP_FINDER, u"dosya yöneticisi, gezgin"},
-        {APP_SETTINGS, u"denetim masası, tercihler"}, {APP_TEXTEDIT, u"not defteri, belge"}, {APP_FREEFORM, u"çizim, resim yap"}};
+        {APP_SETTINGS, u"denetim masası, tercihler"}, {APP_DESTEK, u"yardım, help, support, soru"}, {APP_TEXTEDIT, u"not defteri, belge"}, {APP_FREEFORM, u"çizim, resim yap"}};
     if (ad_uyar(APPS[a].name, q)) return 1;
     for (u64 i = 0; i < sizeof OBUR / sizeof *OBUR; i++)
         if (OBUR[i].app == a && slen(q) > 2 && scontains(OBUR[i].ad, q)) return 1;
@@ -66,6 +66,8 @@ static App APPS[APP_MAX] = {
                       term_wheel, TERM_TICK, TERM_CLOSE, term_menus, term_command},
     [APP_SETTINGS] = {u"Sistem Ayarları", IC_SETTINGS, 860, 640, 0, settings_open, settings_draw, settings_click,
                       settings_drag, settings_key, settings_wheel, NULL, NULL, NULL, NULL},
+    [APP_DESTEK] = {u"Destek", IC_DESTEK, 460, 600, 0, destek_open, destek_draw, destek_click, NULL, destek_key,
+                    destek_wheel, NULL, NULL, NULL, NULL},
     [APP_ABOUT] = {u"Bu Bilgisayar Hakkında", IC_COMPUTER, 300, 440, 0, about_open, about_draw, about_click, NULL,
                    NULL, NULL, NULL, NULL, NULL, NULL},
 #ifdef TALA_LINUX

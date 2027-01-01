@@ -792,7 +792,7 @@ Giriş Yap	Sign In
 Hesap Oluştur	Create Account
 E-posta	E-mail
 TALA Hesabı parolası (en az 8 karakter)	TALA Account password (at least 8 characters)
-Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz. Şu anda bulut eşzamanlaması yoktur.	An account is optional; TALA-OS works fully without one. You can sign in later from System Settings. There is no cloud sync yet.
+Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz.	An account is optional; TALA-OS works fully without one. You can sign in later from System Settings.
 Bu bilgisayarı TALA'ya kaydet	Register this computer with TALA
 Bilgisayara bir numara verilir. Sunucumuzda yalnızca numara, kurulum tarihi, sürüm, işlemci türü ve dil şifrelenmiş olarak saklanır; giriş yaparsanız numara hesabınıza bağlanır.	The computer gets a number. Our server stores only the number, setup date, version, processor type and language, encrypted; if you sign in, the number is linked to your account.
 Hoş geldiniz, %s	Welcome, %s
@@ -820,3 +820,25 @@ Tarayıcıda Aç	Open in Browser
 Bölge	Region
 Açık Linux uygulamaları yeni dili yeniden açılınca kullanır.	Open Linux apps use the new language after they are reopened.
 Makine kaydı	Computer registration
+Bu bilgisayar TALA'ya kayıtlı.	This computer is registered with TALA.
+Giriş için bu bilgisayarın kayıtlı olması ve dosyaların diskte saklanması gerekir.	To sign in, this computer must be registered and your files kept on a disk.
+Kayıtlı	Registered
+Giriş yaparsanız dil ve görünüm gibi tercihleriniz hesabınıza kaydedilir; dosyalarınız eşitlenmez.	If you sign in, preferences such as language and appearance are saved to your account; your files are not synced.
+Tercihler	Preferences
+Hesabınıza kaydedildi	Saved to your account
+Yeniden giriş yapın	Sign in again
+Bekliyor	Waiting
+Destek	Support
+TALA-OS Destek	TALA-OS Support
+Sohbet şu anda kapalı.	Chat is currently off.
+Bize e-posta yazın, elle yanıtlayalım:	Email us and we will answer in person:
+Adresi Kopyala	Copy Address
+Yeniden Dene	Try Again
+Merhaba! TALA-OS hakkında ne sormak istersiniz?	Hello! What would you like to ask about TALA-OS?
+Yanıt yazılıyor…	Writing a reply…
+Sorunuzu yazın	Type your question
+Gönder	Send
+Sorular Google Gemini'ye gönderilir; kişisel bilgi yazmayın. Yanıtlar yanlış olabilir.	Questions are sent to Google Gemini; do not enter personal information. Answers can be wrong.
+Adres kopyalandı.	Address copied.
+Soru sınırı doldu, daha sonra deneyin.	Question limit reached, try again later.
+Yanıt alınamadı. support@tala-os.com.tr adresine yazabilirsiniz.	No reply received. You can write to support@tala-os.com.tr.

@@ -2,10 +2,7 @@ name: ISO
 
 # Altı mimarinin ISO'sunu derler, her birini QEMU'da açıp dener.
 # Elle çalıştırılırken bir sürüm etiketi verilirse, denemeyi geçen ISO'lar o sürüme eklenir.
-on:
-  push:
-    branches: [main]
-    paths: ["src/**", "assets/**", "tools/*.py", "ci/**", ".github/workflows/iso.yml"]
+on: # yalnizca elle: bu denemeler artik linux.yml icinde
   workflow_dispatch:
     inputs:
       surum:

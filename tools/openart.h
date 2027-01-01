@@ -363,6 +363,22 @@ static void open_icons(void) {
         F_(poly_(ok, 3), 0x3B4BD0);
     }));
 
+    add_icon(@"destek", canvas_(^{ // konusma balonu ve soru isareti
+        tile_(0x4FC3FF, 0x0A6BE0);
+        double uc[] = {44, 44, 40, 22, 66, 40};
+        NSBezierPath *b = rr_(24, 38, 80, 62, 24);
+        [b appendBezierPath:poly_(uc, 3)];
+        b.windingRule = NSWindingRuleNonZero;
+        shadow_(rr_(24, 38, 80, 62, 24), 0xFFFFFF);
+        F_(poly_(uc, 3), 0xFFFFFF);
+        NSBezierPath *s = [NSBezierPath bezierPath];
+        [s moveToPoint:NSMakePoint(53, 79)];
+        [s curveToPoint:NSMakePoint(75, 78) controlPoint1:NSMakePoint(54, 93) controlPoint2:NSMakePoint(75, 92)];
+        [s curveToPoint:NSMakePoint(64, 62) controlPoint1:NSMakePoint(75, 69) controlPoint2:NSMakePoint(64, 70)];
+        S_(s, 0x1173E6, 7);
+        F_(dot_(64, 51, 4.6), 0x1173E6);
+    }));
+
     add_icon(@"folder", canvas_(^{
         shadow_(rr_(14, 84, 44, 24, 8), 0xD98F26);
         shadow_(rr_(12, 22, 104, 80, 10), 0xD98F26);
