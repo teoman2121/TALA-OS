@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notlar">TALA Notlar</string>
+    <style name="Tala" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FF10131C</item>
+        <item name="android:statusBarColor">#00000000</item>
+        <item name="android:navigationBarColor">#00000000</item>
+        <item name="android:colorAccent">#FF007AFF</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+    <!-- ana ekran: Android geçişleri "ana ekrana dönüş" olarak oynatsın diye duvar kâğıdı penceresi sayılır -->
+    <style name="Ev" parent="Tala">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+    <style name="Beyaz" parent="Tala"><item name="android:windowBackground">#FFF2F2F7</item></style>
+    <style name="Masa" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">#FF000000</item>
+    </style>
+</resources>
