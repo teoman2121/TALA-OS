@@ -1,24 +1,27 @@
-# Gecici: bir ISO'nun acilis gunlugune bakmak icin (gelistirme dali)
+# Gecici: bir ISO'nun acilis gunlugune bakmak ve VirtualBox'ta denemek icin (gelistirme dali)
 name: Ayikla
 on:
   push:
     branches: [linux-katmani]
     paths: [".github/workflows/ayikla.yml"]
 permissions:
-  contents: read
+  contents: write
   actions: read
+concurrency: { group: ayikla, cancel-in-progress: true }
 jobs:
   i686:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
         with: { name: iso-i686, path: iso, run-id: 53108381297, github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: iso-x86_64, path: iso, run-id: 53108381297, github-token: "${{ github.token }}" }
       - name: Paketler
         run: |
           sudo apt-get update -qq
-          sudo NEEDRESTART_MODE=l apt-get install -y -qq qemu-system-x86 ovmf-ia32 mtools xorriso > /dev/null
+          sudo NEEDRESTART_MODE=l apt-get install -y -qq qemu-system-x86 ovmf ovmf-ia32 mtools xorriso > /dev/null
           sudo chmod 666 /dev/kvm
-          mkdir m; sudo mount -o loop,ro iso/TALA-OS-i686.iso m; find m -type f | head -30
+          mkdir m; sudo mount -o loop,ro iso/TALA-OS-i686.iso m
           cp m/TALA/LINUX/CEKIRDEK m/TALA/LINUX/INITRD .
       - name: Ac
         run: |
@@ -26,15 +29,48 @@ jobs:
           kom="console=ttyS0,115200 loglevel=7 ignore_loglevel systemd.journald.forward_to_console=1"
           cp $iso c.iso
           lba=$(xorriso -indev c.iso -report_el_torito plain 2>/dev/null | awk '/^El Torito boot img .*UEFI/ {print $NF}')
-          echo "$kom" > KOMUT.TXT
+          echo "$kom efi=noruntime" > KOMUT.TXT
           mcopy -o -i c.iso@@$((lba * 2048)) KOMUT.TXT ::/TALA/LINUX/
           cd_() { echo "-drive if=none,id=ortam,format=raw,readonly=on,file=$1 -device virtio-scsi-pci -device scsi-cd,drive=ortam"; }
-          ort="-m 3072 -smp 4 -display none -no-reboot -nic none"
+          ort="-m 3072 -smp 4 -display none -no-reboot -nic none -vga none -device virtio-gpu-pci,xres=1920,yres=1080"
           timeout 45 qemu-system-i386 -machine q35,accel=kvm -cpu max $ort -kernel CEKIRDEK -initrd INITRD -append "$kom" $(cd_ $iso) -serial file:a.txt &
-          timeout 45 qemu-system-i386 -machine q35,accel=kvm -cpu Nehalem $ort -kernel CEKIRDEK -initrd INITRD -append "$kom" $(cd_ $iso) -serial file:b.txt &
           cp /usr/share/OVMF/OVMF32_VARS_4M.fd v.fd; chmod 644 v.fd
           timeout 55 qemu-system-i386 -machine q35,smm=on,accel=kvm -cpu max -global driver=cfi.pflash01,property=secure,value=on \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF32_CODE_4M.secboot.fd -drive if=pflash,format=raw,file=v.fd $ort \
-            -vga none -device virtio-gpu-pci,xres=1920,yres=1080 $(cd_ c.iso) -serial file:c.txt &
+            $(cd_ c.iso) -serial file:c.txt &
+          mkdir m64; sudo mount -o loop,ro iso/TALA-OS-x86_64.iso m64
+          ay="$kom systemd.journald.max_level_console=debug systemd.setenv=TALA_AYRINTI=1"
+          o64="-m 3072 -smp 4 -display none -no-reboot -nic none -cpu max -device qemu-xhci -device usb-kbd -device usb-tablet"
+          for d in std:d qxl:e vmware:g; do
+            timeout 45 qemu-system-x86_64 -machine q35,accel=kvm $o64 -vga ${d%:*} -kernel m64/TALA/LINUX/CEKIRDEK -initrd m64/TALA/LINUX/INITRD -append "$ay" \
+              $(cd_ iso/TALA-OS-x86_64.iso) -serial file:${d#*:}.txt &
+          done
           wait || true
-          for f in a b c; do echo "===== $f: $(wc -l < $f.txt) satir"; tail -45 $f.txt | cut -c1-200; done
+          for f in a c; do echo "===== $f: $(wc -l < $f.txt) satir"; grep -aE 'oturum|tala|drm|Exception|panic|segfault|code=' $f.txt | head -40 | cut -c1-220; done
+          for f in d e g; do echo "===== $f: $(wc -l < $f.txt) satir"; grep -aE 'oturum|tala\[|drm|\] \[|segfault|code=' $f.txt | grep -avE 'registry|interface' | head -70 | cut -c1-240; done
+  vbox:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: iso-x86_64, path: iso, run-id: 53108381297, github-token: "${{ github.token }}" }
+      - name: VirtualBox kur
+        run: |
+          # Ubuntu'nun paketi bu makinelerin cekirdeginde derlenmiyor: Oracle'in guncel surumu
+          curl -fsSL https://www.virtualbox.org/download/oracle_vbox_2016.asc | sudo gpg --dearmor -o /usr/share/keyrings/vbox.gpg
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/vbox.gpg] https://download.virtualbox.org/virtualbox/debian $(lsb_release -cs) contrib" | sudo tee /etc/apt/sources.list.d/vbox.list
+          sudo apt-get update -qq
+          sudo NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "linux-headers-$(uname -r)" \
+            virtualbox-7.2 python3-pil > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
+          sudo rmmod kvm_amd kvm_intel kvm 2>/dev/null || true   # sanallastirma komutlarini KVM tutmasin
+          lsmod | grep -q vboxdrv || sudo /sbin/vboxconfig || { tail -40 /var/log/vbox-setup.log; exit 1; }
+          sudo modprobe -a vboxnetflt vboxnetadp || true
+          VBoxManage --version
+          python3 -c "import vboxapi; print(vboxapi.__file__)" || dpkg -L virtualbox-7.2 | grep -i python | head
+      - name: Ac ve dene
+        run: timeout 700 python3 ci/dene.py x86_64 iso/TALA-OS-x86_64.iso goruntuler --vbox=vmsvga --linux=
+      - name: Goruntuler
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: "[ ! -d goruntuler ] || { mkdir vb; for f in goruntuler/*.png; do cp \"$f\" \"vb/vbox-${f##*/}\"; done; ci/goruntu-gonder.sh vb ekran-linux vbox-x86_64-; }"
