@@ -74,8 +74,12 @@ static void linux_baslat(HANDLE image) {
         int n = fs_read(LX_KOMUT, ek, sizeof ek - 1); /* denemeler ve sorun giderme: cekirdek komut satiri */
         if (n > 0) {
             while (n && ek[n - 1] <= ' ') n--;
-            utf8to16(ek, n, komut, 600);
+            utf8to16(ek, n, komut, 560);
         }
+        /* metin konsolu ekran belleginde yer tutmasin: 16 MB'lik sanal kartlarda masaustune yer kalmiyor */
+        scat(komut, u" drm_kms_helper.fbdev_emulation=0", 600);
+        /* 32 bit UEFI: bazi aygit yazilimlari (OVMF'in SMM'li surumu) Linux'tan gelen calisma zamani cagrilarinda cokuyor */
+        if (sizeof(void *) == 4) scat(komut, u" efi=noruntime", 600);
         s = BS->LoadImage(0, image, &yol, cek, (UINTN)boy, &h);
         if (!ERR(s) && !ERR(s = BS->HandleProtocol(h, &G_LOADED, (void **)&li))) {
             li->opts = komut;

@@ -4,6 +4,7 @@ After=systemd-user-sessions.service systemd-logind.service dbus.socket tala-disk
 Wants=dbus.socket systemd-logind.service tala-disk.service
 Conflicts=getty@tty1.service
 ConditionPathExists=/dev/tty0
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -22,6 +23,7 @@ TTYVHangup=yes
 StandardInput=tty-fail
 StandardOutput=journal
 StandardError=journal
+SyslogLevel=notice
 TimeoutStopSec=6
 
 [Install]

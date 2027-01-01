@@ -7,6 +7,13 @@ export WLR_RENDERER=pixman XCURSOR_THEME=TALA XCURSOR_SIZE=24
 # 3B hizlandirma yoksa OpenGL isteyen uygulamalar yazilim cizicisini kullanir
 [ -e /dev/dri/renderD128 ] || export LIBGL_ALWAYS_SOFTWARE=1
 cd "$HOME" || exit 1
+# ekran kartinin surucusu yuklenip oturum yoneticisine bildirilene kadar bekle (en cok 10 sn)
+i=0
+while [ $i -lt 100 ]; do
+  for k in /dev/dri/card[0-9]; do udevadm info -q property "$k" 2>/dev/null | grep -q '^CURRENT_TAGS=.*:seat:' && break 2; done
+  i=$((i + 1))
+  sleep 0.1
+done
 # AVX2'li islemcilerde o komutlarla derlenmis surum
 t=/usr/lib/tala/tala
 [ -x "$t-v3" ] && grep -qw avx2 /proc/cpuinfo && grep -qw bmi2 /proc/cpuinfo && grep -qw fma /proc/cpuinfo && t=$t-v3

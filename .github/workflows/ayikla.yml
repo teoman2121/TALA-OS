@@ -1,4 +1,4 @@
-# Gecici: bir ISO'nun acilis gunlugune bakmak ve VirtualBox'ta denemek icin (gelistirme dali)
+# Gecici: LoongArch'ta tarayicinin neden acilmadigina bakmak icin (gelistirme dali)
 name: Ayikla
 on:
   push:
@@ -7,71 +7,37 @@ on:
 permissions:
   contents: write
   actions: read
-concurrency: { group: ayikla, cancel-in-progress: true }
+concurrency: { group: ayikla-loong, cancel-in-progress: true }
 jobs:
-  qemu:
-    strategy:
-      fail-fast: false
-      matrix:
-        t: [i686-efi, i686-dogrudan, x86_64-std, x86_64-vmware, x86_64-qxl]
-    name: ${{ matrix.t }}
+  loong:
     runs-on: ubuntu-24.04
     container: { image: "debian:trixie", options: --privileged }
     steps:
+      - uses: actions/checkout@v4
       - name: Paketler
         run: |
           apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-x86 ipxe-qemu ovmf ovmf-ia32 mtools xorriso > /dev/null 2>&1
-          t=${{ matrix.t }}; echo "M=${t%-*}" >> $GITHUB_ENV
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-misc ipxe-qemu qemu-efi-loongarch64 mtools xorriso python3 git ca-certificates > /dev/null 2>&1
       - uses: actions/download-artifact@v4
-        with: { name: "iso-${{ startsWith(matrix.t, 'i686') && 'i686' || 'x86_64' }}", path: iso, run-id: 53108381297, github-token: "${{ github.token }}" }
+        with: { name: iso-loongarch64, path: iso, run-id: 53108381297, github-token: "${{ github.token }}" }
       - name: Ac
         run: |
-          iso=$(ls iso/*.iso)
-          kom="console=ttyS0,115200 loglevel=7 ignore_loglevel systemd.journald.forward_to_console=1 systemd.journald.max_level_console=debug systemd.setenv=TALA_AYRINTI=1"
-          xorriso -osirrox on -indev $iso -extract /TALA/LINUX/CEKIRDEK CEKIRDEK -extract /TALA/LINUX/INITRD INITRD > /dev/null 2>&1
-          cd_() { echo "-drive if=none,id=ortam,format=raw,readonly=on,file=$1 -device virtio-scsi-pci -device scsi-cd,drive=ortam"; }
-          ort="-m 3072 -smp 4 -display none -no-reboot -nic none -device qemu-xhci -device usb-kbd -device usb-tablet -cpu max -serial file:s.txt"
-          vio="-vga none -device virtio-gpu-pci,xres=1920,yres=1080"
-          case ${{ matrix.t }} in
-          i686-efi)
-            lba=$(xorriso -indev $iso -report_el_torito plain 2>/dev/null | awk '/^El Torito boot img .*UEFI/ {print $NF}')
-            echo "$kom" > KOMUT.TXT
-            mcopy -o -i $iso@@$((lba * 2048)) KOMUT.TXT ::/TALA/LINUX/
-            cp /usr/share/OVMF/OVMF32_VARS_4M.fd v.fd; chmod 644 v.fd
-            timeout 50 qemu-system-i386 -machine q35,smm=on,accel=kvm -global driver=cfi.pflash01,property=secure,value=on \
-              -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF32_CODE_4M.secboot.fd -drive if=pflash,format=raw,file=v.fd $ort $vio $(cd_ $iso) || true ;;
-          i686-dogrudan) timeout 40 qemu-system-i386 -machine q35,accel=kvm $ort $vio -kernel CEKIRDEK -initrd INITRD -append "$kom" $(cd_ $iso) || true ;;
-          *) timeout 40 qemu-system-x86_64 -machine q35,accel=kvm $ort -vga $(echo ${{ matrix.t }} | cut -d- -f2) -kernel CEKIRDEK -initrd INITRD -append "$kom" $(cd_ $iso) || true ;;
-          esac
-          wc -l s.txt
-          echo "=== masaustunun gunlugu (yinelenenler sayiyla)"
-          grep -a 'oturum\[' s.txt | sed -E 's/^.*oturum\[[0-9]+\]: ([0-9:.]+ )?//' | grep -vE '\]   [0-9]+x[0-9]+ @|Adding |registry|interface' | awk '{c[$0]++; if (c[$0]==1) s[++n]=$0} END {for (i=1;i<=n && i<=70;i++) print c[s[i]] "x " s[i]}' | cut -c1-230
-          echo "=== cekirdek"; grep -aE 'drm|simple|Exception|anic|BUG|Oops|segfault|hung' s.txt | grep -av oturum | head -30 | cut -c1-200
-          echo "=== son"; grep -av '^.\?$' s.txt | tail -25 | cut -c1-200
-  vbox:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: iso-x86_64, path: iso, run-id: 53108381297, github-token: "${{ github.token }}" }
-      - name: VirtualBox kur
-        run: |
-          # Ubuntu'nun paketi bu makinelerin cekirdeginde derlenmiyor: Oracle'in guncel surumu
-          curl -fsSL https://download.virtualbox.org/virtualbox/debian/oracle_vbox_2016.asc | sudo gpg --dearmor -o /usr/share/keyrings/vbox.gpg
-          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/vbox.gpg] https://download.virtualbox.org/virtualbox/debian $(lsb_release -cs) contrib" | sudo tee /etc/apt/sources.list.d/vbox.list
-          sudo apt-get update -qq
-          sudo NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "linux-headers-$(uname -r)" \
-            virtualbox-7.2 python3-pil > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
-          sudo rmmod kvm_amd kvm_intel kvm 2>/dev/null || true   # sanallastirma komutlarini KVM tutmasin
-          lsmod | grep -q vboxdrv || sudo /sbin/vboxconfig || { tail -40 /var/log/vbox-setup.log; exit 1; }
-          sudo modprobe -a vboxnetflt vboxnetadp || true
-          VBoxManage --version
-          python3 -c "import vboxapi; print(vboxapi.__file__)" || dpkg -L virtualbox-7.2 | grep -i python | head
-      - name: Ac ve dene
-        run: timeout 700 python3 ci/dene.py x86_64 iso/TALA-OS-x86_64.iso goruntuler --vbox=vmsvga --linux=
+          iso=iso/TALA-OS-loongarch64.iso
+          lba=$(xorriso -indev $iso -report_el_torito plain 2>/dev/null | awk '/^El Torito boot img .*UEFI/ {print $NF}')
+          echo "console=ttyS0,115200 loglevel=4 systemd.journald.forward_to_console=1 systemd.journald.max_level_console=info" > KOMUT.TXT
+          mcopy -o -i $iso@@$((lba * 2048)) KOMUT.TXT ::/TALA/LINUX/
+          python3 - <<'PY'
+          import re
+          s = open('ci/dene.py').read()
+          s = s.replace('sunucu.bekle("js-tamam", 40)', 'sunucu.bekle("js-tamam", 150)')
+          open('ci/dene.py', 'w').write(s)
+          PY
+          timeout 1100 python3 ci/dene.py loongarch64 $iso goruntuler --virtio --linux= > cikti.txt 2>&1 || true
+          grep -aE '^\[ *[0-9]+\.[0-9]s\]' cikti.txt | tail -40
+          echo "=== firefox ve cokmeler"; grep -aiE 'firefox|segfault|coredump|illegal|killed|oom|glycin|bwrap' goruntuler/*seri.txt | tail -50 | cut -c1-260
+          echo "=== son"; grep -av '^.\?$' goruntuler/*seri.txt | tail -25 | cut -c1-220
       - name: Goruntuler
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: "[ ! -d goruntuler ] || { mkdir vb; for f in goruntuler/*.png; do cp \"$f\" \"vb/vbox-${f##*/}\"; done; ci/goruntu-gonder.sh vb ekran-linux vbox-x86_64-; }"
+        run: "[ ! -d goruntuler ] || ci/goruntu-gonder.sh goruntuler ekran-linux loongarch64-"

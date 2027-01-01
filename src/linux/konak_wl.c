@@ -128,6 +128,9 @@ static pixman_region32_t yeni;       /* son gonderilen kareden beri degisen yer 
 /* arka arkaya kullanilan ekran tamponlari: her birinde neresi eski */
 static struct { struct wlr_buffer *b; pixman_region32_t eski; } tampon[4];
 static int ntampon;
+static struct wlr_buffer *ekranda;   /* gosterilen tampon */
+static bool tek;                     /* ekran bellegi ikinci tampona yetmiyor: gosterilene yazilir */
+static int kare_hata;
 static bool kare_yolda, geri_cagri;
 static k64 son_cagri;
 static struct wl_listener cikis_kare, cikis_yok, yeni_cikis, yeni_girdi;
@@ -172,15 +175,40 @@ static void boy_oku(void) {
     }
     hepsi_eskidi();
 }
+static struct wlr_buffer *tampon_al(struct wlr_output_state *st) {
+    if (!wlr_output_configure_primary_swapchain(cikis, st, &cikis->swapchain)) return NULL;
+#if SURUM(0, 19)
+    return wlr_swapchain_acquire(cikis->swapchain);
+#else
+    return wlr_swapchain_acquire(cikis->swapchain, NULL);
+#endif
+}
+static void ekrana_gecti(struct wlr_buffer *b) {
+    if (b == ekranda) return;
+    if (ekranda) wlr_buffer_unlock(ekranda);
+    ekranda = b ? wlr_buffer_lock(b) : NULL;
+}
 static bool mod_uygula(int i) {
     struct wlr_output_state st;
+    struct wlr_buffer *b;
+    void *veri;
+    uint32_t bicim;
+    size_t adim;
     wlr_output_state_init(&st);
     wlr_output_state_set_enabled(&st, true);
     if (i >= 0 && mod[i].m) wlr_output_state_set_mode(&st, mod[i].m);
     else if (i >= 0) wlr_output_state_set_custom_mode(&st, mod[i].w, mod[i].h, 0);
+    if ((b = tampon_al(&st))) { /* hangi tamponun gosterildigi bilinsin */
+        if (wlr_buffer_begin_data_ptr_access(b, WLR_BUFFER_DATA_PTR_ACCESS_WRITE, &veri, &bicim, &adim)) {
+            memset(veri, 0, adim * (size_t)b->height);
+            wlr_buffer_end_data_ptr_access(b);
+        }
+        wlr_output_state_set_buffer(&st, b);
+    }
     bool ok = wlr_output_commit_state(cikis, &st);
     wlr_output_state_finish(&st);
-    if (ok) { kare_yolda = false; boy_oku(); }
+    if (ok) { ekrana_gecti(b); tek = false; kare_hata = 0; kare_yolda = false; boy_oku(); }
+    if (b) wlr_buffer_unlock(b);
     return ok;
 }
 int k_mod(int i, int *w, int *h) {
@@ -216,13 +244,7 @@ static void kare_gonder(void) {
     size_t adim;
     int n, k = 0;
     wlr_output_state_init(&st);
-    struct wlr_buffer *b = NULL;
-    if (wlr_output_configure_primary_swapchain(cikis, &st, &cikis->swapchain))
-#if SURUM(0, 19)
-        b = wlr_swapchain_acquire(cikis->swapchain);
-#else
-        b = wlr_swapchain_acquire(cikis->swapchain, NULL);
-#endif
+    struct wlr_buffer *b = tek && ekranda ? wlr_buffer_lock(ekranda) : tampon_al(&st);
     if (!b) { wlr_output_state_finish(&st); return; }
     while (k < ntampon && tampon[k].b != b) k++;
     if (k == ntampon) { /* bu tampona ilk kez yaziliyor */
@@ -240,8 +262,11 @@ static void kare_gonder(void) {
         if (olcek > 1) pixman_region32_union_rect(&yeni, &yeni, 0, 0, (unsigned)cikis->width, (unsigned)cikis->height);
         wlr_output_state_set_buffer(&st, b);
         wlr_output_state_set_damage(&st, &yeni);
-        if (wlr_output_commit_state(cikis, &st)) { kare_yolda = true; pixman_region32_clear(&yeni); }
-        else hepsi_eskidi();
+        if (wlr_output_commit_state(cikis, &st)) { kare_yolda = true; kare_hata = 0; ekrana_gecti(b); pixman_region32_clear(&yeni); }
+        else {
+            if (++kare_hata >= 3) tek = true;
+            hepsi_eskidi();
+        }
     }
     wlr_buffer_unlock(b);
     wlr_output_state_finish(&st);
@@ -1389,7 +1414,7 @@ void k_tema(int koyu, unsigned vurgu) {
     k_baslat(2000, a);
 }
 
-OLAY(cikis_gitti) { (void)l; (void)v; BIRAK(cikis_kare); BIRAK(cikis_yok); cikis = NULL; kare_yolda = false; }
+OLAY(cikis_gitti) { (void)l; (void)v; BIRAK(cikis_kare); BIRAK(cikis_yok); ekrana_gecti(NULL); cikis = NULL; kare_yolda = false; }
 OLAY(cikis_geldi) {
     (void)l;
     struct wlr_output *o = v;

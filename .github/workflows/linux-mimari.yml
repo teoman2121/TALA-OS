@@ -135,13 +135,17 @@ jobs:
         with: { name: "iso-${{ inputs.ad }}", path: iso }
       - name: VirtualBox kur
         run: |
-          sudo add-apt-repository -y -n multiverse
+          # Ubuntu'nun paketi bu makinelerin cekirdeginde derlenmiyor: Oracle'in guncel surumu
+          curl -fsSL https://download.virtualbox.org/virtualbox/debian/oracle_vbox_2016.asc | sudo gpg --dearmor -o /usr/share/keyrings/vbox.gpg
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/vbox.gpg] https://download.virtualbox.org/virtualbox/debian $(lsb_release -cs) contrib" | sudo tee /etc/apt/sources.list.d/vbox.list
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "linux-headers-$(uname -r)" \
-            virtualbox virtualbox-dkms python3-pil > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
+          sudo NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "linux-headers-$(uname -r)" \
+            virtualbox-7.2 python3-pil > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
           sudo rmmod kvm_amd kvm_intel kvm 2>/dev/null || true   # sanallastirma komutlarini KVM tutmasin
-          sudo modprobe -a vboxdrv vboxnetflt vboxnetadp || { dkms status; sudo dmesg | tail -20; exit 1; }
+          lsmod | grep -q vboxdrv || sudo /sbin/vboxconfig || { tail -40 /var/log/vbox-setup.log; exit 1; }
+          sudo modprobe -a vboxnetflt vboxnetadp || true
           VBoxManage --version
+          python3 -c "import vboxapi; print(vboxapi.__file__)" || dpkg -L virtualbox-7.2 | grep -i python | head
       - name: Ac ve dene
         run: |
           kaldi=0

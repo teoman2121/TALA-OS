@@ -13,6 +13,14 @@ mkdir -p "$k/usr/bin" "$k/usr/local/bin" "$k/usr/share/tala" "$k/usr/lib/firefox
 install -m755 "$yapim"/tala "$yapim"/tala-bildirim $(ls "$yapim"/tala-v3 2>/dev/null) "$k/usr/lib/tala/"
 install -m755 "$yapim/tala-ac" "$yapim/tala-simge" linux/bin/* "$k/usr/bin/"
 ln -s ../../bin/tala-ac "$k/usr/local/bin/xdg-open"
+# bazi ARM AppImage'lari zlib'i gelistirme paketindeki adiyla (libz.so) arar
+case $(od -An -v -tu2 -j18 -N2 "$yapim/tala" | tr -d ' ') in # ELF e_machine
+  62) uclu=x86_64-linux-gnu ;; 183) uclu=aarch64-linux-gnu ;; 3) uclu=i386-linux-gnu ;;
+  40) uclu=arm-linux-gnueabihf ;; 243) uclu=riscv64-linux-gnu ;; 258) uclu=loongarch64-linux-gnu ;;
+  *) echo "taninmayan islemci" >&2; exit 1 ;;
+esac
+mkdir -p "$k/usr/lib/$uclu"
+ln -s libz.so.1 "$k/usr/lib/$uclu/libz.so"
 cp assets/ASSETS.BIN assets/FONTS.txt assets/OFL.txt "$k/usr/share/tala/"
 cp -R linux/tarayici linux/gtk "$k/usr/share/tala/"
 cp linux/tarayici/tala-autoconfig.js "$k/usr/lib/firefox-esr/defaults/pref/"
