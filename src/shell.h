@@ -336,11 +336,11 @@ static void launch_bounce(int app) {
     dirty_dock();
 }
 static void dock_layout(void) {
-    static const int pinned[] = {APP_FINDER, APP_APPS, APP_BROWSER, APP_NOTES, APP_CALC, APP_CALENDAR, APP_REMINDERS, APP_CLOCK,
+    static const int pinned[] = {APP_FINDER, APP_APPS, APP_BROWSER, APP_STORE, APP_NOTES, APP_CALC, APP_CALENDAR, APP_REMINDERS, APP_CLOCK,
                                  APP_PHOTOS, APP_PREVIEW, APP_TEXTEDIT, APP_FREEFORM, APP_CHESS, APP_ACTIVITY,
                                  APP_TERMINAL, APP_SETTINGS};
     int n = 0;
-    for (int i = 0; i < 16; i++) ditems[n++] = (DItem){0, pinned[i], -1, 0, 0};
+    for (int i = 0; i < 17; i++) ditems[n++] = (DItem){0, pinned[i], -1, 0, 0};
     if (app_window_count(APP_STICKIES)) ditems[n++] = (DItem){0, APP_STICKIES, -1, 0, 0};
     for (int a = APP_DISARI; a < napp && n < 34; a++) /* calisan Linux uygulamalari */
         if (APPS[a].name && (app_window_count(a) || bounce_t[a])) ditems[n++] = (DItem){0, a, -1, 0, 0};
@@ -872,8 +872,10 @@ static int lp_sel, lp_list[APP_MAX], lp_n, lp_hover = -1;
 
 static void lp_filter(void) {
     lp_n = 0;
-    for (int k = 0; k < napp; k++) { /* tarayici Finder'dan hemen sonra */
-        int a = k == 1 ? APP_BROWSER : k == APP_BROWSER ? 1 : k;
+    static const int once[] = {APP_FINDER, APP_BROWSER, APP_STORE};
+    for (int k = 0; k < napp + 3; k++) {
+        int a = k < 3 ? once[k] : k - 3;
+        if (k >= 3 && (a == APP_FINDER || a == APP_BROWSER || a == APP_STORE)) continue;
         if (uyg_listede(a) && scontains(APPS[a].name, lp_query)) lp_list[lp_n++] = a;
     }
     lp_sel = iclamp(lp_sel, 0, imax(lp_n - 1, 0));

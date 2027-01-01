@@ -15,6 +15,7 @@
 #urlbar-background, .urlbar-background { background: var(--tala-alan) !important; border: none !important; box-shadow: none !important; }
 #urlbar[breakout-extend] .urlbar-background, #urlbar[breakout-extend] #urlbar-background { background: var(--tala-sekme) !important; box-shadow: 0 8px 30px rgba(0, 0, 0, .22) !important; }
 .tab-background[selected] { background: var(--tala-sekme) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, .16) !important; }
+#firefox-view-button { display: none !important; }
 /* pencere isiklari: kapat, kucult, buyut */
 .titlebar-buttonbox { padding: 0 6px 0 13px !important; gap: 8px !important; align-items: center !important; }
 .titlebar-button {

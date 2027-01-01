@@ -42,7 +42,7 @@ enum { R_NOTE, R_TITLE, R_TOGGLE, R_VALUE, R_SEG, R_SLIDER, R_BUTTON, R_CHECK, R
 enum { CU_AVATAR, CU_APPEARANCE, CU_ACCENT, CU_WALLGRID, CU_DISPLAY, CU_STORAGE, CU_LOCKDOWN, CU_COMPUTER, CU_TALA };
 enum {
     B_NAME, B_COMPUTER, B_PASS_SET, B_PASS_REMOVE, B_EMPTY_TRASH, B_DELETE_SHOTS, B_BACKUP, B_RESTORE, B_ERASE,
-    B_FIRMWARE, B_RESTART, B_LOCK_MSG, B_TEST_NOTIF, B_LOCKDOWN_ON, B_LOCKDOWN_OFF, B_SAVER_NOW, B_ST_RESET, B_SHUTDOWN
+    B_FIRMWARE, B_RESTART, B_LOCK_MSG, B_TEST_NOTIF, B_LOCKDOWN_ON, B_LOCKDOWN_OFF, B_SAVER_NOW, B_ST_RESET, B_SHUTDOWN, B_DISK
 };
 typedef struct {
     u8 kind, off;
@@ -306,6 +306,11 @@ static void remove_password_cb(int b, const CH *t) {
     set_password(u"");
     settings_changed();
 }
+
+#ifdef TALA_LINUX
+static struct { CH aygit[32], ad[64]; u64 boy; } bosdisk[6]; /* kalici saklama icin onerilebilecek bos diskler */
+static int nbosdisk;
+#endif
 
 /* ================= bolum icerikleri ================= */
 static void build_pane(SettingsSt *s) {
@@ -586,6 +591,18 @@ static void build_pane(SettingsSt *s) {
         break;
     case P_STORAGE: {
         r_custom(CU_STORAGE);
+#ifdef TALA_LINUX
+        r_value(u"Dosyaların yeri", k_saklama() ? u"Disk (kalıcı)" : u"Geçici bellek (kapatınca silinir)");
+        for (int i = 0; i < nbosdisk && !k_saklama(); i++) {
+            size_text(a, 32, bosdisk[i].boy);
+            Row *r = radd(R_BUTTON, NULL);
+            fmt(rbuf(r), 128, u"Boş disk: %s, %s", bosdisk[i].ad[0] ? bosdisk[i].ad : bosdisk[i].aygit, a);
+            r->label = rbuf(r);
+            r->value = u"Bu Diski Kullan…";
+            r->id = (i16)(B_DISK + i);
+        }
+        if (!k_saklama() && !nbosdisk) r_note(u"Kalıcı saklamak için sanal makineye boş bir disk ekleyin ya da ISO'yu USB belleğe yazıp oradan açın.");
+#endif
         static const struct { const CH *n, *p; } cat[] = {{u"Notlar", u"\\TALA\\Notlar"}, {u"Belgeler", u"\\Belgeler"},
             {u"Resimler", u"\\Resimler"}, {u"Yedekler", u"\\Yedekler"}, {u"Çöp Sepeti", u"\\TALA\\TRASH"},
             {u"Sistem", u"\\TALA\\SYS"}};
@@ -1000,6 +1017,7 @@ static void popup_choose(int i) {
 }
 
 static void settings_button(int id) {
+    DIS(if (id >= B_DISK) { disk_sor(id - B_DISK); return; })
     switch (id) {
     case B_NAME: alert(IC_USER, u"Kullanıcı Adı", u"Yeni adı yazın.", u"Kaydet", u"Vazgeç", cfg.user, user_name_cb); break;
     case B_COMPUTER: alert(IC_COMPUTER, u"Bilgisayar Adı", u"Yeni adı yazın.", u"Kaydet", u"Vazgeç", cfg.computer, computer_cb); break;

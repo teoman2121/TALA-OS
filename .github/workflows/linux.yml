@@ -56,7 +56,8 @@ jobs:
       - name: ISO
         run: |
           chmod +x gelen/yapim-amd64/*
-          ci/linux-katman.sh gelen/yapim-amd64 gelen/taban-amd64 lx
+          GITHUB_TOKEN=${{ github.token }} python3 magaza/uret.py katalog
+          KATALOG=katalog/katalog-x86_64.tsv ci/linux-katman.sh gelen/yapim-amd64 gelen/taban-amd64 lx
           echo "console=ttyS0,115200 console=tty0 loglevel=4 vt.global_cursor_default=0 systemd.journald.forward_to_console=1 systemd.show_status=true" > lx/KOMUT.TXT
           ci/derle.sh x86_64 tala.efi
           ci/iso.sh x86_64 tala.efi TALA-OS-x86_64.iso lx

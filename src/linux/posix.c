@@ -276,6 +276,10 @@ int k_usb(int i, char *out, int cap) {
     if (d) closedir(d);
     return ok;
 }
+int k_saklama(void) {
+    char s[16];
+    return !satir_oku("/run/tala/saklama", s, 16) || !strcmp(s, "disk");
+}
 int k_ag(KAg *out, int max) {
     struct ifaddrs *l, *a;
     int n = 0;
@@ -305,8 +309,8 @@ int k_ag(KAg *out, int max) {
 }
 
 /* ================= surecler ================= */
-static struct { int no; pid_t pid; } cocuk[64];
-static int ncocuk;
+static struct { int no; pid_t pid; } cocuk[64], gecmis[64]; /* gecmis: bitse de alt surecleri surebilir */
+static int ncocuk, ngecmis;
 int k_baslat(int no, const char *const *arg) {
     char s[24];
     if (ncocuk == 64) return 0;
@@ -326,6 +330,8 @@ int k_baslat(int no, const char *const *arg) {
     }
     cocuk[ncocuk].no = no;
     cocuk[ncocuk++].pid = p;
+    gecmis[ngecmis % 64].no = no;
+    gecmis[ngecmis++ % 64].pid = p;
     return 1;
 }
 int k_calisiyor(int no) {
@@ -349,15 +355,28 @@ int k_cocuk_bitti(int *no, int *kod) {
     }
     return 0;
 }
-/* surecin hangi k_baslat cagrisindan geldigi: cevre degiskeni alt sureclere de gecer */
+/* surecin hangi k_baslat cagrisindan geldigi: cevre degiskeni alt sureclere de gecer; kendini gizleyen
+ * uygulamalarda (ornegin parola kasalari) oturum numarasina ve ust sureclere bakilir */
 int k_surec_uyg(int pid) {
     static char b[1 << 16];
     char y[64];
     snprintf(y, sizeof y, "/proc/%d/environ", pid);
     long long n = k_oku(y, b, sizeof b - 1);
-    if (n <= 0) return -1;
+    if (n < 0) n = 0;
     b[n] = 0;
     for (char *p = b; p < b + n; p += strlen(p) + 1)
         if (!strncmp(p, "TALA_UYG=", 9)) return atoi(p + 9);
+    for (int adim = 0; pid > 1 && adim < 12; adim++) {
+        int ust = 0, grup = 0, otur = 0;
+        snprintf(y, sizeof y, "/proc/%d/stat", pid);
+        n = k_oku(y, b, 1000);
+        if (n <= 0) break;
+        b[n] = 0;
+        char *k = strrchr(b, ')'); /* ad bosluk ve parantez icerebilir */
+        if (!k || sscanf(k + 1, " %*c %d %d %d", &ust, &grup, &otur) != 3) break;
+        for (int i = 0; i < 64 && i < ngecmis; i++)
+            if (gecmis[i].pid == otur || gecmis[i].pid == pid) return gecmis[i].no;
+        pid = ust;
+    }
     return -1;
 }

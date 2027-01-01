@@ -27,6 +27,7 @@ echo 'LANG=tr_TR.UTF-8' > "$k/etc/locale.conf"
 ln -s /usr/share/zoneinfo/Europe/Istanbul "$k/etc/localtime"
 printf '[Journal]\nStorage=volatile\nRuntimeMaxUse=16M\n' > "$k/etc/systemd/journald.conf.d/tala.conf"
 printf 'vm.swappiness=100\nvm.page-cluster=0\nkernel.printk=3 4 1 3\n' > "$k/etc/sysctl.d/80-tala.conf"
+[ -z "${KATALOG:-}" ] || cp "$KATALOG" "$k/usr/share/tala/katalog.tsv"
 cp "$taban/paketler.tsv" "$k/usr/share/tala/PAKETLER.tsv"
 chmod 440 "$k/etc/sudoers.d/tala"
 mksquashfs "$k" "$cikti/TALA.SQFS" -quiet -no-progress -noappend -comp zstd -all-root

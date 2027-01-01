@@ -21,7 +21,7 @@ static const char *ch_u8(const CH *s) { /* donen metin sonraki dort cagriya kada
 static const CH UYG_DIR[] = u"\\Uygulamalar", UYG_ONBELLEK[] = u"\\TALA\\Onbellek", GUNLUK[] = u"\\TALA\\Onbellek\\gunluk.txt";
 static struct { CH ad[64], dosya[96]; u32 anahtar; u32 *ikon; int soruldu; } duy[NDUY];
 static struct { u64 t; int pencere; } acilan[APP_MAX]; /* baslatildi, ilk penceresi bekleniyor */
-enum { NO_BILGI = 1000, NO_ARAC = 2000 };               /* k_baslat: ad/ikon cikarma ve yardimci komutlar */
+enum { NO_BILGI = 1000, NO_ARAC = 2000, NO_DISKLER = 2100, NO_DISK = 2101 }; /* k_baslat: ad/ikon cikarma ve yardimci komutlar */
 
 static int is_appimage(const CH *ad) { return !sicmp(ext_of(ad), u"appimage"); }
 /* "Krita-5.2.9-x86_64.AppImage" -> "Krita" (gercek ad .desktop dosyasindan gelene kadar) */
@@ -451,6 +451,64 @@ static void dis_kapat_iste(Win *w) {
     k_kapat(w->dis);
 }
 
+/* ================= dosyalarin saklandigi disk =================
+ * CD'den acilista kullanicinin klasoru bellektedir. Tamamen bos bir disk varsa kalici saklama onerilir. */
+static int disk_soruldu, disk_secilen;
+static const CH DISKLER[] = u"\\TALA\\Onbellek\\diskler.txt";
+static void disk_bak(void) {
+    if (k_saklama() || k_calisiyor(NO_DISKLER)) return;
+    const char *a[] = {"sh", "-c", "sudo -n /usr/lib/tala/yonet diskler > \"$HOME/TALA/Onbellek/diskler.txt\"", NULL};
+    k_baslat(NO_DISKLER, a);
+}
+static void disk_cb(int b, const CH *t) {
+    (void)t;
+    if (b != 1) return;
+    const char *a[] = {"sudo", "-n", "/usr/lib/tala/yonet", "disk-kullan", ch_u8(bosdisk[disk_secilen].aygit), NULL};
+    screentime_save();
+    settings_save();
+    k_baslat(NO_DISK, a);
+    notify(IC_DISK, u"Depolama", u"Disk hazırlanıyor…");
+}
+static void disk_yeniden(int b, const CH *t) { (void)t; if (b == 1) power_off(1); }
+static void disk_sor(int i) {
+    CH m[400], s[32];
+    disk_secilen = i;
+    size_text(s, 32, bosdisk[i].boy);
+    fmt(m, 400, u"TALA-OS şu anda CD'den çalışıyor; dosyalarınız ve uygulamalarınız kapatınca silinir. Boş bir disk var: %s, %s. Bu disk biçimlendirilip dosyalarınız için kullanılsın mı?",
+        bosdisk[i].ad[0] ? bosdisk[i].ad : bosdisk[i].aygit, s);
+    alert(IC_DISK, u"Dosyalarınız diskte saklansın mı?", m, u"Diski Kullan", u"Şimdi Değil", NULL, disk_cb);
+}
+static void disk_bitti(int no, int kod) {
+    if (no == NO_DISK) {
+        if (kod) alert(IC_CAUTION, u"Disk hazırlanamadı", u"Disk boş değil ya da biçimlendirilemedi; hiçbir şey değiştirilmedi.", u"Tamam", NULL, NULL, NULL);
+        else alert(IC_DISK, u"Disk hazır", u"Yeniden başlatınca dosyalarınız, ayarlarınız ve uygulamalarınız bu diskte saklanacak.", u"Yeniden Başlat", u"Sonra", NULL, disk_yeniden);
+        return;
+    }
+    static u8 b[1000];
+    CH t[1000];
+    int n = fs_read(DISKLER, b, sizeof b - 1), len = n > 0 ? utf8to16(b, n, t, 1000) : 0, s = 0;
+    nbosdisk = 0;
+    for (int i = 0; i < len && nbosdisk < 6; i++) { /* "aygit boyut ad" */
+        if (t[i] != u'\n') continue;
+        t[i] = 0;
+        CH *p = t + s;
+        int k = 0;
+        while (*p && *p != u' ' && k < 31) bosdisk[nbosdisk].aygit[k++] = *p++;
+        bosdisk[nbosdisk].aygit[k] = 0;
+        while (*p == u' ') p++;
+        u64 v = 0;
+        while (*p >= u'0' && *p <= u'9') v = v * 10 + (u64)(*p++ - u'0');
+        while (*p == u' ') p++;
+        bosdisk[nbosdisk].boy = v;
+        scpy(bosdisk[nbosdisk].ad, p, 64);
+        if (k && v) nbosdisk++;
+        s = i + 1;
+    }
+    redraw_app(APP_SETTINGS);
+    if (nbosdisk && !disk_soruldu && !locked && !panel_live(&alertp)) disk_sor(0);
+    disk_soruldu = 1;
+}
+
 /* ================= konaktan gelen olaylar ================= */
 static void dis_tus(const KOlay *o) {
     Key k = {0};
@@ -536,6 +594,8 @@ static void dis_bitti(int no, int kod) {
         if (lp_open) dirty_all();
         return;
     }
+    if (no >= 3000) { mg_bitti(no, kod); return; }
+    if (no == NO_DISKLER || no == NO_DISK) { disk_bitti(no, kod); return; }
     if (no < 0 || no >= APP_MAX || !acilan[no].t || acilan[no].pencere) return;
     if (k_calisiyor(no)) return;
     acilan[no].t = 0;
@@ -672,6 +732,9 @@ static void dis_esitle(u64 t) {
         }
         if (z != son_klasor) { son_klasor = z; fs_gen++; redraw_app(APP_FINDER); redraw_app(APP_PHOTOS); }
     }
+    mg_yokla(t);
+    static int disk_bakildi;
+    if (!locked && !disk_bakildi) { disk_bakildi = 1; disk_bak(); } /* oturum acilinca bir kez */
     static u32 uyg_gen;
     if (uyg_gen != fs_gen) { uyg_gen = fs_gen; uyg_tara(); }
 }

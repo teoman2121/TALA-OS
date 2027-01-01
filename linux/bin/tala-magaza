@@ -1,0 +1,43 @@
+#!/bin/sh
+# Uygulama magazasinin indirme isleri
+#   tala-magaza katalog <mimari> <hedef>          guncel katalogu indirir
+#   tala-magaza ikonlar <katalog> <klasor>        eksik uygulama ikonlarini indirip cevirir
+#   tala-magaza kur <adres> <sha256|-> <hedef>    AppImage'i indirir, dogrular ve yerine koyar
+# Cikis: 0 tamam, 3 ag hatasi, 4 ozet tutmadi, 5 disk dolu
+set -u
+SITE=https://teoman2121.github.io/TALA-OS/magaza
+al() { curl -fsSL --proto '=https' --connect-timeout 15 --retry 3 --retry-delay 2 "$@"; }
+case $1 in
+katalog)
+  al --max-time 40 -o "$3.yeni" "$SITE/katalog-$2.tsv" || exit 3
+  head -c 13 "$3.yeni" | grep -q '^#TALA-MAGAZA ' || exit 4
+  mv "$3.yeni" "$3" ;;
+ikonlar)
+  t=$(mktemp -d)
+  trap 'rm -rf "${t:?}"' EXIT
+  s=$(printf '\t')
+  grep -v '^#' "$2" | cut -f1,12 | while IFS="$s" read -r id adres; do
+    [ -s "$3/$id.ikon" ] || case $adres in https://*) printf 'url = "%s"\noutput = "%s/%s.png"\n' "$adres" "$t" "$id" ;; esac
+  done > "$t/liste"
+  [ -s "$t/liste" ] || exit 0
+  curl -fsSL --proto '=https' --connect-timeout 15 --max-time 60 --parallel --parallel-max 8 -K "$t/liste" 2>/dev/null
+  for p in "$t"/*.png; do
+    [ -s "$p" ] || continue
+    id=${p##*/}
+    tala-simge "$p" "$3/${id%.png}.ikon.yeni" 2>/dev/null && mv "$3/${id%.png}.ikon.yeni" "$3/${id%.png}.ikon"
+  done
+  exit 0 ;;
+kur)
+  h=$4.indiriliyor
+  trap 'rm -f "${h:?}"; trap - TERM; kill -TERM $$' TERM INT
+  al -o "$h" "$2" & p=$!
+  wait $p
+  k=$?
+  if [ $k -ne 0 ]; then
+    rm -f "${h:?}"
+    [ $k -eq 23 ] && exit 5
+    exit 3
+  fi
+  if [ "$3" != - ] && [ "$(sha256sum "$h" | cut -d' ' -f1)" != "$3" ]; then rm -f "${h:?}"; exit 4; fi
+  chmod 755 "$h" && mv -f "$h" "$4" || exit 5 ;;
+esac

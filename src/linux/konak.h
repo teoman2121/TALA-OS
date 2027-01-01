@@ -56,6 +56,7 @@ int k_bos_mb(void);
 void k_islemci(char *out, int cap);
 void k_cekirdek(char *out, int cap);
 int k_usb(int i, char *out, int cap);               /* 0: bitti */
+int k_saklama(void);                                /* 1: dosyalar diskte; 0: gecici bellekte */
 typedef struct { char ad[32], mac[20], ip[48]; int kablo, kablosuz; } KAg;
 int k_ag(KAg *out, int max);
 

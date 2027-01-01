@@ -23,6 +23,7 @@
 #include "input.h"
 #ifdef TALA_LINUX
 #include "linux/dis.h"
+#include "linux/magaza.h"
 #else
 #include "disyok.h"
 #endif

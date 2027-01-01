@@ -328,6 +328,17 @@ static void open_icons(void) {
         F_(ok, 0xFF7A3D);
         S_(ok, 0xFF7A3D, 2);
     }));
+    add_icon(@"store", canvas_(^{ // alisveris cantasi ve asagi ok
+        tile_(0x8C7BFF, 0x4B36C9);
+        NSBezierPath *kulp = [NSBezierPath bezierPath];
+        [kulp moveToPoint:NSMakePoint(49, 84)];
+        [kulp curveToPoint:NSMakePoint(79, 84) controlPoint1:NSMakePoint(49, 110) controlPoint2:NSMakePoint(79, 110)];
+        S_(kulp, 0xE7E3FF, 6);
+        shadow_(rr_(32, 26, 64, 60, 11), 0xFFFFFF);
+        L_(64, 74, 64, 44, 0x6A55E8, 7);
+        L_(64, 42, 51, 55, 0x6A55E8, 7);
+        L_(64, 42, 77, 55, 0x6A55E8, 7);
+    }));
     add_icon(@"appimage", canvas_(^{ // kutu: tek dosyalik uygulama paketi
         tile_(0xF7F8FA, 0xC5CBD6);
         double sol[] = {30, 82, 64, 66, 64, 26, 30, 42}, sag[] = {98, 82, 64, 66, 64, 26, 98, 42}, ust[] = {30, 82, 64, 98, 98, 82, 64, 66};

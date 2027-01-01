@@ -151,7 +151,7 @@ static void win_show(Win *w) {
 }
 static Win *open_app(int app, const CH *arg) {
     const App *a = &APPS[app];
-    if (app == APP_BROWSER || app >= APP_COUNT) { uyg_ac(app, arg); return NULL; }
+    if (app == APP_BROWSER || app >= APP_COUNT || (app == APP_STORE && !a->open)) { uyg_ac(app, arg); return NULL; }
     if (!a->multi) {
         Win *w = app_window(app);
         if (w) {

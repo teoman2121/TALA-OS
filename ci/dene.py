@@ -471,6 +471,9 @@ def linux_akisi():
     time.sleep(1.5 * m.yavas)
     kaydet("5-sayfa")
     for i, dosya in enumerate(adlar):
+        if i:
+            spotlight("tarayici")
+            time.sleep(1 * m.yavas)
         adrese_git("10.0.2.2:8000/" + dosya)
         sunucu.bekle(dosya + " bitti", 60)
         time.sleep(3 * m.yavas)
@@ -482,9 +485,12 @@ def linux_akisi():
         bekle(f"uygulama {i + 1}", lambda g: fark(once, g) > 0.12, 60)
         time.sleep(4 * m.yavas)
         kaydet(f"8-uygulama{i + 1}")
+    spotlight("magaza")
+    time.sleep(7 * m.yavas)
+    kaydet("9-magaza")
     m.tus("f4")
     time.sleep(1.5 * m.yavas)
-    kaydet("9-launchpad")
+    kaydet("10-launchpad")
     m.tus("esc")
     time.sleep(1 * m.yavas)
 

@@ -48,9 +48,11 @@ static App APPS[APP_MAX] = {
                    NULL, NULL, NULL, NULL, NULL, NULL},
 #ifdef TALA_LINUX
     [APP_BROWSER] = {u"Tarayıcı", IC_BROWSER, 1100, 720, 1, NULL, dis_draw, NULL, NULL, NULL, NULL, NULL, NULL, dis_menus, dis_command},
+    [APP_STORE] = {u"Uygulama Mağazası", IC_STORE, 980, 680, 0, magaza_open, magaza_draw, magaza_click, NULL, magaza_key, magaza_wheel, NULL, NULL, NULL, NULL},
     [APP_DISARI] = {u"Linux Uygulaması", IC_APPIMAGE, 900, 600, 1, NULL, dis_draw, NULL, NULL, NULL, NULL, NULL, NULL, dis_menus, dis_command},
 #else
     [APP_BROWSER] = {u"Tarayıcı", IC_BROWSER, 1100, 720, 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL},
+    [APP_STORE] = {u"Uygulama Mağazası", IC_STORE, 980, 680, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL},
     [APP_DISARI] = {u"Linux Uygulaması", IC_APPIMAGE, 900, 600, 1, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL},
 #endif
 };
@@ -123,7 +125,7 @@ static const struct { const CH *k; int *v; int lo, hi; } KEYS[] = {
     {u"mspot", &cfg.show_spot, 0, 1}, {u"mcc", &cfg.show_cc, 0, 1}, {u"minput", &cfg.show_input, 0, 1},
     {u"mdate", &cfg.show_date, 0, 1}, {u"sapps", &cfg.spot_apps, 0, 1}, {u"sfiles", &cfg.spot_files, 0, 1},
     {u"ssettings", &cfg.spot_settings, 0, 1}, {u"scalc", &cfg.spot_calc, 0, 1}, {u"shuffle", &cfg.shuffle, 0, 1440},
-    {u"lockdown", &cfg.lockdown, 0, 1}, {u"login", &cfg.login_mask, 0, 0x7FFFF}};
+    {u"lockdown", &cfg.lockdown, 0, 1}, {u"login", &cfg.login_mask, 0, 0xFFFFF}};
 #define NKEYS ((int)(sizeof KEYS / sizeof KEYS[0]))
 static u64 save_at;
 static void ascii_of(char *out, const CH *in, int cap) {

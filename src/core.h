@@ -12,7 +12,7 @@ typedef struct { u16 scan; CH ch, raw; u8 shift, ctrl, alt, cmd; } Key;
 
 enum {
     APP_FINDER, APP_APPS, APP_NOTES, APP_CALC, APP_CALENDAR, APP_REMINDERS, APP_CLOCK, APP_PHOTOS, APP_PREVIEW,
-    APP_TEXTEDIT, APP_FREEFORM, APP_CHESS, APP_STICKIES, APP_ACTIVITY, APP_TERMINAL, APP_SETTINGS, APP_ABOUT, APP_BROWSER,
+    APP_TEXTEDIT, APP_FREEFORM, APP_CHESS, APP_STICKIES, APP_ACTIVITY, APP_TERMINAL, APP_SETTINGS, APP_ABOUT, APP_BROWSER, APP_STORE,
     APP_DISARI, /* sahibi bilinmeyen Linux pencereleri */
     APP_COUNT
 };
@@ -192,6 +192,15 @@ static void dis_draw(Win *w, int wd, int h);
 static void dis_menus(Win *w, Menu *file, Menu *edit, Menu *view);
 static int dis_command(Win *w, int cmd);
 static int uyg_bul(const CH *dosya);
+static void magaza_open(Win *w, const CH *arg);
+static void magaza_draw(Win *w, int wd, int h);
+static void magaza_click(Win *w, int act, int arg, int x, int y, int btn, int clicks);
+static int magaza_key(Win *w, const Key *k);
+static void magaza_wheel(Win *w, int px, int x, int y);
+static void disk_bak(void);
+static void disk_sor(int i);
+static void mg_bitti(int no, int kod);
+static void mg_yokla(u64 t);
 static void uyg_yolu(int app, CH *out, int cap);
 static int dis_ustte;      /* imlec su an bir Linux penceresinde: bicimini uygulama secer */
 #endif
