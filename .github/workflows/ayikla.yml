@@ -32,13 +32,13 @@ jobs:
               r = g.gdk_pixbuf_new_from_file(f.encode(), ctypes.byref(e))
               print("==", f, "TAMAM" if r else "HATA " + e.contents.m.decode(errors="replace"))
           PY
-          cat > /tmp/u.sh <<'IC'
-          ls -la / /usr | head -60; ls -ld /lib64 /usr/lib64 /tmp /var/cache/fontconfig /home/tala/.cache 2>&1; mount | head -20; ulimit -a | head -20
-          D="/usr/share/icons/hicolor/scalable/apps/steam.svg /usr/share/icons/hicolor/128x128/apps/firefox.png /usr/share/icons/Adwaita/scalable/status/image-missing.svg"
-          echo "#### sade"; python3 /tmp/p.py $D
-          echo "#### oturum gibi"; HOME=/home/tala LANG=tr_TR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 python3 /tmp/p.py $D
-          IC
-          mkdir -p /run/user/1000; chown tala /run/user/1000; chmod 700 /run/user/1000; runuser -u tala -- sh /tmp/u.sh
+          D="/usr/share/icons/hicolor/scalable/apps/steam.svg /usr/share/icons/Adwaita/scalable/status/image-missing.svg"
+          export HOME=/home/tala LANG=tr_TR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000
+          mkdir -p /run/user/1000; chown tala /run/user/1000; chmod 700 /run/user/1000
+          K="setpriv --reuid=1000 --regid=1000 --init-groups"
+          echo "#### yetkisiz"; $K python3 /tmp/p.py $D
+          echo "#### wake_alarm"; $K --inh-caps=+wake_alarm --ambient-caps=+wake_alarm python3 /tmp/p.py $D
+          echo "#### temizlenmis"; $K --inh-caps=+wake_alarm --ambient-caps=+wake_alarm python3 -c 'import ctypes,os,sys; print("prctl", ctypes.CDLL(None).prctl(47, 4, 0, 0, 0)); os.execvp("python3", ["python3", "/tmp/p.py"] + sys.argv[1:])' $D
           SON
           sed -i 's/^          //' d/t.sh
           timeout 100 qemu-system-x86_64 -machine q35,accel=kvm -cpu max -m 3072 -smp 4 -display none -no-reboot -serial stdio -nic user \
