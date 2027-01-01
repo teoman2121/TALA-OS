@@ -814,7 +814,7 @@ static void dis_esitle(u64 t) {
     ayar_esitle(t);
     static int son_ses = -1;
     static u64 ses_t;
-    if (cfg.ses != son_ses && !locked && t - ses_t > 120000 && !k_calisiyor(NO_ARAC + 1)) {
+    if (cfg.ses != son_ses && sis.cikis.n && !locked && t - ses_t > 120000 && !k_calisiyor(NO_ARAC + 1)) {
         static char y[8];
         int v = cfg.ses, k = 0;
         const char *a[] = {"wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", y, NULL};

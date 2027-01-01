@@ -84,6 +84,11 @@ fi
 mount -t overlay -o lowerdir=$alt,upperdir=$u,workdir=$w tala /yeni ||
   mount -t overlay -o lowerdir=$alt,upperdir=/ust/u,workdir=/ust/i tala /yeni || dur "kok birlestirilemedi"
 mount -t tmpfs -o mode=755,nosuid,nodev run /yeni/run
+# 32 bit cekirdek QEMU'da PS/2 fare surucusu yuklenirken cokuyor; USB fare ve tablet calisir
+if [ "$(uname -m)" = i686 ] && grep -qs QEMU /sys/class/dmi/id/sys_vendor; then
+  mkdir -p /yeni/run/modprobe.d
+  echo 'blacklist psmouse' > /yeni/run/modprobe.d/tala.conf
+fi
 mkdir -p /yeni/run/tala/ortam /yeni/run/tala/k1 /yeni/run/tala/k2 /yeni/run/tala/ust
 echo "$aygit" > /yeni/run/tala/aygit
 [ -z "$atla" ] || : > /yeni/run/tala/temiz

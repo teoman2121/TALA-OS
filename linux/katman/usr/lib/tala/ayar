@@ -18,7 +18,7 @@ fi
 [ -e /run/tala/yeniden ] && y yeniden 1
 
 # ekran karti: PCI adi, yoksa surucunun adi
-g=$(lspci -mm -d ::0300 2>/dev/null | ilk | awk -F'" "' '{u = $2; a = $3; sub(/".*/, "", a); print u " " a}')
+g=$(lspci -mm 2>/dev/null | awk -F'"' '$2 ~ /^(VGA|3D|Display)/ {print $4 " " $6; exit}')
 if [ -z "$g" ]; then
   for c in /sys/class/drm/card[0-9]; do [ -e "$c/device/uevent" ] && g=$(sed -n 's/^DRIVER=//p' "$c/device/uevent") && break; done
 fi
@@ -55,6 +55,6 @@ wpctl status 2>/dev/null | awk '
     i = index($0, "*")
     n = substr($0, RSTART, RLENGTH - 2); ad = substr($0, RSTART + RLENGTH)
     sub(/ *\[vol:.*$/, "", ad)
-    printf "%s\t%s\t%d\t%s\n", b, n, i > 0 && i < RSTART, ad
+    printf("%s\t%s\t%d\t%s\n", b, n, (i > 0 && i < RSTART), ad)
   }'
 exit 0

@@ -118,6 +118,8 @@ class Qemu:
             q += ["-vga", "std"] if x86 else ["-device", "ramfb"]
         if not PS2:
             q += ["-device", "qemu-xhci,id=xhci", "-device", "usb-kbd", "-device", "usb-tablet"]
+        if AYAR:
+            q += ["-audiodev", "none,id=ses", "-device", "intel-hda", "-device", "hda-duplex,audiodev=ses"]
         if USB:
             q += ["-drive", f"if=none,id=ortam,format=raw,file={iso}", "-device", "usb-storage,drive=ortam,removable=on"]
         else:
@@ -297,8 +299,8 @@ class VBox:
         return im.width, im.height, im.tobytes()
 
     def kaydet(self, yol):
-        for i in range(10):  # ekran modu degisirken goruntu alinamayabilir
-            self.vb("controlvm", self.ad, "screenshotpng", yol, sessiz=i < 9)
+        for i in range(60):  # ekran daha acilmadiysa ya da modu degisiyorsa goruntu alinamaz
+            self.vb("controlvm", self.ad, "screenshotpng", yol, sessiz=i < 59)
             if os.path.exists(yol) and os.path.getsize(yol):
                 return
             if self.durum() != "running":
@@ -722,6 +724,8 @@ def ayar_akisi():
         kaydet("a-hata")
         raise RuntimeError("dosya alinamadi: " + dosya)
 
+    m.tus("meta_l", "q")  # Terminal: Ayarlar ilk pencerenin yerine acilsin
+    time.sleep(1.5)
     spotlight("tarih ve saat")
     time.sleep(2)
     tikla(1299, 254)  # saat dilimi: UTC+4
@@ -735,7 +739,7 @@ def ayar_akisi():
     time.sleep(0.5)
     m.tus("ret")
     time.sleep(2)
-    for i, p in enumerate(("hakkinda", "gizlilik", "klavye")):
+    for p in ("hakkinda", "gizlilik", "klavye", "ses duzeyi"):
         spotlight(p)
         time.sleep(1.5)
         kaydet(f"a2-{p}")
@@ -745,7 +749,7 @@ def ayar_akisi():
     b = dict(s.split("\t", 1) for s in bilgi.splitlines() if "\t" in s)
     ad_ = al("/etc/hostname", "ad").strip()
     yaz("bilgisayar adi:", ad_)
-    eksik = [k for k in ("dagitim", "paket", "ekran", "gecit", "dns", "ad", "dilim") if not b.get(k)]
+    eksik = [k for k in ("dagitim", "paket", "ekran", "gecit", "dns", "ad", "dilim", "cikis", "giris") if not b.get(k)]
     if eksik or not b["dagitim"].startswith("Arch Linux"):
         raise RuntimeError(f"Ayarlar'in bilgileri eksik: {eksik} {b.get('dagitim')}")
     if b["dilim"] != "Etc/GMT-4" or "deneme" not in ad_:

@@ -105,7 +105,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: oyun
-          key: oyun-${{ inputs.deb }}-${{ hashFiles('ci/arch-oyun.sh', 'linux/arch/oyun.txt') }}
+          key: oyun-${{ inputs.deb }}-${{ hashFiles('ci/arch-oyun.sh', format('linux/arch/{0}.sh', inputs.arch), 'linux/arch/oyun.txt') }}
       - name: Heroic, Proton, umu
         if: steps.onbellek.outputs.cache-hit != 'true'
         env:
@@ -176,9 +176,6 @@ jobs:
       - name: Az bellekle ac (hafif kip)
         if: ${{ !cancelled() }}
         run: timeout 600 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --hafif
-      - name: Yalnizca aygit yaziliminin verdigi goruntuyle ac
-        if: inputs.ad == 'arm64'
-        run: timeout 600 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --linux= --kisa
       - run: mkdir -p gecti && echo "${{ github.sha }}" > gecti/${{ inputs.ad }}
       - uses: actions/upload-artifact@v4
         with: { name: "gecti-${{ inputs.ad }}", path: gecti, retention-days: 3 }

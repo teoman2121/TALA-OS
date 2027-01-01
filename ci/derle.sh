@@ -41,7 +41,7 @@ case $arch in
   x86_64)  coff x86_64-pc-windows-msvc -O3 ;;
   i686)    coff i386-unknown-windows-gnu -O2 -march=i686 -mno-sse -mno-mmx ;;
   arm)     elf arm-linux-gnueabihf '\bs[0-9]+\b|\bd([0-9]|[123][0-9])\b' -march=armv7-a -mfpu=vfpv3-d16 -mfloat-abi=hard -marm -mno-unaligned-access -Wl,--no-wchar-size-warning ;;
-  riscv64) elf riscv64-linux-gnu '\bf[ats]([0-9]|1[01])\b' -march=rv64gc -mabi=lp64d -mcmodel=medany -mno-relax -msmall-data-limit=0 -mstrict-align ;;
+  riscv64) elf riscv64-linux-gnu '\bf[ats]([0-9]|1[01])\b' -march=rv64gc -mabi=lp64d -mcmodel=medany -fno-section-anchors -mno-relax -msmall-data-limit=0 -mstrict-align ;;
   loongarch64) elf loongarch64-linux-gnu '[$]f[ats][0-9]+\b' -march=loongarch64 -mabi=lp64d -mstrict-align ;;
   *) echo "bilinmeyen mimari: $arch" >&2; exit 2 ;;
 esac

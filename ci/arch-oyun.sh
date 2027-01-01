@@ -46,5 +46,7 @@ ls "$k/usr/share/steam/compatibilitytools.d" "$k/usr/share/applications" "$k/usr
 cat "$k"/usr/share/applications/*.desktop
 cat "$k"/usr/share/steam/compatibilitytools.d/*/toolmanifest.vdf
 du -sm "$k"/opt/* "$k"/usr/share/steam/compatibilitytools.d/*
-mksquashfs "$k" "$cikti/OYUN.SQFS" -quiet -no-progress -noappend -all-root -comp zstd -Xcompression-level 19 -b 1M
+sikistir="-comp zstd -Xcompression-level 19 -b 1M"
+. "linux/arch/$mimari.sh"
+mksquashfs "$k" "$cikti/OYUN.SQFS" -quiet -no-progress -noappend -all-root $sikistir
 ls -l "$cikti/OYUN.SQFS"

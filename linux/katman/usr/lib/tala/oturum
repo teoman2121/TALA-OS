@@ -14,6 +14,10 @@ while [ $i -lt 100 ]; do
   i=$((i + 1))
   sleep 0.1
 done
+if ! ls /dev/dri/card[0-9]* > /dev/null 2>&1; then
+  printf '\n  Bu ekran karti icin Linux surucusu yok. Yeniden baslatip acilista Esc tusuna basarsaniz TALA-OS hafif kipte acilir.\n' > /dev/tty1
+  sleep 60
+fi
 # AVX2'li islemcilerde o komutlarla derlenmis surum
 t=/usr/lib/tala/tala
 [ -x "$t-v3" ] && grep -qw avx2 /proc/cpuinfo && grep -qw bmi2 /proc/cpuinfo && grep -qw fma /proc/cpuinfo && t=$t-v3

@@ -47,7 +47,9 @@ printf 'vm.swappiness=100\nvm.page-cluster=0\nkernel.printk=3 4 1 3\n' > "$k/etc
 [ -z "${KATALOG:-}" ] || cp "$KATALOG" "$k/usr/share/tala/katalog.tsv"
 cp "$taban/paketler.tsv" "$k/usr/share/tala/PAKETLER.tsv"
 chmod 440 "$k/etc/sudoers.d/tala"
-mksquashfs "$k" "$cikti/TALA.SQFS" -quiet -no-progress -noappend -comp zstd -all-root
+sikistir="-comp zstd"
+[ -z "${ARCH:-}" ] || . "linux/arch/$ARCH.sh"
+mksquashfs "$k" "$cikti/TALA.SQFS" -quiet -no-progress -noappend $sikistir -all-root
 # cekirdek arka arkaya eklenmis arsivleri okur: taban + acilis betigi
 b=$(mktemp -d)
 install -m755 linux/acilis/init "$b/init"

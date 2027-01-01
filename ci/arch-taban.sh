@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 mimari=$1 cikti=$2
 mkdir -p "$cikti"
 cikti=$(cd "$cikti" && pwd)
-parmakizi= ekpaket= varsay="initramfs=1"
+parmakizi= ekpaket= varsay="initramfs=1" sikistir="-comp zstd -Xcompression-level 19 -b 1M"
 . "linux/arch/$mimari.sh"
 is=$(mktemp -d)
 kok=$is/kok
@@ -63,6 +63,6 @@ if [ -d "$kok/usr/lib/firmware" ]; then
   rm -rf -- "${kok:?}"/usr/lib/firmware/{rtlwifi,rtw88,rtw89,rtl_bt}
 fi
 du -xsm "$kok"/usr/* "$kok"/usr/share/* "$kok"/usr/lib/* 2>/dev/null | sort -rn | awk 'NR <= 24'
-mksquashfs "$kok" "$cikti/KOK.SQFS" -quiet -no-progress -noappend -comp zstd -Xcompression-level 19 -b 1M -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*'
+mksquashfs "$kok" "$cikti/KOK.SQFS" -quiet -no-progress -noappend $sikistir -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*'
 du -xsh "$kok" | awk '{print "kok (acilmis): " $1}'
 ls -l "$cikti"
