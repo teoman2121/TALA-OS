@@ -149,7 +149,10 @@ jobs:
           echo "console=tty0 console=${{ inputs.seri }},115200 loglevel=4 vt.global_cursor_default=0 systemd.journald.forward_to_console=1 systemd.journald.max_level_console=notice" > lx-deneme/KOMUT.TXT
           ci/iso.sh ${{ inputs.m }} tala.efi deneme.iso lx-deneme
       - uses: actions/upload-artifact@v4
-        with: { name: "iso-${{ inputs.ad }}", path: out, compression-level: 0, retention-days: 3 }
+        with: { name: "iso-${{ inputs.ad }}", path: "out/*.iso", compression-level: 0, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        if: inputs.ad == 'x86_64' || inputs.ad == 'arm64'
+        with: { name: "vdi-${{ inputs.ad }}", path: "out/*.vdi", compression-level: 0, retention-days: 3 }
       - name: Ac, gez, AppImage ac, magazadan yukle, kapat
         run: |
           adres() { awk -F'\t' -v i="$1" '$1 == i {print $11}' katalog/katalog-${{ inputs.kat }}.tsv; }

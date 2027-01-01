@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <sys/prctl.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <time.h>
@@ -1465,6 +1466,9 @@ int main(void) {
     deneme = getenv("TALA_DENEME") != NULL;
     wlr_log_init(getenv("TALA_AYRINTI") ? WLR_DEBUG : WLR_ERROR, NULL);
     signal(SIGPIPE, SIG_IGN);
+    /* pam_systemd oturuma CAP_WAKE_ALARM ekler; yetkili surecte bubblewrap calismaz (GTK resimleri onunla acar).
+     * Baslatilan uygulamalara yetki gecmesin */
+    prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_CLEAR_ALL, 0, 0, 0);
     gosterim = wl_display_create();
     dongu = wl_display_get_event_loop(gosterim);
     wl_event_loop_add_signal(dongu, SIGTERM, sinyal, NULL);
