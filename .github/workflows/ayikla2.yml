@@ -1,0 +1,32 @@
+# Gecici: ARM64 Steam istemcisi acilis denemesi (gelistirme dali)
+name: Ayikla2
+on:
+  push:
+    branches: [linux-katmani]
+    paths: [".github/workflows/ayikla2.yml"]
+permissions:
+  contents: write
+concurrency: { group: ayikla2, cancel-in-progress: true }
+jobs:
+  steam:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get install -y -qq xvfb libarchive-tools mesa-vulkan-drivers libgl1-mesa-dri libegl1 libglx-mesa0 imagemagick x11-apps x11-utils bubblewrap \
+            libgtk-3-0t64 libnss3 libasound2t64 libpulse0 libdbus-1-3 dbus-x11 xterm libatk-bridge2.0-0t64 libcups2t64 > /dev/null 2>&1
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          uname -m; getconf PAGESIZE
+          export DISPLAY=:7
+          Xvfb :7 -screen 0 1280x800x24 > /dev/null 2>&1 &
+          sleep 2
+          (timeout 330 dbus-run-session linux/arch/katman-aarch64/usr/bin/steam > gunluk.txt 2>&1; echo "cikis: $?" >> gunluk.txt) &
+          mkdir -p goruntuler
+          for i in 1 2 3 4 5 6 7 8 9 10; do sleep 31; import -window root goruntuler/steam-arm64-$i.png; xwininfo -root -tree 2>/dev/null | grep -iE 'steam|"' | head -5; done
+          ls -la ~/.local/share/Steam | head -30; find ~/.local/share/Steam/steamrtarm64 -maxdepth 1 -type f ! -name '*.so*' ! -name '*.pak' | xargs file | cut -c1-170 | head -30
+          echo "=== gunluk"; grep -v '^$' gunluk.txt | tail -70 | cut -c1-220
+          ls ~/.local/share/Steam/logs 2>/dev/null; tail -25 ~/.local/share/Steam/logs/console*.txt ~/.local/share/Steam/logs/bootstrap_log.txt 2>/dev/null | cut -c1-200
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: ci/goruntu-gonder.sh goruntuler ekran-linux steam-arm64-
