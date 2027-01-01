@@ -3,6 +3,7 @@
 #   tala-appimage bilgi <dosya> <onek>   ad ve ikonu <onek>.ad ve <onek>.ikon olarak cikarir; dosya CALISTIRILMAZ,
 #                                        icindeki dosya sistemi (squashfs) dogrudan okunur
 #   tala-appimage ac <dosya>             uygulamayi calistirir
+#   tala-appimage kurulu <kimlik>        kurulu bir uygulamayi (.desktop) calistirir
 set -eu
 f=$2
 case $1 in
@@ -43,5 +44,15 @@ ac)
   [ -w /dev/fuse ] || export APPIMAGE_EXTRACT_AND_RUN=1
   printf '=== %s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${f##*/}" >> "$g"
   exec "$f" >> "$g" 2>&1
+  ;;
+kurulu)
+  g="$HOME/TALA/Onbellek/gunluk.txt"
+  mkdir -p "${g%/*}"
+  case $f in
+    steam.desktop) ;; # oyunlar kendi ortamini kurar
+    *) export GDK_BACKEND=wayland,x11 QT_QPA_PLATFORM='wayland;xcb' ;;
+  esac
+  printf '=== %s  %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$f" >> "$g"
+  exec tala-uyg ac "$f" >> "$g" 2>&1
   ;;
 esac

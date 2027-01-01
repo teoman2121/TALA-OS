@@ -270,6 +270,7 @@ static void open_path(const CH *path) {
     }
     if (!sicmp(e, u"bmp")) { open_app(APP_PREVIEW, path); return; }
     if (!sicmp(e, u"appimage")) { appimage_ac(path); return; }
+    if (windows_dosyasi(path_name(path))) { windows_ac(path); return; }
 #ifdef TALA_LINUX
     static const CH *web[] = {u"html", u"htm", u"xhtml", u"pdf", u"svg", u"png", u"jpg", u"jpeg", u"gif", u"webp", u"avif",
                               u"ico", u"mp4", u"webm", u"ogv", u"mp3", u"ogg", u"opus", u"wav", u"flac", u"m4a", u"xml"};

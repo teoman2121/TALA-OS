@@ -30,6 +30,7 @@ $cc -O2 -Wall -Wextra -Wno-unused-parameter "$@" -Isrc/linux -c src/linux/posix.
 $cc -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers "$@" -Isrc/linux -I"$ara" $b -c src/linux/konak_wl.c -o "$ara/konak.o" & is+=($!)
 $cc -O2 -Wall "$@" src/linux/tala_ac.c -o "$o/tala-ac" & is+=($!)
 $cc -O2 -Wall "$@" src/linux/tala_simge.c -o "$o/tala-simge" $(pkg-config --cflags --libs gdk-pixbuf-2.0) & is+=($!)
+$cc -O2 -Wall "$@" -Isrc/linux src/linux/tala_uyg.c -o "$o/tala-uyg" $(pkg-config --cflags --libs gio-unix-2.0 gdk-pixbuf-2.0) & is+=($!)
 $cc -O2 -Wall "$@" src/linux/tala_bildirim.c -o "$o/tala-bildirim" $(pkg-config --cflags --libs gio-2.0) & is+=($!)
 for p in "${is[@]}"; do wait "$p"; done
 $cc "$ara/konak.o" "$ara/posix.o" "$ara/os.o" -o "$o/tala" "$@" $b -lm -pthread

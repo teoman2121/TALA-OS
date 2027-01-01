@@ -24,7 +24,7 @@ chmod 1777 "$kok/tmp"
 yaz_conf() { # $1: dosya, $2: ek satirlar
   {
     printf '[options]\nArchitecture = %s\nSigLevel = %s\nLocalFileSigLevel = Optional\nParallelDownloads = 8\n' "$mimari" "${imza:-Required DatabaseOptional}"
-    printf 'NoExtract = usr/share/man/* usr/share/doc/* usr/share/gtk-doc/* usr/share/info/* usr/share/help/*\n'
+    printf 'NoExtract = usr/share/man/* usr/share/doc/* usr/share/gtk-doc/* usr/share/info/* usr/share/help/* usr/share/gir-1.0/*\n'
     printf 'NoExtract = usr/share/locale/* !usr/share/locale/tr* !usr/share/locale/en* !usr/share/locale/locale.alias\n%s' "$2"
     for d in $depolar; do
       printf '\n[%s]\n' "$d"
@@ -116,8 +116,7 @@ if [ -d "$kok/usr/lib/firmware" ]; then
   find "$kok/usr/lib/firmware" -maxdepth 3 \( -name 'iwlwifi*' -o -name 'ibt-*' \) -delete
   rm -rf -- "${kok:?}"/usr/lib/firmware/{rtlwifi,rtw88,rtw89,rtl_bt}
 fi
-du -xsm "$kok"/usr/* 2>/dev/null | sort -rn | head -6
-du -xsm "$kok"/usr/share/* "$kok"/usr/lib/* 2>/dev/null | sort -rn | head -24
+du -xsm "$kok"/usr/* "$kok"/usr/share/* "$kok"/usr/lib/* 2>/dev/null | sort -rn | awk 'NR <= 24'
 mksquashfs "$kok" "$cikti/KOK.SQFS" -quiet -no-progress -noappend -comp zstd -Xcompression-level 19 -b 1M -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*'
 du -xsh "$kok" | awk '{print "kok (acilmis): " $1}'
 ls -l "$cikti"

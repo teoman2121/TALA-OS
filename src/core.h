@@ -113,6 +113,13 @@ static int uyg_uyuyor(int a, const CH *q); /* arama: adi ya da bilinen obur adla
 static void uyg_ac(int app, const CH *arg);
 static void tarayici_ac(const CH *arg);
 static void appimage_ac(const CH *path);
+static void windows_ac(const CH *path);
+static int uyg_sabit(int app); /* calismiyorken de Dock'ta duran kurulu uygulama */
+static const CH *ext_of(const CH *n);
+static int windows_dosyasi(const CH *ad) { /* Wine ya da Proton ile acilanlar */
+    const CH *e = ext_of(ad);
+    return !sicmp(e, u"exe") || !sicmp(e, u"msi") || !sicmp(e, u"bat") || !sicmp(e, u"lnk");
+}
 static int dosya_ikonu(const CH *ad); /* AppImage'in kendi ikonu; -1: degil */
 
 /* ---- Sistem Ayarlari bolumleri ---- */

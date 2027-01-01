@@ -13,18 +13,18 @@ static const AEntry *asset(const char *name) {
 enum {
     IC_FINDER, IC_APPS, IC_NOTES, IC_CALC, IC_REMINDERS, IC_CLOCK, IC_PHOTOS, IC_PREVIEW, IC_TEXTEDIT, IC_FREEFORM,
     IC_CHESS, IC_STICKIES, IC_ACTIVITY, IC_TERMINAL, IC_SETTINGS, IC_FOLDER, IC_DOC, IC_IMGDOC, IC_EXEC, IC_DISK,
-    IC_TRASH, IC_TRASHFULL, IC_COMPUTER, IC_USER, IC_CAUTION, IC_BROWSER, IC_APPIMAGE, IC_STORE, IC_COUNT
+    IC_TRASH, IC_TRASHFULL, IC_COMPUTER, IC_USER, IC_CAUTION, IC_BROWSER, IC_APPIMAGE, IC_STORE, IC_WINEXE, IC_COUNT
 };
 static const char *IC_NAMES[IC_COUNT] = {
     "finder", "apps", "notes", "calc", "reminders", "clock", "photos", "preview", "textedit", "freeform",
     "chess", "stickies", "activity", "terminal", "settings", "folder", "doc", "imgdoc", "exec", "disk",
-    "trash", "trashfull", "computer", "user", "caution", "browser", "appimage", "store"};
+    "trash", "trashfull", "computer", "user", "caution", "browser", "appimage", "store", "winexe"};
 static const int MIPS[4] = {128, 64, 32, 18};
 static const u32 *icon_px[IC_COUNT][4];
 
 #define IC_CALENDAR IC_COUNT /* tarihli, calisma aninda cizilen ikon */
-#define IC_DIN (IC_COUNT + 1) /* AppImage'larin kendi ikonlari */
-#define NDIN 24
+#define IC_DIN (IC_COUNT + 1) /* kurulu uygulamalarin kendi ikonlari */
+#define NDIN 64
 static const u32 *din_px[NDIN][4];
 static void calendar_icon(float x, float y, float s, int op);
 static void icon_f(int id, float x, float y, float size, int op) {

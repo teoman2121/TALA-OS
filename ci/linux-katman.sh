@@ -13,7 +13,7 @@ cp -R linux/katman/. "$k/"
 mkdir -p "$k/usr/bin" "$k/usr/local/bin" "$k/usr/share/tala" "$ff/defaults/pref" "$k/etc/firefox/policies" \
   "$k/etc/systemd/system/graphical.target.wants" "$k/etc/systemd/journald.conf.d" "$k/etc/sysctl.d" "$k/usr/share/icons"
 install -m755 "$yapim"/tala "$yapim"/tala-bildirim $(ls "$yapim"/tala-v3 2>/dev/null) "$k/usr/lib/tala/"
-install -m755 "$yapim/tala-ac" "$yapim/tala-simge" linux/bin/* "$k/usr/bin/"
+install -m755 "$yapim/tala-ac" "$yapim/tala-simge" "$yapim/tala-uyg" linux/bin/* "$k/usr/bin/"
 ln -s ../../bin/tala-ac "$k/usr/local/bin/xdg-open"
 if [ "${DAGITIM:-arch}" = debian ]; then
 # bazi AppImage'lar zlib'i gelistirme paketindeki adiyla (libz.so) arar; Arch'ta bu ad zaten var

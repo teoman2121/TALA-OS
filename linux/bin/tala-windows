@@ -1,0 +1,28 @@
+#!/bin/sh
+# Windows programlarini acar
+#   tala-windows wine <dosya>      Wine ile (x86_64)
+#   tala-windows proton <dosya>    Proton ile (x86_64, ARM64); oyunlar icin
+# Her ikisinin "C:" surucusu ayridir; kurulan programlar kendi kisayollariyla Uygulamalar'da gorunur.
+set -u
+is=$1 f=$2
+v=${XDG_DATA_HOME:-$HOME/.local/share}/tala
+g="$HOME/TALA/Onbellek/gunluk.txt"
+mkdir -p "$v" "${g%/*}"
+printf '=== %s  %s: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$is" "${f##*/}" >> "$g"
+exec >> "$g" 2>&1
+cd "${f%/*}" || exit 1
+export WINEDEBUG="${WINEDEBUG:--all}"
+case $is in
+wine)
+  export WINEPREFIX="$v/wine"
+  case $(printf %s "$f" | tr '[:upper:]' '[:lower:]') in
+    *.msi) exec wine msiexec /i "$f" ;;
+    *.exe) exec wine "$f" ;;
+    *) exec wine start /wait /unix "$f" ;;
+  esac ;;
+proton)
+  p=$(ls -d /usr/share/steam/compatibilitytools.d/GE-Proton* 2>/dev/null | sort -V | tail -1)
+  [ -n "$p" ] || { echo "Proton bulunamadi"; exit 1; }
+  export WINEPREFIX="$v/proton" PROTONPATH="$p" GAMEID="${GAMEID:-0}"
+  exec umu-run "$f" ;;
+esac

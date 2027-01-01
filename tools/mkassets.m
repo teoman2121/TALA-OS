@@ -336,6 +336,7 @@ int main(int argc, char **argv) {
         app_icon(@"browser", @"/Applications/Safari.app");
         app_icon(@"store", @"/System/Applications/App Store.app");
         add_icon(@"appimage", [ws iconForContentType:UTTypeApplicationBundle]);
+        add_icon(@"winexe", [ws iconForContentType:UTTypeEXE]);
 
         add_icon(@"folder", [ws iconForContentType:UTTypeFolder]);
         add_icon(@"doc", [ws iconForContentType:UTTypePlainText]);

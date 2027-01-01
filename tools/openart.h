@@ -351,6 +351,18 @@ static void open_icons(void) {
         F_(poly_(bant2, 4), 0xE2B476);
     }));
 
+    add_icon(@"winexe", canvas_(^{ // Windows programi: baslik cubugu ve calistir oku olan pencere
+        tile_(0x5B6CF0, 0x2F3FB8);
+        shadow_(rr_(24, 28, 80, 68, 9), 0xF4F6FB);
+        F_(rr_(24, 28, 80, 68, 9), 0xF4F6FB);
+        F_(rr_(24, 80, 80, 16, 9), 0xCBD3EE);
+        F_(rr_(24, 80, 80, 8, 0), 0xCBD3EE);
+        F_(rr_(86, 85, 12, 6, 3), 0x7C88C4);
+        F_(rr_(70, 85, 12, 6, 3), 0x9DA8D8);
+        double ok[] = {54, 72, 54, 38, 82, 55};
+        F_(poly_(ok, 3), 0x3B4BD0);
+    }));
+
     add_icon(@"folder", canvas_(^{
         shadow_(rr_(14, 84, 44, 24, 8), 0xD98F26);
         shadow_(rr_(12, 22, 104, 80, 10), 0xD98F26);

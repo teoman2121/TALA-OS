@@ -492,6 +492,7 @@ static void build_pane(SettingsSt *s) {
         break;
     case P_SOUND:
 #ifdef TALA_LINUX
+        ;
         char kart[64];
         if (k_ses_karti(kart, 64)) {
             sfrom(v, kart, 128);

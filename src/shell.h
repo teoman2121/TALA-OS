@@ -252,6 +252,7 @@ static int file_icon(const CH *name, int dir) {
     const CH *e = ext_of(name);
     if (!sicmp(e, u"bmp")) return IC_IMGDOC;
     if (!sicmp(e, u"efi")) return IC_EXEC;
+    if (windows_dosyasi(name)) return IC_WINEXE;
     return IC_DOC;
 }
 /* iki satirlik ikon etiketi */
@@ -340,10 +341,14 @@ static void dock_layout(void) {
                                  APP_PHOTOS, APP_PREVIEW, APP_TEXTEDIT, APP_FREEFORM, APP_CHESS, APP_ACTIVITY,
                                  APP_TERMINAL, APP_SETTINGS};
     int n = 0;
-    for (int i = 0; i < 17; i++) ditems[n++] = (DItem){0, pinned[i], -1, 0, 0};
+    for (int i = 0; i < 17; i++) {
+        ditems[n++] = (DItem){0, pinned[i], -1, 0, 0};
+        for (int a = APP_COUNT; a < napp && pinned[i] == APP_STORE; a++) /* Steam ve Heroic kuruluysa hep Dock'ta */
+            if (APPS[a].name && uyg_sabit(a)) ditems[n++] = (DItem){0, a, -1, 0, 0};
+    }
     if (app_window_count(APP_STICKIES)) ditems[n++] = (DItem){0, APP_STICKIES, -1, 0, 0};
     for (int a = APP_DISARI; a < napp && n < 34; a++) /* calisan Linux uygulamalari */
-        if (APPS[a].name && (app_window_count(a) || bounce_t[a])) ditems[n++] = (DItem){0, a, -1, 0, 0};
+        if (APPS[a].name && !uyg_sabit(a) && (app_window_count(a) || bounce_t[a])) ditems[n++] = (DItem){0, a, -1, 0, 0};
     ditems[n++] = (DItem){1, -1, -1, 0, 0};
     for (int i = 0; i < MAXWIN && n < 46; i++)
         if (wins[i].used && wins[i].minimized) ditems[n++] = (DItem){2, wins[i].app, i, 0, 0};
@@ -740,7 +745,7 @@ static void nc_draw(Panel *p) {
 static Panel alertp;
 static struct {
     int icon;
-    CH title[96], msg[400], ok[32], cancel[32], field[96];
+    CH title[96], msg[400], ok[32], cancel[32], orta[32], field[96];
     int has_field;
     Editor ed;
     AlertFn cb;
@@ -786,13 +791,19 @@ static void alert_draw(Panel *p) {
         ed_draw(&al.ed, 28, y + 6, w - 56, 18, F_R13, T.text, 1);
         y += 42;
     }
-    if (al.cancel[0]) {
+    if (al.orta[0]) { /* uc secenek alt alta */
+        button(16, y, w - 32, 30, al.ok, 1, 1, 1);
+        button(16, y + 36, w - 32, 30, al.orta, 0, 1, 2);
+        button(16, y + 72, w - 32, 30, al.cancel, 0, 1, 0);
+    } else if (al.cancel[0]) {
         button(16, y, (w - 40) / 2, 30, al.cancel, 0, 1, 0);
         button(w / 2 + 4, y, (w - 40) / 2, 30, al.ok, 1, 1, 1);
     } else button(16, y, w - 32, 30, al.ok, 1, 1, 1);
 }
-static void alert(int ic, const CH *title, const CH *msg, const CH *ok, const CH *cancel, const CH *field, AlertFn cb) {
+/* orta: ucuncu secenek (geri cagriya 2 gider) */
+static void alert3(int ic, const CH *title, const CH *msg, const CH *ok, const CH *orta, const CH *cancel, const CH *field, AlertFn cb) {
     al.icon = ic;
+    scpy(al.orta, orta ? orta : u"", 32);
     scpy(al.title, title, 96);
     scpy(al.msg, msg, 400);
     scpy(al.ok, ok, 32);
@@ -807,9 +818,12 @@ static void alert(int ic, const CH *title, const CH *msg, const CH *ok, const CH
     al.cb = cb;
     int wd = 300;
     int ht = 20 + 74 + wrap_text(FT(F_S14), al.title, wd - 40, 0, 0, 19, 0, 0, 1) * 19 + 8 +
-             wrap_text(FT(F_R13), al.msg, wd - 36, 0, 0, 17, 0, 0, 1) * 17 + 14 + (field ? 42 : 0) + 30 + 18;
+             wrap_text(FT(F_R13), al.msg, wd - 36, 0, 0, 17, 0, 0, 1) * 17 + 14 + (field ? 42 : 0) + (orta ? 72 : 0) + 30 + 18;
     menu_close();
     panel_open(&alertp, rect_((W - wd) / 2, (H - ht) / 3 + 20, wd, ht), 18);
+}
+static void alert(int ic, const CH *title, const CH *msg, const CH *ok, const CH *cancel, const CH *field, AlertFn cb) {
+    alert3(ic, title, msg, ok, NULL, cancel, field, cb);
 }
 static void alert_finish(int button_) {
     if (!panel_live(&alertp)) return;

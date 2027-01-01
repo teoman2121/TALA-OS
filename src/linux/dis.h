@@ -19,9 +19,10 @@ static const char *ch_u8(const CH *s) { /* donen metin sonraki dort cagriya kada
 
 /* ================= uygulamalar: tarayici ve \Uygulamalar'daki AppImage'lar ================= */
 static const CH UYG_DIR[] = u"\\Uygulamalar", UYG_ONBELLEK[] = u"\\TALA\\Onbellek", GUNLUK[] = u"\\TALA\\Onbellek\\gunluk.txt";
-static struct { CH ad[64], dosya[96]; u32 anahtar; u32 *ikon; int soruldu; } duy[NDUY];
+static const CH UYG_LISTE[] = u"\\TALA\\Onbellek\\uygulamalar.tsv"; /* tala-uyg yazar: anahtar <sekme> kimlik */
+static struct { CH ad[64], dosya[96]; u32 anahtar; u32 *ikon; int soruldu, kurulu; } duy[NDUY]; /* kurulu: .desktop; dosya = kimlik */
 static struct { u64 t; int pencere; } acilan[APP_MAX]; /* baslatildi, ilk penceresi bekleniyor */
-enum { NO_BILGI = 1000, NO_ARAC = 2000, NO_DISKLER = 2100, NO_DISK = 2101 }; /* k_baslat: ad/ikon cikarma ve yardimci komutlar */
+enum { NO_BILGI = 1000, NO_ARAC = 2000, NO_DISKLER = 2100, NO_DISK = 2101, NO_UYG = 2200, NO_WINDOWS = 5000 }; /* k_baslat: ad/ikon cikarma ve yardimci komutlar */
 
 static int is_appimage(const CH *ad) { return !sicmp(ext_of(ad), u"appimage"); }
 /* "Krita-5.2.9-x86_64.AppImage" -> "Krita" (gercek ad .desktop dosyasindan gelene kadar) */
@@ -80,6 +81,41 @@ static const App DIS_APP; /* asagida */
 static u32 pano_ozet;
 static u32 pano_hesapla(void);
 static void dis_boyutlandir(Win *w, Rect to, int anim);
+static int duy_ekle(u32 a, const CH *dosya, const CH *ad, int kurulu, int *yeni) { /* kayitliysa yerini, degilse yeni yer; -1: dolu */
+    int i = 0, bos = -1;
+    for (; i < NDUY && !(duy[i].anahtar == a && duy[i].kurulu == kurulu && seq(duy[i].dosya, dosya)); i++)
+        if (!duy[i].anahtar && bos < 0) bos = i;
+    *yeni = i == NDUY;
+    if (!*yeni || (i = bos) < 0) return i;
+    duy[i].anahtar = a;
+    duy[i].soruldu = 0;
+    duy[i].kurulu = kurulu;
+    scpy(duy[i].dosya, dosya, 96);
+    scpy(duy[i].ad, ad, 64);
+    App *u = &APPS[APP_COUNT + i];
+    *u = DIS_APP;
+    u->name = duy[i].ad;
+    u->icon = IC_APPIMAGE;
+    st_sec[APP_COUNT + i] = 0;
+    return i;
+}
+static void kurulu_tara(int *kaldi) {
+    static u8 b[16000];
+    static CH t[16000];
+    int n = fs_read(UYG_LISTE, b, sizeof b), len = n > 0 ? utf8to16(b, n, t, 16000) : 0, s = 0;
+    for (int i = 0; i < len; i++) {
+        if (t[i] != u'\n') continue;
+        t[i] = 0;
+        u32 a = 0;
+        int k = s, yeni;
+        for (; k < s + 8; k++) a = a << 4 | (u32)(t[k] <= u'9' ? t[k] - u'0' : t[k] - u'a' + 10);
+        if (t[k] == u'\t' && t[k + 1]) {
+            int d = duy_ekle(a, t + k + 1, t + k + 1, 1, &yeni);
+            if (d >= 0) { if (yeni) uyg_bilgi_yukle(d); kaldi[d] = 1; }
+        }
+        s = i + 1;
+    }
+}
 static void uyg_tara(void) {
     static Ent *e;
     if (!e) e = xalloc(sizeof(Ent) * 64);
@@ -87,20 +123,12 @@ static void uyg_tara(void) {
     for (int k = 0; k < n; k++) {
         if (e[k].dir || !is_appimage(e[k].name)) continue;
         u32 a = appimage_anahtar(e[k].name, e[k].size);
-        int i = 0, bos = -1;
-        for (; i < NDUY && !(duy[i].anahtar == a && seq(duy[i].dosya, e[k].name)); i++)
-            if (!duy[i].anahtar && bos < 0) bos = i;
-        if (i == NDUY) {
-            if ((i = bos) < 0) continue;
-            duy[i].anahtar = a;
-            duy[i].soruldu = 0;
-            scpy(duy[i].dosya, e[k].name, 96);
-            appimage_adi(e[k].name, duy[i].ad, 64);
-            App *u = &APPS[APP_COUNT + i];
-            *u = DIS_APP;
-            u->name = duy[i].ad;
-            u->icon = IC_APPIMAGE;
-            st_sec[APP_COUNT + i] = 0;
+        CH kisa[64];
+        int yeni;
+        appimage_adi(e[k].name, kisa, 64);
+        int i = duy_ekle(a, e[k].name, kisa, 0, &yeni);
+        if (i < 0) continue;
+        if (yeni) {
             if (!uyg_bilgi_yukle(i)) { /* ad ve ikon: dosya calistirilmadan, icindeki dosya sisteminden okunur */
                 CH yol[260], cikti[200];
                 path_join(yol, 260, UYG_DIR, e[k].name);
@@ -114,6 +142,7 @@ static void uyg_tara(void) {
         }
         kaldi[i] = 1;
     }
+    kurulu_tara(kaldi);
     napp = APP_COUNT;
     for (int i = 0; i < NDUY; i++) {
         if (duy[i].anahtar && !kaldi[i] && !app_window_count(APP_COUNT + i)) {
@@ -128,7 +157,7 @@ static void uyg_tara(void) {
 }
 static int uyg_bul(const CH *dosya) { /* \Uygulamalar'daki dosya adindan */
     for (int i = 0; i < NDUY; i++)
-        if (duy[i].anahtar && seq(duy[i].dosya, dosya)) return APP_COUNT + i;
+        if (duy[i].anahtar && !duy[i].kurulu && seq(duy[i].dosya, dosya)) return APP_COUNT + i;
     return -1;
 }
 
@@ -235,8 +264,51 @@ static void appimage_ac(const CH *path) {
     alert(ic, msg, u"Bu uygulama internetten indirilmiş olabilir ve dosyalarınıza erişebilir. Yalnızca kaynağına güveniyorsanız açın. Uygulama, Uygulamalar klasöründe durur ve Launchpad'de görünür.",
           u"Aç", u"Vazgeç", NULL, appimage_onay);
 }
+/* ---- kurulu uygulamalar (.desktop): Steam, Heroic, pacman'dan ya da Wine'dan gelenler ---- */
+static int uyg_sabit(int app) {
+    int i = app - APP_COUNT;
+    return i >= 0 && duy[i].kurulu && (seq(duy[i].dosya, u"steam.desktop") || seq(duy[i].dosya, u"heroic.desktop"));
+}
+static void kurulu_ac(int app) {
+    const char *a[] = {"tala-appimage", "kurulu", ch_u8(duy[app - APP_COUNT].dosya), NULL};
+    if (cfg.lockdown) { alert(IC_CAUTION, u"Kilitli Mod", u"Kilitli Mod açıkken Linux uygulamaları açılmaz.", u"Tamam", NULL, NULL, NULL); return; }
+    if (!app_window_count(app)) bekle_ac(app);
+    if (!k_baslat(app, a)) alert(APPS[app].icon, APPS[app].name, u"Uygulama başlatılamadı: çok fazla uygulama çalışıyor.", u"Tamam", NULL, NULL, NULL);
+}
+
+/* ---- Windows programlari: Wine ya da Proton ---- */
+static CH win_yol[260];
+static void windows_cb(int b, const CH *t) {
+    static int sira;
+    (void)t;
+    if (!b) return;
+    const char *a[] = {"tala-windows", b == 2 ? "proton" : "wine", fs_yol(win_yol), NULL};
+    CH s[200];
+    sira = (sira + 1) % 100;
+    if (!k_baslat(NO_WINDOWS + sira, a)) return;
+    fmt(s, 200, u"%s açılıyor. İlk açılışta Windows ortamı hazırlanır, biraz sürebilir.", path_name(win_yol));
+    notify(IC_WINEXE, b == 2 ? u"Proton" : u"Wine", s);
+}
+static void windows_ac(const CH *path) {
+    CH b[160], m[400];
+    if (cfg.lockdown) { alert(IC_CAUTION, u"Kilitli Mod", u"Kilitli Mod açıkken Windows programları açılmaz.", u"Tamam", NULL, NULL, NULL); return; }
+#if !defined(__x86_64__) && !defined(__aarch64__)
+    alert(IC_WINEXE, path_name(path), u"Windows programları yalnızca x86_64 ve ARM64 sürümlerinde açılır.", u"Tamam", NULL, NULL, NULL);
+    (void)b; (void)m;
+    return;
+#endif
+    scpy(win_yol, path, 260);
+    fmt(b, 160, u"%s açılsın mı?", path_name(path));
+    scpy(m, u"Bu bir Windows programı. Dosyalarınıza erişebilir; yalnızca kaynağına güveniyorsanız açın. Oyunlar için Proton önerilir.", 400);
+#ifdef __x86_64__
+    alert3(IC_WINEXE, b, m, u"Wine ile Aç", u"Proton ile Aç", u"Vazgeç", NULL, windows_cb);
+#else
+    alert3(IC_WINEXE, b, m, u"Proton ile Aç", NULL, u"Vazgeç", NULL, windows_cb); /* ARM64: x86 cevirisi Proton'un icinde */
+#endif
+}
 static void uyg_ac(int app, const CH *arg) { /* open_app'in Linux uygulamalari icin olani */
     if (app == APP_BROWSER) { tarayici_ac(arg); return; }
+    if (app >= APP_COUNT && duy[app - APP_COUNT].kurulu) { kurulu_ac(app); return; }
     CH yol[260];
     uyg_yolu(app, yol, 260);
     appimage_ac(yol);
@@ -726,10 +798,10 @@ static void dis_esitle(u64 t) {
         }
 
     if (t - dosya_t > 1000000) { /* tarayicinin indirdigi dosyalar: klasorlerin degisim zamani */
-        static const CH *D[] = {u"\\Masaüstü", u"\\İndirilenler", u"\\Belgeler", u"\\Resimler", u"\\Uygulamalar"};
+        static const CH *D[] = {u"\\Masaüstü", u"\\İndirilenler", u"\\Belgeler", u"\\Resimler", u"\\Uygulamalar", UYG_LISTE};
         k64 z = 0;
         dosya_t = t;
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 6; i++) {
             TIME m;
             memset(&m, 0, sizeof m);
             fs_stat(D[i], NULL, NULL, &m);
@@ -752,6 +824,17 @@ static void dis_esitle(u64 t) {
         y[k++] = '%';
         y[k] = 0;
         k_baslat(NO_ARAC + 1, a);
+    }
+    static u64 izle_t; /* kurulu uygulamalarin listesini tutan yardimci hep calisir */
+    if (!locked && (!izle_t || t - izle_t > 15000000)) {
+        izle_t = t;
+        if (!k_calisiyor(NO_UYG)) {
+            char y1[1100], y2[1100];
+            scopy8(y1, fs_yol(UYG_LISTE), 1100);
+            scopy8(y2, fs_yol(UYG_ONBELLEK), 1100);
+            const char *a[] = {"tala-uyg", "izle", y1, y2, NULL};
+            k_baslat(NO_UYG, a);
+        }
     }
     static int disk_bakildi;
     if (!locked && !disk_bakildi) { disk_bakildi = 1; disk_bak(); } /* oturum acilinca bir kez */
