@@ -424,8 +424,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;paddin
       </ol>
       <div class="code">
         <button type="button" class="copy" data-copy="komutlar" data-i18n="msg.copy">Kopyala</button>
-<pre id="komutlar">VBoxManage createvm --name TALA-OS --platform-architecture arm --ostype Other_arm64 --register
-VBoxManage modifyvm TALA-OS --memory 2048 --cpus 2 --firmware efi --graphicscontroller vmsvga --vram 128 --keyboard usb --mouse usbtablet --usb-xhci on --usb-ohci off --usb-ehci off
+<pre id="komutlar">VBoxManage createvm --name TALA-OS --platform-architecture arm --ostype Debian_arm64 --register
+VBoxManage modifyvm TALA-OS --memory 4096 --cpus 4 --firmware efi --graphicscontroller vmsvga --vram 128 --keyboard usb --mouse usbtablet --usb-xhci on --usb-ohci off --usb-ehci off --nic1 nat --nic-type1 virtio --audio-enabled on --audio-out on
 VBoxManage setextradata TALA-OS VBoxInternal2/EfiGraphicsResolution 1920x1080
 VBoxManage storagectl TALA-OS --name SCSI --add virtio-scsi --bootable on
 VBoxManage storageattach TALA-OS --storagectl SCSI --port 0 --device 0 --type hdd --medium "$PWD/TALA-OS-arm64.vdi"

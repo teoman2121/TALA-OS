@@ -4,7 +4,7 @@
 #   CEKIRDEK          EFI saplamali Linux cekirdegi
 #   INITRD.taban      busybox ve acilista gereken moduller (betik linux/acilis/init sonradan eklenir)
 #   paketler.tsv      kurulu paketler ve surumleri
-# Gerekenler: mmdebstrap debian-archive-keyring squashfs-tools zstd cpio; yabanci mimaride qemu-user-static
+# Gerekenler: mmdebstrap debian-archive-keyring squashfs-tools zstd cpio kmod; yabanci mimaride qemu-user-static
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mimari=$1 cikti=$2
@@ -44,29 +44,7 @@ mmdebstrap --mode=root --variant=essential "${secenek[@]}" --architectures="$mim
 surum=$(ls "$kok/usr/lib/modules" | sort -V | tail -1)
 cp "$kok/boot/vmlinuz-$surum" "$cikti/CEKIRDEK"
 
-# ---- acilis icin moduller: disk, CD, USB ve dosya sistemleri; bagimliliklariyla, acilmis olarak ----
-a=$is/initrd
-mkdir -p "$a"/{bin,proc,sys,dev,ortam,k1,k2,ust,yeni,usr/lib}
-ln -s usr/lib "$a/lib"
-cp "$kok/usr/bin/busybox" "$a/bin/busybox"
-liste="loop squashfs overlay isofs vfat nls_cp437 nls_ascii nls_utf8 ext4 sd_mod sr_mod cdrom sg usb_storage uas xhci_pci xhci_hcd ehci_pci ehci_hcd
- ohci_pci uhci_hcd usbhid hid_generic ahci ata_piix ata_generic pata_acpi libata nvme virtio_pci virtio_blk virtio_scsi virtio_mmio virtio_net mptspi mptsas
- vmw_pvscsi hv_storvsc hv_vmbus xen_blkfront sdhci_pci sdhci_acpi mmc_block sdhci_iproc bcm2835 dw_mmc_pltfm phy_generic pcie_brcmstb
- reset_raspberrypi buslogic megaraid_sas mpt3sas i8042 atkbd"
-for m in $liste; do
-  chroot "$kok" /sbin/modprobe -q -S "$surum" --show-depends "$m" 2>/dev/null | awk '$1 == "insmod" {print $2}' || true
-done | sort -u | while read -r y; do
-  h="$a/usr/lib/modules/$surum/${y#*/modules/$surum/}"
-  mkdir -p "${h%/*}"
-  case $y in
-    *.xz) xz -dc "$kok$y" > "${h%.xz}" ;;
-    *.zst) zstd -qdc "$kok$y" > "${h%.zst}" ;;
-    *) cp "$kok$y" "$h" ;;
-  esac
-done
-cp "$kok/usr/lib/modules/$surum"/modules.{order,builtin,builtin.modinfo} "$a/usr/lib/modules/$surum/"
-depmod -b "$a" "$surum"
-(cd "$a" && find . | cpio -o -H newc --quiet | zstd -q -19 -T0) > "$cikti/INITRD.taban"
+bash ci/initrd.sh "$kok" "$surum" "$cikti/INITRD.taban"
 
 # ---- kokten atilanlar: acilis dosyalari, onbellek ve bu sistemde calismayan suruculer ----
 moduller=$kok/usr/lib/modules/$surum/kernel

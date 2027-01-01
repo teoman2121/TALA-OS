@@ -1,0 +1,25 @@
+# TALA-OS'un Arch paketleri ("#" aciklama; satir basi [mimari...] yalnizca o mimariler)
+# temel sistem
+base sudo busybox e2fsprogs dosfstools squashfs-tools fuse2 fuse3 curl less nano unzip
+# masaustu (wlroots) ve X11 uygulamalari
+wlroots0.20 xorg-xwayland xkeyboard-config gdk-pixbuf2 librsvg xcb-util-wm
+# tarayici
+firefox firefox-i18n-tr
+# gorunum: tema ayarlari, yazi tipleri (Latin, CJK, emoji)
+gsettings-desktop-schemas dconf adwaita-icon-theme hicolor-icon-theme shared-mime-info desktop-file-utils
+inter-font ttf-dejavu ttf-liberation ttf-droid noto-fonts-emoji
+# AppImage'larin "her Linux'ta bulunur" saydigi kitapliklar
+nss libxss libxtst gtk3 alsa-lib alsa-plugins libpulse at-spi2-core libcups libnotify libsecret libusb mesa glu libglvnd
+libxkbcommon-x11 libxinerama libxcursor libxcomposite libxdamage libxrandr xcb-util-cursor xcb-util-image xcb-util-keysyms xcb-util-renderutil
+# ses
+pipewire pipewire-pulse pipewire-alsa wireplumber rtkit
+# ekran karti: yazilimla calisan Vulkan her makinede, otekiler gercek kartlarda
+vulkan-swrast vulkan-virtio
+[x86_64] vulkan-radeon vulkan-intel vulkan-nouveau
+# Windows uygulamalari ve oyunlar
+[x86_64] wine wine-mono wine-gecko winetricks umu-launcher gamemode lib32-gamemode
+[x86_64] steam lib32-mesa lib32-vulkan-swrast lib32-vulkan-virtio lib32-vulkan-radeon lib32-vulkan-intel lib32-vulkan-nouveau
+[x86_64] lib32-libpulse lib32-alsa-plugins lib32-pipewire
+[aarch64] python
+# aygit yazilimi: ekran kartlari ve kablolu ag
+[x86_64] linux-firmware-amdgpu linux-firmware-radeon linux-firmware-intel linux-firmware-nvidia linux-firmware-realtek

@@ -5,6 +5,8 @@ on:
   workflow_call:
     inputs:
       deb: { type: string, required: true }       # Debian'daki adi
+      arch: { type: string, default: x86_64 }     # Arch'taki adi
+      taban_imaj: { type: string, default: "archlinux:latest" } # Arch tabanini kuran kap
       ad: { type: string, required: true }        # dosya adindaki adi
       m: { type: string, required: true }         # ci/derle.sh ve ci/dene.py'deki adi
       kat: { type: string, required: true }       # magaza katalogundaki adi
@@ -16,6 +18,7 @@ on:
       uclu: { type: string, default: "" }         # capraz derleyici; bossa yerli
       yol: { type: string, default: "" }          # kitaplik klasoru uclu'den farkliysa
       wlroots: { type: string, default: "0.18" }
+      dagitim: { type: string, default: arch }    # taban: arch | debian
 permissions:
   contents: write
 jobs:
@@ -24,7 +27,12 @@ jobs:
     container: ${{ inputs.imaj }}
     steps:
       - uses: actions/checkout@v4
-      - name: Paketler
+      - name: Paketler (Arch)
+        if: inputs.dagitim == 'arch'
+        run: |
+          pacman -Syu --noconfirm --needed gcc pkgconf wayland-protocols wlroots0.20 xcb-util-wm gdk-pixbuf2 glib2 libdrm > /tmp/p.txt 2>&1 || { tail -30 /tmp/p.txt; exit 1; }
+      - name: Paketler (Debian)
+        if: inputs.dagitim == 'debian'
         run: |
           # iki mimarinin ayni paketi yan yana kurulurken surum notu dosyalari cakismasin
           echo 'path-exclude=/usr/share/doc/*' > /etc/dpkg/dpkg.cfg.d/belgesiz
@@ -47,16 +55,28 @@ jobs:
         with: { name: "yapim-${{ inputs.deb }}", path: yapim, compression-level: 1, retention-days: 3 }
   taban:
     runs-on: ${{ inputs.os }}
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - id: onbellek
         uses: actions/cache@v4
         with:
           path: taban
-          key: taban-${{ inputs.deb }}-${{ hashFiles('linux/paketler.txt', 'ci/linux-taban.sh', format('linux/taban/{0}.sh', inputs.deb)) }}
+          key: taban-${{ inputs.dagitim }}-${{ inputs.deb }}-${{ inputs.dagitim == 'arch' && hashFiles('linux/arch/paketler.txt', 'ci/arch-taban.sh', 'ci/initrd.sh', format('linux/arch/{0}.sh', inputs.arch)) || hashFiles('linux/paketler.txt', 'ci/linux-taban.sh', 'ci/initrd.sh', format('linux/taban/{0}.sh', inputs.deb)) }}
+      - name: Arch tabani
+        if: steps.onbellek.outputs.cache-hit != 'true' && inputs.dagitim == 'arch'
+        run: |
+          df -h / | tail -1
+          docker run --rm --privileged -e GITHUB_TOKEN=${{ github.token }} -v "$PWD:/w" -w /w ${{ inputs.taban_imaj }} bash -c '
+            if command -v apt-get > /dev/null; then
+              apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends pacman-package-manager libarchive-tools squashfs-tools zstd cpio kmod curl ca-certificates python3 gnupg > /dev/null
+            else
+              pacman -Syu --noconfirm --needed squashfs-tools cpio kmod python > /dev/null
+            fi
+            ci/arch-taban.sh ${{ inputs.arch }} taban'
+          sudo chown -R "$USER" taban
       - name: Debian tabani
-        if: steps.onbellek.outputs.cache-hit != 'true'
+        if: steps.onbellek.outputs.cache-hit != 'true' && inputs.dagitim == 'debian'
         run: |
           sudo apt-get update -qq
           sudo NEEDRESTART_MODE=l apt-get install -y -qq mmdebstrap debian-archive-keyring squashfs-tools zstd > /dev/null
@@ -88,7 +108,7 @@ jobs:
           mkdir -p out
           chmod +x gelen/yapim-${{ inputs.deb }}/*
           python3 magaza/uret.py katalog
-          KATALOG=katalog/katalog-${{ inputs.kat }}.tsv ci/linux-katman.sh gelen/yapim-${{ inputs.deb }} gelen/taban-${{ inputs.deb }} lx
+          DAGITIM=${{ inputs.dagitim }} KATALOG=katalog/katalog-${{ inputs.kat }}.tsv ci/linux-katman.sh gelen/yapim-${{ inputs.deb }} gelen/taban-${{ inputs.deb }} lx
           ci/derle.sh ${{ inputs.m }} tala.efi
           ci/iso.sh ${{ inputs.m }} tala.efi out/TALA-OS-${{ inputs.ad }}.iso lx
           case ${{ inputs.ad }} in x86_64|arm64) ci/iso.sh ${{ inputs.m }} tala.efi out/TALA-OS-${{ inputs.ad }}.vdi lx ;; esac
@@ -113,6 +133,8 @@ jobs:
       - name: USB bellekten ac
         if: inputs.ad == 'x86_64'
         run: timeout 300 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --usb --linux=
+      - name: Az bellekle ac (hafif kip)
+        run: timeout 600 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --hafif
       - name: Yalnizca aygit yaziliminin verdigi goruntuyle ac
         if: inputs.ad == 'arm64'
         run: timeout 600 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --linux= --kisa
@@ -152,6 +174,7 @@ jobs:
           for k in vmsvga vboxsvga; do
             echo "::group::$k"
             timeout 700 python3 ci/dene.py ${{ inputs.m }} iso/TALA-OS-${{ inputs.ad }}.iso goruntuler --vbox=$k --linux= || kaldi=1
+            timeout 300 python3 ci/dene.py ${{ inputs.m }} iso/TALA-OS-${{ inputs.ad }}.iso goruntuler --vbox=$k --hafif || kaldi=1
             echo "::endgroup::"
           done
           exit $kaldi

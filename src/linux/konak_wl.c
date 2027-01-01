@@ -57,6 +57,7 @@
 #include <wlr/util/log.h>
 #include <wlr/util/transform.h>
 #include <wlr/xwayland.h>
+#include <xf86drm.h>
 #include <xkbcommon/xkbcommon.h>
 
 #define SURUM(a, b) (WLR_VERSION_NUM >= (((a) << 16) | ((b) << 8)))
@@ -129,7 +130,8 @@ static pixman_region32_t yeni;       /* son gonderilen kareden beri degisen yer 
 static struct { struct wlr_buffer *b; pixman_region32_t eski; } tampon[4];
 static int ntampon;
 static struct wlr_buffer *ekranda;   /* gosterilen tampon */
-static bool tek;                     /* ekran bellegi ikinci tampona yetmiyor: gosterilene yazilir */
+static bool tek;                     /* gosterilen tampona yazilir: sanal ekran karti ya da yetmeyen ekran bellegi */
+static bool sanal;
 static int kare_hata;
 static bool kare_yolda, geri_cagri;
 static k64 son_cagri;
@@ -175,6 +177,16 @@ static void boy_oku(void) {
     }
     hepsi_eskidi();
 }
+/* Sanal kartlar goruntuyu kopyalayarak gosterir; tampon her degistiginde surucu ekranin tamamini yeniden gonderir.
+ * Tek tamponda yalnizca degisen yer gider. Gercek kartlarda iki tampon kalir: yoksa goruntu yirtilir. */
+static void kart_oku(void) {
+    static const char *const AD[] = {"vmwgfx", "virtio_gpu", "qxl", "hyperv_drm", "vboxvideo", "bochs-drm", "cirrus", "simpledrm", "efidrm"};
+    int fd = wlr_backend_get_drm_fd(arka);
+    drmVersion *v = fd >= 0 ? drmGetVersion(fd) : NULL;
+    for (size_t i = 0; v && i < sizeof AD / sizeof *AD; i++) if (!strcmp(v->name, AD[i])) sanal = true;
+    fprintf(stderr, "ekran karti: %s%s\n", v ? v->name : "yok", sanal ? " (sanal)" : "");
+    if (v) drmFreeVersion(v);
+}
 static struct wlr_buffer *tampon_al(struct wlr_output_state *st) {
     if (!wlr_output_configure_primary_swapchain(cikis, st, &cikis->swapchain)) return NULL;
 #if SURUM(0, 19)
@@ -207,7 +219,7 @@ static bool mod_uygula(int i) {
     }
     bool ok = wlr_output_commit_state(cikis, &st);
     wlr_output_state_finish(&st);
-    if (ok) { ekrana_gecti(b); tek = false; kare_hata = 0; kare_yolda = false; boy_oku(); }
+    if (ok) { ekrana_gecti(b); tek = sanal; kare_hata = 0; kare_yolda = false; boy_oku(); }
     if (b) wlr_buffer_unlock(b);
     return ok;
 }
@@ -1420,6 +1432,7 @@ OLAY(cikis_geldi) {
     struct wlr_output *o = v;
     if (cikis || o->non_desktop) return; /* tek ekran */
     cikis = o;
+    kart_oku();
     wlr_output_init_render(o, ayirici, cizici);
     modlari_oku();
     int tercih = -1;

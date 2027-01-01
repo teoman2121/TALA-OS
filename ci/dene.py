@@ -11,6 +11,7 @@ Kullanim: dene.py <mimari> <dosya.iso> <goruntu klasoru> [secenekler]
   --linux=A.AppImage,B.AppImage
              Linux katmanli ISO: tarayici yerel bir sayfayi acar, AppImage'lari indirir, ikisi de calistirilir
   --disk     Linux katmanli ISO, bos bir diskle: dosyalar diske alinir, yeniden baslatinca yerinde olmali
+  --hafif    Linux katmanli ISO, 768 MB bellekle: hafif kip (Linux'suz masaustu) acilmali
 
 Sira: kilit ekrani gelir -> Enter ile oturum acilir -> Sistem Ayarlari'ndan cozunurluk degistirilir ->
 Spotlight'tan Terminal acilir, `sysinfo` calisir -> fareyle menu acilir -> Terminal'e `shutdown` yazilip onaylanir.
@@ -27,7 +28,7 @@ import time
 
 arch, iso, outdir = sys.argv[1], os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3])
 SEC = sys.argv[4:]
-USB, PS2, VIRTIO, KISA, OLC, DISK = ("--" + s in SEC for s in ("usb", "ps2", "virtio", "kisa", "olc", "disk"))
+USB, PS2, VIRTIO, KISA, OLC, DISK, HAFIF = ("--" + s in SEC for s in ("usb", "ps2", "virtio", "kisa", "olc", "disk", "hafif"))
 VBOX = next((s.split("=")[1] for s in SEC if s.startswith("--vbox=")), None)
 LINUX = next(([y for y in s.split("=")[1].split(",") if y] for s in SEC if s.startswith("--linux=")), [] if DISK else None)
 ad = arch + "".join("-" + s.lstrip("-").replace("=", "-") for s in SEC if s != "--kisa" and not s.startswith("--linux")) + ("-linux" if LINUX is not None else "")
@@ -105,7 +106,7 @@ class Qemu:
             sys.exit("bilinmeyen mimari")
         self.gunluk = f"{outdir}/{ad}-qemu.txt"
         ag = ["-nic", "user,model=virtio-net-pci", "-smp", "4"] if LINUX is not None else ["-nic", "none"]
-        q += ["-m", "1024" if LINUX is None else "3072", "-display", "none", *([] if DISK else ["-no-reboot"]), *ag, "-serial", f"file:{seri}",
+        q += ["-m", "768" if HAFIF else "1024" if LINUX is None else "3072", "-display", "none", *([] if DISK else ["-no-reboot"]), *ag, "-serial", f"file:{seri}",
               "-qmp", f"unix:{tmp}/qmp,server=on,wait=off"]
         if VIRTIO:
             q += (["-vga", "none"] if x86 else []) + ["-device", "virtio-gpu-pci,xres=1920,yres=1080"]
@@ -214,7 +215,7 @@ class VBox:
         bit64 = arch == "x86_64"
         self.vb("createvm", "--name", self.ad, "--ostype", "Other_64" if bit64 else "Other", "--basefolder", tmp, "--register")
         lx = LINUX is not None
-        self.vb("modifyvm", self.ad, "--memory", "3072" if lx else "1024", "--firmware", "efi64" if bit64 else "efi32",
+        self.vb("modifyvm", self.ad, "--memory", "3072" if lx else "768" if HAFIF else "1024", "--firmware", "efi64" if bit64 else "efi32",
                 "--graphicscontroller", VBOX, "--vram", "64", "--nic1", "nat" if lx else "none", "--cpus", "3" if lx else "1",
                 *(["--ioapic", "on", "--pae", "on", "--nat-localhostreachable1", "on"] if lx else []), "--audio-enabled", "off",
                 "--uart1", "0x3F8", "4", "--uartmode1", "file", seri, "--mouse", "ps2" if PS2 else "usbtablet",
@@ -245,9 +246,13 @@ class VBox:
 
     def tus(self, *adlar, ms=60):
         kodlar = [KOD["ctrl" if a == "meta_l" else a] for a in adlar]  # sol ⌘ yerine Ctrl
-        self.vb("controlvm", self.ad, "keyboardputscancode", *(f"{k:02x}" for k in kodlar))
-        time.sleep(ms / 1000)
-        self.vb("controlvm", self.ad, "keyboardputscancode", *(f"{k | 0x80:02x}" for k in reversed(kodlar)))
+        bas, birak = [f"{k:02x}" for k in kodlar], [f"{k | 0x80:02x}" for k in reversed(kodlar)]
+        if LINUX is not None:  # tek komutla: VBoxManage yavas calisinca tus basili kalip yinelenmesin
+            self.vb("controlvm", self.ad, "keyboardputscancode", *bas, *birak)
+        else:
+            self.vb("controlvm", self.ad, "keyboardputscancode", *bas)
+            time.sleep(ms / 1000)
+            self.vb("controlvm", self.ad, "keyboardputscancode", *birak)
         time.sleep(0.12)
 
     def git(self, x, y):
@@ -493,11 +498,13 @@ def adrese_git(adres):
 def linux_akisi():
     adlar = [f"uyg{i + 1}.appimage" for i in range(len(LINUX))]  # kucuk harf: klavyeyle yazilabilsin
     sunucu = Sunucu(dict(zip(adlar, LINUX)))
+    once = m.goruntu()
     spotlight("tarayici")
-    time.sleep(6 * m.yavas)
+    bekle("tarayici penceresi", lambda g: fark(once, g) > 0.25, 120)
+    time.sleep(3 * m.yavas)
     kaydet("4-tarayici")
     adrese_git("10.0.2.2:8000/")
-    sunucu.bekle("js-tamam", 40)
+    sunucu.bekle("js-tamam", 80)
     kaydet("5-sayfa")
     for _ in range(40 * m.yavas):
         olcum = next((x for x in sunucu.istekler if x.startswith("kaydirma-")), None)
@@ -586,7 +593,7 @@ def disk_akisi():
     m.tus("esc")  # once bir klasor olustur, sonra Ayarlar'dan kabul et
     time.sleep(1 * m.yavas)
     spotlight("terminal")
-    yazi("mkdir kalici")
+    yazi("mkdir kalici", trq=True)
     m.tus("ret")
     time.sleep(0.6 * m.yavas)
     spotlight("depolama")
@@ -610,7 +617,7 @@ def disk_akisi():
     m.tus("ret")
     time.sleep(1 * m.yavas)
     kaydet("7-kalici")
-    yazi("mkdir ikinci")
+    yazi("mkdir ikinci", trq=True)
     m.tus("ret")
     time.sleep(0.6 * m.yavas)
     yazi("shutdown")
