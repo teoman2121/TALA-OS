@@ -6,33 +6,6 @@ on:
     paths: [".github/workflows/ayikla.yml"]
 permissions: { contents: read, actions: read }
 jobs:
-  glycin:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { name: iso-x86_64, path: iso, run-id: 53116944049, github-token: "${{ github.token }}" }
-      - run: sudo apt-get update -qq; sudo NEEDRESTART_MODE=l apt-get install -y -qq qemu-system-x86 xorriso > /dev/null; sudo chmod 666 /dev/kvm
-      - run: |
-          xorriso -osirrox on -indev iso/TALA-OS-x86_64.iso -extract /TALA/LINUX/CEKIRDEK k -extract /TALA/LINUX/INITRD i 2> /dev/null; ls -l k i
-          mkdir d
-          cat > d/t.sh <<'SON'
-          cat > /tmp/u.sh <<'IC'
-          export HOME=/home/tala LANG=tr_TR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000
-          id; cat /proc/sys/user/max_user_namespaces /proc/sys/kernel/unprivileged_userns_clone; grep NoNewPrivs /proc/self/status
-          echo "== bwrap"; bwrap --unshare-all --die-with-parent --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 --dev /dev /usr/bin/true; echo "sonuc $?"
-          echo "== bwrap proc"; bwrap --unshare-all --ro-bind / / --proc /proc /usr/bin/true; echo "sonuc $?"
-          ls /usr/share/glycin-loaders/*/conf.d; ls /usr/lib/glycin-loaders/*
-          for f in /usr/share/icons/hicolor/scalable/apps/steam.svg /usr/share/icons/hicolor/128x128/apps/firefox.png /usr/share/icons/Adwaita/symbolic/actions/go-next-symbolic.svg; do
-            echo "== $f"; G_MESSAGES_DEBUG=all RUST_LOG=debug RUST_BACKTRACE=1 timeout 20 gdk-pixbuf-thumbnailer -s 64 $f /tmp/x.png 2>&1 | cut -c1-400 | tail -25; ls -l /tmp/x.png; rm -f /tmp/x.png
-          done
-          IC
-          systemd-run -q --uid=tala --pipe --wait -p PAMName=tala sh /tmp/u.sh
-          journalctl -b --no-pager | grep -iE 'glycin|bwrap|apparmor|audit|seccomp' | tail -20
-          SON
-          sed -i 's/^          //' d/t.sh
-          timeout 150 qemu-system-x86_64 -machine q35,accel=kvm -cpu max -m 3072 -smp 4 -display none -no-reboot -serial stdio -nic user \
-            -kernel k -initrd i -cdrom iso/TALA-OS-x86_64.iso -drive file=fat:d,format=raw,if=virtio,readonly=on \
-            -append "console=ttyS0 loglevel=3 systemd.show_status=0 systemd.unit=kernel-command-line.target \"systemd.run=/bin/sh -c 'mkdir -p /run/d; mount -o ro /dev/vda1 /run/d; sleep 3; sh /run/d/t.sh > /dev/ttyS0 2>&1'\"" | tee g.txt | cut -c1-500
   i686:
     runs-on: ubuntu-24.04
     container: { image: "debian:trixie", options: --privileged }
@@ -53,7 +26,10 @@ jobs:
               -append "console=ttyS0,115200 ignore_loglevel initcall_debug efi=noruntime drm_kms_helper.fbdev_emulation=0 $3" > q-$1 2>&1
             r=$?; [ $r = 124 ] && echo "$1 acildi" || { echo "$1 COKTU ($r)"; tr -d '\r' < s-$1 | grep -vE 'returned 0|probe of' | tail -12 | cut -c1-200; }
           }
-          for t in 1 2 3 4; do
-            ac max-$t max '' & ac sade-$t max,-svm,-vmx '' & wait
-            ac max-b$t max '' & ac kara-$t max 'modprobe.blacklist=kvm_amd,kvm_intel,iTCO_wdt,i2c_i801' & wait
-          done
+          kripto=aesni_intel,cryptd,crypto_simd,ghash_clmulni_intel,crc32_pclmul,crct10dif_pclmul,sha512_ssse3,sha256_ssse3,sha1_ssse3,crc32c_intel
+          ac duz max '' & ac fare max modprobe.blacklist=psmouse & wait
+          ac kripto max modprobe.blacklist=$kripto & ac ekran max modprobe.blacklist=virtio_gpu & wait
+          ac frekans max modprobe.blacklist=acpi_cpufreq,pcc_cpufreq,i2c_i801,lpc_ich,iTCO_wdt & ac nehalem Nehalem '' & wait
+          ac tek max maxcpus=1 & ac epyc EPYC '' & wait
+          ac hepsi max modprobe.blacklist=psmouse,$kripto,acpi_cpufreq,pcc_cpufreq,i2c_i801,lpc_ich,iTCO_wdt & ac noxsave max noxsave & wait
+          echo "== son satirlar"; tr -d '\r' < s-duz | tail -40 | cut -c1-200
