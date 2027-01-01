@@ -92,6 +92,29 @@ int k_baslat(int no, const char *const *arg);       /* no: pencerelere verilecek
 int k_calisiyor(int no);
 void k_bitir(int no);                               /* SIGTERM */
 
+/* ---- surecler ve olcumler (Gorev Yoneticisi) ---- */
+typedef struct {
+    int pid, ust, sahip;           /* sahip: kullanici numarasi; 0 yonetici */
+    int uyg;                       /* k_baslat numarasi; -1: sistem */
+    int serit;                     /* is parcacigi sayisi */
+    char durum;                    /* R S D T Z */
+    char ad[64];
+    k64 cpu;                       /* birikmis islemci suresi, us */
+    k64 bellek;                    /* paylasilmayan bellek, bayt */
+} KSurec;
+int k_surecler(KSurec *out, int max);
+typedef struct {
+    int ncek;
+    k64 cek[64][2];                /* cekirdek basina: toplam, bos (us) */
+    k64 top, bos, sistem;          /* hepsinin toplami */
+    k64 bel_top, bel_bos, bel_onbellek, takas_top, takas_dolu; /* bayt */
+    k64 disk_oku, disk_yaz, ag_al, ag_ver; /* acilistan beri, bayt */
+    double yuk;                    /* son 1 dakikanin ortalamasi */
+} KOlcum;
+void k_olc(KOlcum *o);
+int k_sonlandir(int pid, int zorla);                /* 0: tamam; 1: izin yok; 2: surec yok */
+int k_surec_uyg(int pid);
+
 /* ---- Linux pencereleri ---- */
 typedef struct {
     int w, h, min_w, min_h;

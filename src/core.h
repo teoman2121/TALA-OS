@@ -20,7 +20,7 @@ enum {
 static int napp = APP_COUNT;
 
 enum {
-    C_NONE, C_ABOUT_PC, C_SETTINGS, C_SLEEP, C_RESTART, C_SHUTDOWN, C_LOCK, C_ABOUT_APP, C_QUIT, C_HIDE, C_NEW, C_OPEN,
+    C_NONE, C_ABOUT_PC, C_TASKS, C_SETTINGS, C_SLEEP, C_RESTART, C_SHUTDOWN, C_LOCK, C_ABOUT_APP, C_QUIT, C_HIDE, C_NEW, C_OPEN,
     C_SAVE, C_CLOSE, C_NEWFOLDER, C_CUT, C_COPY, C_PASTE, C_SELALL, C_ZOOM, C_MINIMIZE, C_MISSION, C_NEXTWIN,
     C_HELP, C_WALLPAPER, C_SCREENSHOT, C_SPOTLIGHT, C_LAUNCHPAD, C_VIEW_ICONS, C_VIEW_LIST, C_OPEN_ITEM, C_RENAME,
     C_TRASH, C_EMPTY_TRASH, C_INFO, C_UNDO, C_NEW_GAME, C_SHOW_DESKTOP, C_DOCK_OPEN, C_DOCK_QUIT, C_HIDE_OTHERS,
@@ -109,6 +109,7 @@ static int zo[MAXWIN], nz; /* arkadan one */
 
 static App APPS[APP_MAX];
 static int uyg_listede(int a); /* Launchpad, Spotlight ve Finder'da gorunur mu */
+static int uyg_uyuyor(int a, const CH *q); /* arama: adi ya da bilinen obur adlari */
 static void uyg_ac(int app, const CH *arg);
 static void tarayici_ac(const CH *arg);
 static void appimage_ac(const CH *path);
@@ -193,6 +194,12 @@ static void dis_menus(Win *w, Menu *file, Menu *edit, Menu *view);
 static int dis_command(Win *w, int cmd);
 static int uyg_bul(const CH *dosya);
 static void magaza_open(Win *w, const CH *arg);
+static void gorev_open(Win *w, const CH *arg);
+static void gorev_draw(Win *w, int wd, int h);
+static void gorev_click(Win *w, int act, int arg, int x, int y, int btn, int clicks);
+static int gorev_key(Win *w, const Key *k);
+static void gorev_wheel(Win *w, int px, int x, int y);
+static void gorev_tick(Win *w, u64 t);
 static void magaza_draw(Win *w, int wd, int h);
 static void magaza_click(Win *w, int act, int arg, int x, int y, int btn, int clicks);
 static int magaza_key(Win *w, const Key *k);

@@ -6,6 +6,16 @@ static void activity_tick(Win *w, u64 t) {
 }
 
 static int uyg_listede(int a) { return a >= 0 && a < napp && a != APP_APPS && a != APP_ABOUT && a != APP_DISARI && APPS[a].name; }
+static int uyg_uyuyor(int a, const CH *q) {
+    static const struct { int app; const CH *ad; } OBUR[] = {
+        {APP_ACTIVITY, u"etkinlik monitörü, sistem izleyici, task manager"}, {APP_BROWSER, u"firefox, internet, web, safari, chrome"},
+        {APP_STORE, u"app store, program yükle"}, {APP_TERMINAL, u"konsol, komut satırı"}, {APP_FINDER, u"dosya yöneticisi, gezgin"},
+        {APP_SETTINGS, u"denetim masası, tercihler"}, {APP_TEXTEDIT, u"not defteri, belge"}, {APP_FREEFORM, u"çizim, resim yap"}};
+    if (scontains(APPS[a].name, q)) return 1;
+    for (u64 i = 0; i < sizeof OBUR / sizeof *OBUR; i++)
+        if (OBUR[i].app == a && slen(q) > 2 && scontains(OBUR[i].ad, q)) return 1;
+    return 0;
+}
 static int dosya_ikonu(const CH *ad) {
     if (sicmp(ext_of(ad), u"appimage")) return -1;
     DIS(int a = uyg_bul(ad); if (a >= 0) return APPS[a].icon;)
@@ -43,8 +53,13 @@ static App APPS[APP_MAX] = {
                    NULL, chess_tick, NULL, chess_menus, chess_command},
     [APP_STICKIES] = {u"Yapışkan Notlar", IC_STICKIES, 260, 240, 1, sticky_open, sticky_draw, sticky_click, NULL,
                       sticky_key, NULL, sticky_tick, sticky_close, sticky_menus, sticky_command},
-    [APP_ACTIVITY] = {u"Etkinlik Monitörü", IC_ACTIVITY, 720, 520, 0, activity_open, activity_draw, NULL, NULL, NULL,
+#ifdef TALA_LINUX
+    [APP_ACTIVITY] = {u"Görev Yöneticisi", IC_ACTIVITY, 880, 620, 0, gorev_open, gorev_draw, gorev_click, NULL, gorev_key,
+                      gorev_wheel, gorev_tick, NULL, NULL, NULL},
+#else
+    [APP_ACTIVITY] = {u"Görev Yöneticisi", IC_ACTIVITY, 720, 520, 0, activity_open, activity_draw, NULL, NULL, NULL,
                       NULL, activity_tick, NULL, NULL, NULL},
+#endif
     [APP_TERMINAL] = {u"Terminal", IC_TERMINAL, 680, 440, 1, term_open, term_draw, NULL, NULL, term_key,
                       term_wheel, TERM_TICK, NULL, term_menus, term_command},
     [APP_SETTINGS] = {u"Sistem Ayarları", IC_SETTINGS, 860, 640, 0, settings_open, settings_draw, settings_click,
@@ -380,6 +395,7 @@ static void do_command(int cmd) {
     case 2003: cfg.kb = KB_TRF; settings_changed(); return;
     case 2002: settings_show(P_KEYBOARD); return;
     case C_ABOUT_PC: open_app(APP_ABOUT, NULL); return;
+    case C_TASKS: open_app(APP_ACTIVITY, NULL); return;
     case C_SETTINGS: open_app(APP_SETTINGS, NULL); return;
     case C_SLEEP: sleep_now(); return;
     case C_RESTART:

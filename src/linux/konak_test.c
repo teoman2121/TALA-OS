@@ -255,6 +255,44 @@ void k_pano_yaz(const char *s) { snprintf(pano, sizeof pano, "%s", s); }
 const char *k_pano_oku(void) { return pano; }
 void k_tema(int koyu, unsigned v) { printf("tema %d %06x\n", koyu, v & 0xFFFFFF); }
 
+#ifdef __APPLE__ /* /proc yok: Gorev Yoneticisi'nin gorunusu icin uydurma ama tutarli sayilar */
+int k_surecler(KSurec *o, int max) {
+    static const struct { const char *ad; int uyg, sahip, serit, mb, yuk; } S[] = {
+        {"systemd", -1, 0, 1, 9, 0}, {"systemd-journal", -1, 0, 1, 14, 1}, {"systemd-logind", -1, 0, 1, 4, 0}, {"dbus-broker", -1, 81, 1, 3, 1},
+        {"tala-v3", -1, 1000, 6, 212, 64}, {"pipewire", -1, 1000, 2, 11, 3}, {"wireplumber", -1, 1000, 5, 18, 1}, {"Xwayland", -1, 1000, 7, 41, 12},
+        {"firefox", 18, 1000, 84, 386, 210}, {"Isolated Web Co", 18, 1000, 28, 241, 455}, {"WebExtensions", 18, 1000, 26, 58, 2},
+        {"Socket Process", 18, 1000, 9, 12, 4}, {"systemd-resolve", -1, 977, 1, 6, 0}, {"systemd-network", -1, 978, 1, 5, 0}, {"polkitd", -1, 102, 4, 7, 0},
+        {"rtkit-daemon", -1, 133, 3, 2, 0}, {"bash", -1, 1000, 1, 2, 0}, {"steam", 24, 1000, 31, 164, 38}, {"steamwebhelper", 24, 1000, 46, 297, 120}};
+    int n = 0;
+    for (size_t i = 0; i < sizeof S / sizeof *S && n < max; i++, n++) {
+        memset(&o[n], 0, sizeof *o);
+        o[n].pid = i ? 300 + (int)i * 37 : 1; o[n].uyg = S[i].uyg; o[n].sahip = S[i].sahip; o[n].serit = S[i].serit; o[n].durum = 'S';
+        o[n].bellek = (k64)S[i].mb << 20;
+        o[n].cpu = simdi / 1000 * (k64)S[i].yuk;
+        snprintf(o[n].ad, sizeof o[n].ad, "%s", S[i].ad);
+    }
+    return n;
+}
+void k_olc(KOlcum *o) {
+    static k64 bos[4], son, al, ver, oku, yaz;
+    double t = (double)simdi / 1e6;
+    k64 d = simdi - son;
+    son = simdi;
+    memset(o, 0, sizeof *o);
+    o->ncek = 4;
+    for (int i = 0; i < 4; i++) {
+        double y = 0.28 + 0.22 * ((int)(t * (1.3 + i * 0.7)) % 7) / 7 + 0.1 * i * ((int)t % 3) / 3;
+        bos[i] += (k64)((double)d * (1 - y));
+        o->cek[i][0] = simdi; o->cek[i][1] = bos[i];
+        o->top += simdi; o->bos += bos[i];
+    }
+    al += (k64)((double)d * (0.4 + (int)t % 5)); ver += d / 9 * (1 + (k64)t % 3); oku += d * ((k64)t % 4); yaz += d * ((k64)(t / 3) % 2);
+    o->bel_top = 4096ull << 20; o->bel_bos = (2100ull + (k64)t % 9 * 40) << 20; o->bel_onbellek = 1280ull << 20; o->takas_top = 3072ull << 20; o->takas_dolu = 64ull << 20;
+    o->ag_al = al * 2; o->ag_ver = ver; o->disk_oku = oku * 9; o->disk_yaz = yaz * 6;
+    o->yuk = 0.7;
+}
+#endif
+
 int main(int n, char **a) {
     if (n < 3 || !(betik = fopen(a[1], "r"))) { fprintf(stderr, "kullanim: tala-test betik cikti\n"); return 2; }
     cikti = a[2];

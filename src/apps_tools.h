@@ -1228,7 +1228,7 @@ static void activity_open(Win *w, const CH *arg) {
     if (!w->st) w->st = xalloc(8);
 }
 static void activity_draw(Win *w, int wd, int h) {
-    titlebar(w, u"Etkinlik Monitörü", 52);
+    titlebar(w, u"Görev Yöneticisi", 52);
     int colc = wd - 260, colm = wd - 120;
     text(FT(F_M11), 24, 62, u"Süreç Adı", T.text2);
     text_r(FT(F_M11), colc + 60, 62, u"Çizim (ms)", T.text2);

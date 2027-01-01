@@ -79,7 +79,7 @@ case $mimari in
 esac
 if [ -n "$h" ]; then
   indir Heroic-Games-Launcher/HeroicGamesLauncher "linux-$h\\.pacman$" "$is/heroic.pkg.tar.xz"
-  p -U "$is/heroic.pkg.tar.xz" 2>&1 | tail -3
+  p -U -dd "$is/heroic.pkg.tar.xz" 2>&1 | tail -3 # yazdigi bagimliliklarin cogu kendi icindedir
   indir GloriousEggroll/proton-ge-custom "$pr\\.tar\\.gz$" "$is/proton.tar.gz"
   mkdir -p "$kok/usr/share/steam/compatibilitytools.d"
   tar -xzf "$is/proton.tar.gz" -C "$kok/usr/share/steam/compatibilitytools.d" --no-same-owner

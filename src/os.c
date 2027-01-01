@@ -24,6 +24,7 @@
 #ifdef TALA_LINUX
 #include "linux/dis.h"
 #include "linux/magaza.h"
+#include "linux/gorev.h"
 #else
 #include "disyok.h"
 #endif

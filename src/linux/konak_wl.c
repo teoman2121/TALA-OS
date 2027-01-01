@@ -131,7 +131,7 @@ static struct { struct wlr_buffer *b; pixman_region32_t eski; } tampon[4];
 static int ntampon;
 static struct wlr_buffer *ekranda;   /* gosterilen tampon */
 static bool tek;                     /* gosterilen tampona yazilir: sanal ekran karti ya da yetmeyen ekran bellegi */
-static bool sanal;
+static bool sanal_kart;
 static int kare_hata;
 static bool kare_yolda, geri_cagri;
 static k64 son_cagri;
@@ -183,8 +183,8 @@ static void kart_oku(void) {
     static const char *const AD[] = {"vmwgfx", "virtio_gpu", "qxl", "hyperv_drm", "vboxvideo", "bochs-drm", "cirrus", "simpledrm", "efidrm"};
     int fd = wlr_backend_get_drm_fd(arka);
     drmVersion *v = fd >= 0 ? drmGetVersion(fd) : NULL;
-    for (size_t i = 0; v && i < sizeof AD / sizeof *AD; i++) if (!strcmp(v->name, AD[i])) sanal = true;
-    fprintf(stderr, "ekran karti: %s%s\n", v ? v->name : "yok", sanal ? " (sanal)" : "");
+    for (size_t i = 0; v && i < sizeof AD / sizeof *AD; i++) if (!strcmp(v->name, AD[i])) sanal_kart = true;
+    fprintf(stderr, "ekran karti: %s%s\n", v ? v->name : "yok", sanal_kart ? " (sanal)" : "");
     if (v) drmFreeVersion(v);
 }
 static struct wlr_buffer *tampon_al(struct wlr_output_state *st) {
@@ -219,7 +219,7 @@ static bool mod_uygula(int i) {
     }
     bool ok = wlr_output_commit_state(cikis, &st);
     wlr_output_state_finish(&st);
-    if (ok) { ekrana_gecti(b); tek = sanal; kare_hata = 0; kare_yolda = false; boy_oku(); }
+    if (ok) { ekrana_gecti(b); tek = sanal_kart; kare_hata = 0; kare_yolda = false; boy_oku(); }
     if (b) wlr_buffer_unlock(b);
     return ok;
 }
@@ -1011,6 +1011,8 @@ static bool tala_tusu(int kod) {
     bool cmd = bas_ctrl || bas_cmd;
     if (kod == 57) return cmd && !bas_shift;                 /* Spotlight */
     if (kod == 15) return cmd || bas_alt;                    /* uygulama degistir */
+    if (kod == 1) return (bas_ctrl && bas_shift) || (cmd && bas_alt); /* Gorev Yoneticisi: Ctrl+Shift+Esc, ⌥⌘Esc */
+    if (kod == 111) return bas_ctrl && bas_alt;              /* Ctrl+Alt+Del */
     if (kod == 61 || kod == 62 || kod == 87 || kod == 88 || kod == 99) return !cmd && !bas_alt; /* F3 F4 F11 F12 */
     if (bas_ctrl && bas_alt) return kod == 28 || kod == 19 || kod == 48 || kod == 33 || kod == 103 || kod == 105 || kod == 106 || kod == 108;
     return bas_cmd && (kod == 16 || kod == 50 || kod == 35 || kod == 38 || kod == 41 || (kod == 4 && bas_shift)); /* Q M H L ` 3 */

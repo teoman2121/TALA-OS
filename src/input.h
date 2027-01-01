@@ -804,6 +804,7 @@ static void on_key(const Key *k) {
             return;
         }
     }
+    if ((k->scan == 0x17 && ((k->ctrl && k->shift) || (k->cmd && k->alt))) || (k->scan == 8 && k->ctrl && k->alt)) { do_command(C_TASKS); return; }
     if (mouse_keys(k)) return;
     if (k->scan == 0x16 || (k->cmd && k->shift && (k->raw == u'3' || k->raw == u'#'))) { screenshot(); return; }
     int in_term = win_active() && win_active()->app == APP_TERMINAL && !panel_live(&spot);

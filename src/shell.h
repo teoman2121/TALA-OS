@@ -587,6 +587,7 @@ static void build_menu(int which, Menu *m) {
         menu_add(m, u"Bu Bilgisayar Hakkında", C_ABOUT_PC, NULL, 0);
         menu_sep(m);
         menu_add(m, u"Sistem Ayarları…", C_SETTINGS, u"⌘,", 0);
+        menu_add(m, u"Görev Yöneticisi…", C_TASKS, u"⌥⌘Esc", 0);
         menu_sep(m);
         menu_add(m, u"Uyku", C_SLEEP, NULL, 0);
         menu_add(m, u"Yeniden Başlat…", C_RESTART, NULL, 0);
@@ -876,7 +877,7 @@ static void lp_filter(void) {
     for (int k = 0; k < napp + 3; k++) {
         int a = k < 3 ? once[k] : k - 3;
         if (k >= 3 && (a == APP_FINDER || a == APP_BROWSER || a == APP_STORE)) continue;
-        if (uyg_listede(a) && scontains(APPS[a].name, lp_query)) lp_list[lp_n++] = a;
+        if (uyg_listede(a) && uyg_uyuyor(a, lp_query)) lp_list[lp_n++] = a;
     }
     lp_sel = iclamp(lp_sel, 0, imax(lp_n - 1, 0));
 }
@@ -1050,7 +1051,7 @@ static void spot_search(void) {
         }
     }
     for (int a = 0; a < napp && nres < 6 && cfg.spot_apps; a++) {
-        if (!uyg_listede(a) || !scontains(APPS[a].name, q)) continue;
+        if (!uyg_listede(a) || !uyg_uyuyor(a, q)) continue;
         Result *r = &res[nres++];
         r->kind = 0; r->app = a; r->icon = APPS[a].icon;
         scpy(r->title, APPS[a].name, 96);

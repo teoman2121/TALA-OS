@@ -433,6 +433,114 @@ int k_cocuk_bitti(int *no, int *kod) {
     }
     return 0;
 }
+int k_sonlandir(int pid, int zorla) {
+    if (pid <= 1 || pid == getpid()) return 1;
+    if (!kill(pid, zorla ? SIGKILL : SIGTERM)) return 0;
+    return errno == EPERM ? 1 : 2;
+}
+#ifndef __APPLE__
+int k_surecler(KSurec *out, int max) {
+    static struct { int pid, uyg; k64 dogum; } bilinen[1024]; /* hangi uygulamaya ait oldugu bir kez bulunur */
+    static long vurus, sayfa;
+    DIR *d = opendir("/proc");
+    int n = 0;
+    if (!vurus) { vurus = sysconf(_SC_CLK_TCK); sayfa = sysconf(_SC_PAGESIZE); }
+    for (struct dirent *e; d && n < max && (e = readdir(d));) {
+        char y[64], b[1024];
+        struct stat st;
+        unsigned long ut, stm, dogum;
+        int pid = atoi(e->d_name), ust, grup, serit;
+        long long k;
+        if (pid <= 0) continue;
+        snprintf(y, sizeof y, "/proc/%d/stat", pid);
+        if ((k = k_oku(y, b, sizeof b - 1)) <= 0 || stat(y, &st)) continue;
+        b[k] = 0;
+        char *ad = strchr(b, '('), *son = strrchr(b, ')'), durum;
+        if (!ad || !son || sscanf(son + 1, " %c %d %d %*d %*d %*d %*u %*u %*u %*u %*u %lu %lu %*d %*d %*d %*d %d %*d %lu",
+                                  &durum, &ust, &grup, &ut, &stm, &serit, &dogum) != 7) continue;
+        if (ust == 2 || pid == 2) continue; /* cekirdek is parcaciklari */
+        KSurec *s = &out[n++];
+        memset(s, 0, sizeof *s);
+        s->pid = pid; s->ust = ust; s->sahip = (int)st.st_uid; s->serit = serit; s->durum = durum;
+        s->cpu = ((k64)ut + stm) * 1000000 / (k64)vurus;
+        snprintf(s->ad, sizeof s->ad, "%.*s", (int)(son - ad - 1), ad + 1);
+        if (son - ad - 1 == 15) { /* cekirdek adi 15 harfte keser: tamami komut satirinda */
+            snprintf(y, sizeof y, "/proc/%d/cmdline", pid);
+            if ((k = k_oku(y, b, sizeof b - 1)) > 0) {
+                b[k] = 0;
+                char *t = strrchr(b, '/');
+                t = t ? t + 1 : b;
+                if (!strncmp(t, s->ad, 15)) snprintf(s->ad, sizeof s->ad, "%s", t);
+            }
+        }
+        snprintf(y, sizeof y, "/proc/%d/statm", pid);
+        long long rss = 0, ort = 0;
+        if ((k = k_oku(y, b, sizeof b - 1)) > 0) { b[k] = 0; if (sscanf(b, "%*d %lld %lld", &rss, &ort) != 2) rss = ort = 0; }
+        s->bellek = (k64)(rss > ort ? rss - ort : 0) * (k64)sayfa;
+        int i = pid & 1023;
+        if (bilinen[i].pid != pid || bilinen[i].dogum != dogum) {
+            bilinen[i].pid = pid;
+            bilinen[i].dogum = dogum;
+            bilinen[i].uyg = st.st_uid == getuid() ? k_surec_uyg(pid) : -1;
+        }
+        s->uyg = bilinen[i].uyg;
+    }
+    if (d) closedir(d);
+    return n;
+}
+void k_olc(KOlcum *o) {
+    char s[512], ad[64];
+    memset(o, 0, sizeof *o);
+    long vurus = sysconf(_SC_CLK_TCK);
+    FILE *f = fopen("/proc/stat", "re");
+    while (f && fgets(s, sizeof s, f) && !strncmp(s, "cpu", 3)) {
+        unsigned long long v[8] = {0}, top = 0;
+        char *p = s + 3;
+        int no = *p == ' ' ? -1 : (int)strtol(p, &p, 10);
+        sscanf(p, "%llu %llu %llu %llu %llu %llu %llu %llu", v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, v + 7);
+        for (int i = 0; i < 8; i++) top += v[i];
+        k64 t = top * 1000000 / (k64)vurus, b = (v[3] + v[4]) * 1000000 / (k64)vurus;
+        if (no < 0) { o->top = t; o->bos = b; o->sistem = (v[2] + v[5] + v[6]) * 1000000 / (k64)vurus; }
+        else if (no < 64) { o->cek[no][0] = t; o->cek[no][1] = b; if (no >= o->ncek) o->ncek = no + 1; }
+    }
+    if (f) fclose(f);
+    static const char *const AD[] = {"MemTotal", "MemAvailable", "Cached", "SwapTotal", "SwapFree"};
+    k64 m[5] = {0};
+    if ((f = fopen("/proc/meminfo", "re"))) {
+        while (fgets(s, sizeof s, f))
+            for (int i = 0; i < 5; i++) {
+                size_t u = strlen(AD[i]);
+                if (!strncmp(s, AD[i], u) && s[u] == ':') m[i] = strtoull(s + u + 1, NULL, 10) * 1024;
+            }
+        fclose(f);
+    }
+    o->bel_top = m[0]; o->bel_bos = m[1]; o->bel_onbellek = m[2]; o->takas_top = m[3]; o->takas_dolu = m[3] - m[4];
+    if ((f = fopen("/proc/diskstats", "re"))) { /* yalnizca disklerin kendisi: bolumler ve sanal aygitlar ayrica sayilmaz */
+        unsigned long long oku, yaz;
+        struct stat st;
+        while (fgets(s, sizeof s, f)) {
+            if (sscanf(s, "%*d %*d %63s %*u %*u %llu %*u %*u %*u %llu", ad, &oku, &yaz) != 3) continue;
+            if (!strncmp(ad, "loop", 4) || !strncmp(ad, "zram", 4) || !strncmp(ad, "ram", 3) || !strncmp(ad, "dm-", 3)) continue;
+            snprintf(s, sizeof s, "/sys/block/%s", ad);
+            if (stat(s, &st)) continue;
+            o->disk_oku += oku * 512;
+            o->disk_yaz += yaz * 512;
+        }
+        fclose(f);
+    }
+    if ((f = fopen("/proc/net/dev", "re"))) {
+        while (fgets(s, sizeof s, f)) {
+            unsigned long long al, ver;
+            char *p = strchr(s, ':');
+            if (!p || strstr(s, " lo:") || sscanf(p + 1, "%llu %*u %*u %*u %*u %*u %*u %*u %llu", &al, &ver) != 2) continue;
+            o->ag_al += al;
+            o->ag_ver += ver;
+        }
+        fclose(f);
+    }
+    if (getloadavg(&o->yuk, 1) != 1) o->yuk = 0;
+}
+#endif
 /* surecin hangi k_baslat cagrisindan geldigi: cevre degiskeni alt sureclere de gecer; kendini gizleyen
  * uygulamalarda (ornegin parola kasalari) oturum numarasina ve ust sureclere bakilir */
 int k_surec_uyg(int pid) {
