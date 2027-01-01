@@ -11,19 +11,11 @@ mimari=$1 cikti=$2
 mkdir -p "$cikti"
 cikti=$(cd "$cikti" && pwd)
 anahtar=/usr/share/keyrings/debian-archive-keyring.gpg
-dagitim=trixie
-case $mimari in
-  amd64) cekirdek=linux-image-amd64 ;;
-  arm64) cekirdek=linux-image-arm64 ;;
-  armhf) cekirdek=linux-image-armmp-lpae ;;
-  riscv64) cekirdek=linux-image-riscv64 ;;
-  i386) cekirdek=linux-image-686-pae ;;      # trixie'de i386 cekirdegi yok: Debian 12'den
-  loong64) cekirdek=linux-image-loong64; dagitim=forky ;; # Debian'a 14 ile girdi
-  *) echo "bilinmeyen mimari: $mimari" >&2; exit 2 ;;
-esac
-paket=$(sed -e 's/#.*//' linux/paketler.txt | tr -s ' \n' ',' | sed 's/^,//; s/,$//')
-# forky'de adi degisen ya da kalkan kitapliklar
-[ "$dagitim" != forky ] || paket=$(sed 's/libwlroots-0.18/libwlroots-0.20/; s/libavcodec61/libavcodec63/; s/libfuse2t64,//' <<< "$paket")
+# mimariye gore degisenler: linux/taban/<mimari>.sh  (cekirdek, dagitim, ekdepo, degistir, secenek)
+dagitim=trixie ekdepo= degistir= secenek=()
+[ -f "linux/taban/$mimari.sh" ] || { echo "bilinmeyen mimari: $mimari" >&2; exit 2; }
+. "linux/taban/$mimari.sh"
+paket=$(sed -e 's/#.*//' linux/paketler.txt | tr -s ' \n' ',' | sed "s/^,//; s/,$//; $degistir")
 is=$(mktemp -d)
 kok=$is/kok
 depo="deb [signed-by=$anahtar] http://deb.debian.org/debian"
@@ -33,11 +25,11 @@ depo="deb [signed-by=$anahtar] http://deb.debian.org/debian"
     echo "$depo $dagitim-updates main"
     echo "deb [signed-by=$anahtar] http://deb.debian.org/debian-security $dagitim-security main"
   fi
-  [ "$mimari" != i386 ] || echo "$depo bookworm main"
+  [ -z "$ekdepo" ] || echo "$depo $ekdepo"
 } > "$is/kaynaklar.list"
 
 # belge ve yabanci dil dosyalari alinmaz; telif bildirimleri kalir
-mmdebstrap --mode=root --variant=essential --architectures="$mimari" --include="$paket,$cekirdek" --aptopt='APT::Install-Recommends "false"' \
+mmdebstrap --mode=root --variant=essential "${secenek[@]}" --architectures="$mimari" --include="$paket,$cekirdek" --aptopt='APT::Install-Recommends "false"' \
   --aptopt='Acquire::Retries "4"' --dpkgopt='path-exclude=/usr/share/man/*' --dpkgopt='path-exclude=/usr/share/info/*' \
   --dpkgopt='path-exclude=/usr/share/doc/*' --dpkgopt='path-include=/usr/share/doc/*/copyright' \
   --dpkgopt='path-exclude=/usr/share/locale/*' --dpkgopt='path-include=/usr/share/locale/locale.alias' \

@@ -1,0 +1,158 @@
+# Bir mimarinin tam surumu: masaustunu derler, Debian tabanini kurar, ISO yapar, sanal makinede dener.
+# linux.yml her mimari icin bir kez cagirir.
+name: Linux (mimari)
+on:
+  workflow_call:
+    inputs:
+      deb: { type: string, required: true }       # Debian'daki adi
+      ad: { type: string, required: true }        # dosya adindaki adi
+      m: { type: string, required: true }         # ci/derle.sh ve ci/dene.py'deki adi
+      kat: { type: string, required: true }       # magaza katalogundaki adi
+      seri: { type: string, required: true }      # seri kapi
+      paket: { type: string, required: true }     # UEFI derleyicisi, sanal makine, aygit yazilimi
+      os: { type: string, default: ubuntu-24.04 } # masaustunun ve tabanin yapildigi makine
+      iso_os: { type: string, default: ubuntu-24.04 }
+      imaj: { type: string, default: "debian:trixie" }
+      uclu: { type: string, default: "" }         # capraz derleyici; bossa yerli
+      yol: { type: string, default: "" }          # kitaplik klasoru uclu'den farkliysa
+      wlroots: { type: string, default: "0.18" }
+permissions:
+  contents: write
+jobs:
+  derle:
+    runs-on: ${{ inputs.os }}
+    container: ${{ inputs.imaj }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Paketler
+        run: |
+          # iki mimarinin ayni paketi yan yana kurulurken surum notu dosyalari cakismasin
+          echo 'path-exclude=/usr/share/doc/*' > /etc/dpkg/dpkg.cfg.d/belgesiz
+          p="libwlroots-${{ inputs.wlroots }}-dev libxcb-icccm4-dev libxcb-ewmh-dev libgdk-pixbuf-2.0-dev libc6-dev libdrm-dev"
+          ek=gcc
+          if [ -n "${{ inputs.uclu }}" ]; then
+            dpkg --add-architecture ${{ inputs.deb }}
+            p=$(for x in $p; do printf '%s:${{ inputs.deb }} ' "$x"; done)
+            ek="gcc-$(echo ${{ inputs.uclu }} | tr _ -)"
+          fi
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends pkg-config wayland-protocols libwayland-bin $ek $p > /tmp/apt.txt 2>&1 ||
+            { grep -iE -A3 'error|trying' /tmp/apt.txt | head -40; tail -20 /tmp/apt.txt; exit 1; }
+      - name: Derle
+        run: |
+          [ -z "${{ inputs.uclu }}" ] || export CAPRAZ=${{ inputs.uclu }}
+          [ -z "${{ inputs.yol }}" ] || export CAPRAZ_YOL=${{ inputs.yol }}
+          ci/linux-derle.sh yapim
+      - uses: actions/upload-artifact@v4
+        with: { name: "yapim-${{ inputs.deb }}", path: yapim, compression-level: 1, retention-days: 3 }
+  taban:
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - id: onbellek
+        uses: actions/cache@v4
+        with:
+          path: taban
+          key: taban-${{ inputs.deb }}-${{ hashFiles('linux/paketler.txt', 'ci/linux-taban.sh', format('linux/taban/{0}.sh', inputs.deb)) }}
+      - name: Debian tabani
+        if: steps.onbellek.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo NEEDRESTART_MODE=l apt-get install -y -qq mmdebstrap debian-archive-keyring squashfs-tools zstd > /dev/null
+          case ${{ inputs.deb }} in armhf|riscv64|loong64) docker run --rm --privileged tonistiigi/binfmt --install arm,riscv64,loong64 > /dev/null ;; esac
+          sudo ci/linux-taban.sh ${{ inputs.deb }} taban
+          sudo chown -R "$USER" taban
+      - uses: actions/upload-artifact@v4
+        with: { name: "taban-${{ inputs.deb }}", path: taban, compression-level: 0, retention-days: 3 }
+  iso:
+    needs: [derle, taban]
+    runs-on: ${{ inputs.iso_os }}
+    container:
+      image: debian:trixie
+      options: --privileged
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: gelen, pattern: "*-${{ inputs.deb }}" }
+      - name: Araclar
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates curl git python3 cpio squashfs-tools dosfstools mtools xorriso \
+            zstd fdisk qemu-utils ipxe-qemu e2fsprogs ${{ inputs.paket }} > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
+      - name: ISO
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          chmod +x gelen/yapim-${{ inputs.deb }}/*
+          python3 magaza/uret.py katalog
+          KATALOG=katalog/katalog-${{ inputs.kat }}.tsv ci/linux-katman.sh gelen/yapim-${{ inputs.deb }} gelen/taban-${{ inputs.deb }} lx
+          ci/derle.sh ${{ inputs.m }} tala.efi
+          ci/iso.sh ${{ inputs.m }} tala.efi out/TALA-OS-${{ inputs.ad }}.iso lx
+          case ${{ inputs.ad }} in x86_64|arm64) ci/iso.sh ${{ inputs.m }} tala.efi out/TALA-OS-${{ inputs.ad }}.vdi lx ;; esac
+          # deneme surumu: ayni dosyalar, seri kapiya gunluk
+          cp -r lx lx-deneme
+          echo "console=tty0 console=${{ inputs.seri }},115200 loglevel=4 vt.global_cursor_default=0 systemd.journald.forward_to_console=1 systemd.journald.max_level_console=notice" > lx-deneme/KOMUT.TXT
+          ci/iso.sh ${{ inputs.m }} tala.efi deneme.iso lx-deneme
+      - uses: actions/upload-artifact@v4
+        with: { name: "iso-${{ inputs.ad }}", path: out, compression-level: 0, retention-days: 3 }
+      - name: Ac, gez, AppImage ac, magazadan yukle, kapat
+        run: |
+          adres() { awk -F'\t' -v i="$1" '$1 == i {print $11}' katalog/katalog-${{ inputs.kat }}.tsv; }
+          uyg=
+          case ${{ inputs.ad }} in x86_64|arm64)
+            curl -fsSL -o /tmp/a.AppImage "$(adres keepassxc)" & curl -fsSL -o /tmp/b.AppImage "$(adres obsidian)" & wait
+            uyg=/tmp/a.AppImage,/tmp/b.AppImage ;;
+          esac
+          timeout 2700 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --virtio --linux=$uyg
+      - name: Bos diske kaydet, yeniden baslat
+        if: inputs.ad == 'x86_64'
+        run: timeout 300 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --disk
+      - name: USB bellekten ac
+        if: inputs.ad == 'x86_64'
+        run: timeout 300 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --usb --linux=
+      - name: Yalnizca aygit yaziliminin verdigi goruntuyle ac
+        if: inputs.ad == 'arm64'
+        run: timeout 600 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --linux= --kisa
+      - run: mkdir -p gecti && echo "${{ github.sha }}" > gecti/${{ inputs.ad }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "gecti-${{ inputs.ad }}", path: gecti, retention-days: 3 }
+      - name: Goruntuler
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: "[ ! -d goruntuler ] || ci/goruntu-gonder.sh goruntuler ekran-linux ${{ inputs.m }}-"
+  vbox:
+    needs: iso
+    if: ${{ !cancelled() && (inputs.ad == 'x86_64' || inputs.ad == 'i686') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: "iso-${{ inputs.ad }}", path: iso }
+      - name: VirtualBox kur
+        run: |
+          sudo add-apt-repository -y -n multiverse
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "linux-headers-$(uname -r)" \
+            virtualbox virtualbox-dkms python3-pil > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
+          sudo rmmod kvm_amd kvm_intel kvm 2>/dev/null || true   # sanallastirma komutlarini KVM tutmasin
+          sudo modprobe -a vboxdrv vboxnetflt vboxnetadp || { dkms status; sudo dmesg | tail -20; exit 1; }
+          VBoxManage --version
+      - name: Ac ve dene
+        run: |
+          kaldi=0
+          for k in vmsvga vboxsvga; do
+            echo "::group::$k"
+            timeout 700 python3 ci/dene.py ${{ inputs.m }} iso/TALA-OS-${{ inputs.ad }}.iso goruntuler --vbox=$k --linux= || kaldi=1
+            echo "::endgroup::"
+          done
+          exit $kaldi
+      - name: Goruntuler
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: "[ ! -d goruntuler ] || { mkdir vb; for f in goruntuler/*.png; do cp \"$f\" \"vb/vbox-${f##*/}\"; done; ci/goruntu-gonder.sh vb ekran-linux vbox-${{ inputs.m }}-; }"
