@@ -1,0 +1,24 @@
+# gecici: gercek NVIDIA kartta acilista takilma
+name: Ayikla
+on:
+  push:
+    branches: [linux-katmani]
+    paths: [".github/workflows/ayikla.yml"]
+permissions: { contents: read, actions: read }
+jobs:
+  bak:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: taban-amd64, path: taban, run-id: 53146185669, github-token: "${{ github.token }}" }
+      - run: |
+          sudo apt-get install -y -qq squashfs-tools zstd linux-headers-generic > /dev/null 2>&1 || true
+          cd taban; ls -l
+          echo "== paketler"; grep -E "^(linux|mesa|vulkan-nouveau|wlroots|linux-firmware[a-z-]*|systemd|kexec)" paketler.tsv
+          unsquashfs -ll KOK.SQFS > /tmp/l.txt 2>/dev/null
+          echo "== nvidia klasorleri"; grep -oE "firmware/nvidia/[a-z0-9.]+" /tmp/l.txt | sort | uniq -c
+          echo "== ad106"; grep "firmware/nvidia/ad10[2367]" /tmp/l.txt | awk '{print $1,$3,$6,$7,$8}' | head -60
+          echo "== ga102 gsp"; grep "firmware/nvidia/\(ga102\|tu102\)/gsp" /tmp/l.txt | awk '{print $1,$3,$6,$7,$8}'
+          echo "== kirik baglantilar"; unsquashfs -q -d /tmp/fw KOK.SQFS 'usr/lib/firmware/nvidia' > /dev/null 2>&1; find /tmp/fw -xtype l | head -20; du -sh /tmp/fw/usr/lib/firmware/nvidia
+          M=$(grep -oE "modules/[^/]+/kernel/drivers/gpu/drm/nouveau/nouveau.ko[.a-z]*" /tmp/l.txt | head -1); echo "$M"; unsquashfs -q -d /tmp/m KOK.SQFS "usr/lib/$M" > /dev/null 2>&1; f=$(find /tmp/m -name 'nouveau.ko*'); zstd -qdf "$f" -o /tmp/nouveau.ko; modinfo /tmp/nouveau.ko | grep -E "^(vermagic|parm|depends)" ; echo "== surucunun istedigi ad10x yazilimi"; modinfo -F firmware /tmp/nouveau.ko | grep -E "ad10[2367]" | while read -r x; do [ -e "/tmp/fw/usr/lib/firmware/$x" ] || [ -e "/tmp/fw/usr/lib/firmware/$x.zst" ] && echo "VAR $x" || echo "YOK $x"; done
+          echo "== cekirdek ayari"; curl -fsSL https://raw.githubusercontent.com/torvalds/linux/master/scripts/extract-ikconfig -o /tmp/ik; bash /tmp/ik CEKIRDEK > /tmp/config 2>/dev/null; wc -l /tmp/config; grep -E "CONFIG_(DRM_NOUVEAU|DRM_SIMPLEDRM|DRM_EFIDRM|DRM_VESADRM|SYSFB|FB_EFI|EFIVAR_FS|EFI_EARLYCON|KEXEC|NTFS3_FS|EXFAT_FS|FRAMEBUFFER_CONSOLE|DRM_PANIC|DRM_FBDEV_EMULATION|NOVA|DRM_NOVA)[A-Z_]*=" /tmp/config
