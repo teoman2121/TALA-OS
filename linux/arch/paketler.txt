@@ -18,7 +18,11 @@ vulkan-swrast vulkan-virtio
 [x86_64] vulkan-radeon vulkan-intel vulkan-nouveau
 # Windows uygulamalari ve oyunlar
 [x86_64] wine wine-mono wine-gecko winetricks umu-launcher gamemode lib32-gamemode
-[x86_64] steam lib32-mesa lib32-vulkan-swrast lib32-vulkan-virtio lib32-vulkan-radeon lib32-vulkan-intel lib32-vulkan-nouveau
+# Steam'in kendisi ilk acilista Valve'dan iner (bkz. katman/usr/bin/steam); asagidakiler onun istedigi kitapliklar
+[x86_64 aarch64] lsb-release lsof usbutils xdg-user-dirs xorg-xrandr zenity libxcrypt-compat vulkan-icd-loader
+[x86_64] steam-devices lib32-fontconfig lib32-gcc-libs lib32-libgl lib32-libgpg-error lib32-libnm lib32-libva lib32-libx11 lib32-libxcrypt-compat
+[x86_64] lib32-libxinerama lib32-libxss lib32-nss lib32-systemd lib32-vulkan-icd-loader
+[x86_64] lib32-mesa lib32-vulkan-swrast lib32-vulkan-virtio lib32-vulkan-radeon lib32-vulkan-intel lib32-vulkan-nouveau
 [x86_64] lib32-libpulse lib32-alsa-plugins lib32-pipewire
 [aarch64] python
 # aygit yazilimi: ekran kartlari ve kablolu ag

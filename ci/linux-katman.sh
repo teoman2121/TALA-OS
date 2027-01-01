@@ -1,7 +1,7 @@
 #!/bin/bash
 # TALA katmani: masaustu programi, ayarlar ve hizmetler (KOK.SQFS'in ustune gelir) ile tam INITRD
 #   ci/linux-katman.sh <yapim-klasoru> <taban-klasoru> <cikti-klasoru>
-# Ortam: DAGITIM=arch|debian (Firefox'un yeri), KATALOG=<magaza katalogu>
+# Ortam: DAGITIM=arch|debian (Firefox'un yeri), ARCH=<Arch'taki mimari adi>, KATALOG=<magaza katalogu>
 set -euo pipefail
 cd "$(dirname "$0")/.."
 yapim=$1 taban=$2 cikti=$3
@@ -11,6 +11,7 @@ k=$(mktemp -d)
 [ "${DAGITIM:-arch}" = debian ] && ff=$k/usr/lib/firefox-esr || ff=$k/usr/lib/firefox
 cp -R linux/katman/. "$k/"
 [ "${DAGITIM:-arch}" = debian ] || cp -R linux/arch/katman/. "$k/"
+[ ! -d "linux/arch/katman-${ARCH:-yok}" ] || cp -R "linux/arch/katman-$ARCH/." "$k/"
 mkdir -p "$k/usr/bin" "$k/usr/local/bin" "$k/usr/share/tala" "$ff/defaults/pref" "$k/etc/firefox/policies" \
   "$k/etc/systemd/system/graphical.target.wants" "$k/etc/systemd/journald.conf.d" "$k/etc/sysctl.d" "$k/usr/share/icons"
 install -m755 "$yapim"/tala "$yapim"/tala-bildirim $(ls "$yapim"/tala-v3 2>/dev/null) "$k/usr/lib/tala/"
@@ -25,6 +26,9 @@ case $(od -An -v -tu2 -j18 -N2 "$yapim/tala" | tr -d ' ') in # ELF e_machine
 esac
 mkdir -p "$k/usr/lib/$uclu"
 ln -s libz.so.1 "$k/usr/lib/$uclu/libz.so"
+# Debian 12'nin 32 bit cekirdegi bu surucude cokuyor; yalnizca QEMU'da yuklenir, TALA kullanmaz
+mkdir -p "$k/etc/modprobe.d"
+echo 'blacklist qemu_fw_cfg' > "$k/etc/modprobe.d/tala.conf"
 fi
 cp assets/ASSETS.BIN assets/FONTS.txt assets/OFL.txt "$k/usr/share/tala/"
 cp -R linux/tarayici linux/gtk "$k/usr/share/tala/"

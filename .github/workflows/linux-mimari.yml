@@ -140,7 +140,7 @@ jobs:
           [ ! -d gelen/oyun-${{ inputs.deb }} ] || mv gelen/oyun-${{ inputs.deb }} gelen/oyun
           chmod +x gelen/yapim-${{ inputs.deb }}/*
           python3 magaza/uret.py katalog
-          DAGITIM=${{ inputs.dagitim }} KATALOG=katalog/katalog-${{ inputs.kat }}.tsv ci/linux-katman.sh gelen/yapim-${{ inputs.deb }} gelen/taban-${{ inputs.deb }} lx
+          DAGITIM=${{ inputs.dagitim }} ARCH=${{ inputs.arch }} KATALOG=katalog/katalog-${{ inputs.kat }}.tsv ci/linux-katman.sh gelen/yapim-${{ inputs.deb }} gelen/taban-${{ inputs.deb }} lx
           ci/derle.sh ${{ inputs.m }} tala.efi
           ci/iso.sh ${{ inputs.m }} tala.efi out/TALA-OS-${{ inputs.ad }}.iso lx
           case ${{ inputs.ad }} in x86_64|arm64) ci/iso.sh ${{ inputs.m }} tala.efi out/TALA-OS-${{ inputs.ad }}.vdi lx ;; esac

@@ -12,22 +12,26 @@ yaz_conf() { # $1: dosya, $2: ek satirlar
   } > "$1"
 }
 # ---- imza anahtarlari: $gpg klasorunde ----
+sessiz() { "$@" > "$is/sessiz.txt" 2>&1 || { tail -15 "$is/sessiz.txt" >&2; return 1; }; }
 anahtarlari_hazirla() {
-  if [ "$anahtarlik" = archlinux ]; then
-    pacman-key --gpgdir "$gpg" --init > /dev/null 2>&1
-    pacman-key --gpgdir "$gpg" --populate archlinux > /dev/null 2>&1
-  else # anahtarlik paketi depodan alinir; icindeki anahtar bilinen parmak izini tasimali
-    mkdir -p "$gpg" "$is/al"
+  mkdir -p "$gpg"
+  chmod 700 "$gpg"
+  if [ "$anahtarlik" != archlinux ]; then # anahtarlik paketi depodan alinir; icindeki anahtar bilinen parmak izini tasimali
+    local depo sunucu p k
+    mkdir -p "$is/al"
     depo=${depolar%% *}
     sunucu=${sunucular[0]//\$repo/$depo}; sunucu=${sunucu//\$arch/$mimari}
     curl -fsSL "$sunucu/$depo.db" -o "$is/al/depo.db"
     p=$(bsdtar -xOf "$is/al/depo.db" "$anahtarlik-keyring-*/desc" | awk '/%FILENAME%/ {getline; print; exit}')
     curl -fsSL "$sunucu/$p" -o "$is/al/$p"
     bsdtar -xf "$is/al/$p" -C "$is/al" usr/share/pacman/keyrings
-    gpg --show-keys --with-colons "$is/al/usr/share/pacman/keyrings/$anahtarlik.gpg" | grep -q "^fpr:.*:$parmakizi:" || { echo "anahtarlik beklenen anahtari icermiyor" >&2; exit 1; }
-    mkdir -p /usr/share/pacman/keyrings
-    cp "$is/al/usr/share/pacman/keyrings/$anahtarlik"* /usr/share/pacman/keyrings/
-    pacman-key --gpgdir "$gpg" --init > /dev/null 2>&1
-    pacman-key --gpgdir "$gpg" --populate "$anahtarlik" > /dev/null 2>&1
+    gpg --show-keys --with-colons "$is/al/usr/share/pacman/keyrings/$anahtarlik.gpg" > "$is/al/anahtarlar" 2> /dev/null
+    grep -q "^fpr:.*:$parmakizi:" "$is/al/anahtarlar" || { echo "anahtarlik beklenen anahtari icermiyor" >&2; exit 1; }
+    for k in /usr/share/pacman/keyrings /usr/share/keyrings; do # ikincisi Debian'in pacman'i icin
+      mkdir -p "$k"
+      cp "$is/al/usr/share/pacman/keyrings/$anahtarlik"* "$k/"
+    done
   fi
+  sessiz pacman-key --gpgdir "$gpg" --init
+  sessiz pacman-key --gpgdir "$gpg" --populate "$anahtarlik"
 }

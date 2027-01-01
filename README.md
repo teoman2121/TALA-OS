@@ -1,7 +1,8 @@
 # TALA-OS
 
-Türkçe bir masaüstü işletim sistemi. Menü çubuğu, Dock, pencereler ve kendi uygulamalarıyla gelir;
-Firefox ile internete girer, Linux **AppImage** uygulamalarını çalıştırır ve bir uygulama mağazası vardır.
+macOS düzeninde, Türkçe bir masaüstü; altında **Arch Linux** çalışır. Menü çubuğu, Dock, pencereler ve kendi
+uygulamalarıyla gelir; Firefox, uygulama mağazası, Linux **AppImage** desteği, oyunlar için Steam, Heroic (Epic Games),
+Wine ve Proton hazırdır.
 
 **Site (21 dil):** https://teoman2121.github.io/TALA-OS/ ·
 **İndirmeler:** [Releases](https://github.com/teoman2121/TALA-OS/releases)
@@ -10,25 +11,49 @@ Firefox ile internete girer, Linux **AppImage** uygulamalarını çalıştırır
 
 - Açılış ve kilit ekranı, menü çubuğu, büyüteçli Dock, pencere animasyonları, Mission Control
 - Spotlight, Uygulamalar ekranı, Denetim ve Bildirim Merkezi, sıcak köşeler, ekran koruyucu
-- **Tarayıcı:** Firefox (ESR). Mozilla'nın Firefox'u değiştirilmeden kullanılır; yalnızca görünüm ayarları eklenmiştir
+- **Tarayıcı:** Firefox. Mozilla'nın Firefox'u değiştirilmeden kullanılır; yalnızca görünüm ayarları eklenmiştir
+- **Oyun:** Steam, Epic Games için Heroic, Wine ve Proton (GE-Proton). `.exe` ve `.msi` dosyaları çift tıklamayla açılır
 - **Uygulama Mağazası:** geliştiricilerin kendi sayfalarından indirilen AppImage uygulamaları, SHA-256 ile doğrulanır
 - **AppImage:** indirdiğiniz uygulamayı çift tıklayın; Dock'ta ve Uygulamalar'da kendi simgesiyle görünür
+- **Görev Yöneticisi:** uygulamalar, süreçler, işlemci, bellek, ağ ve disk (Ctrl+Shift+Esc ya da ⌥⌘Esc)
+- **Terminal:** bash, `sudo`, `pacman`, nano… Kurduğunuz uygulamalar Uygulamalar ekranına eklenir
 - Finder, Notlar, Hesap Makinesi, Takvim, Anımsatıcılar, Saat, Fotoğraflar, Önizleme,
-  Metin Düzenleyici, Freeform, Satranç, Yapışkan Notlar, Etkinlik Monitörü, Terminal, Sistem Ayarları
+  Metin Düzenleyici, Freeform, Satranç, Yapışkan Notlar, Sistem Ayarları
 - Çözünürlük, koyu mod, erişilebilirlik, ekran süresi, parola ve Kilitli Mod
+
+## Mimariler
+
+| Mimari | Taban | Steam | Heroic, Proton | Wine |
+|---|---|---|---|---|
+| x86_64 | Arch Linux | var | var | var |
+| ARM64 | Arch Linux ARM | Valve'ın ARM64 istemcisi | var | Proton'un içinde |
+| ARM32 | Arch Linux ARM | – | – | – |
+| RISC-V 64 | Arch Linux RISC-V | – | – | – |
+| LoongArch 64 | Arch Linux for Loong64 | – | – | – |
+| i686 (32 bit) | Debian 13 | – | – | – |
+
+Arch Linux'un kendisi yalnızca x86_64 içindir; diğerleri ayrı topluluk projeleridir. Arch'ın 32 bit x86 sürümündeki
+Firefox 2023'ten kalma olduğu için i686 sürümü Debian tabanlıdır.
+
+**Steam** dosyaları TALA-OS ile dağıtılmaz: simgesine ilk bastığınızda istemci doğrudan Valve'ın sunucusundan kurulur.
+Epic'in Linux sürümü yoktur; Epic hesabınızla **Heroic** üzerinden girersiniz.
+
+**Oyun başarımı:** sanal makinelerde 3B hızlandırma yoktur ya da sınırlıdır; oyunlar işlemciyle çizilir, ağır oyunlar
+oynanacak hızda çalışmaz. Kopya koruması ve hile önleme yazılımı olan bazı oyunlar Linux'ta hiç açılmaz.
 
 ## Gerekenler
 
 | | En az | Önerilen |
 |---|---|---|
-| Bellek | 2 GB | 4 GB |
-| İşlemci | 1 çekirdek | 2 veya daha fazla |
-| Ekran kartı (VirtualBox) | VMSVGA | VMSVGA, 64 MB ve üstü |
+| Bellek | 2 GB | 4 GB, oyun için 8 GB |
+| İşlemci | 1 çekirdek | 4 çekirdek |
+| Disk | – | 20 GB (oyunlar için daha fazla) |
+| Ekran kartı (VirtualBox) | VMSVGA | VMSVGA, 128 MB |
 
 EFI açık, Secure Boot kapalı olmalıdır. 32 bit x86 sürümünde Linux katmanı SSE2 ister.
 
 Bellek 1 GB'tan azsa ya da açılışta **Esc**'e basarsanız **hafif kip** açılır: aynı masaüstü, Linux olmadan,
-doğrudan UEFI üzerinde çalışır. Bu kipte internet, ses, tarayıcı, mağaza ve AppImage yoktur.
+doğrudan UEFI üzerinde çalışır. Bu kipte internet, ses, tarayıcı, mağaza, oyunlar ve AppImage yoktur.
 
 ## Dosyalarınız
 
@@ -41,17 +66,21 @@ doğrudan UEFI üzerinde çalışır. Bu kipte internet, ses, tarayıcı, mağaz
 
 İçinde veri ya da bölüm bulunan disklere dokunulmaz.
 
+Disk varsa `pacman` ile kurduklarınız da diskte kalır. Yeni bir TALA-OS sürümüne geçince sistem değişiklikleri kenara
+alınır, dosyalarınız yerinde durur. `sudo`, kilit ekranı parolanızı sorar; parola belirlemediyseniz sormaz.
+
 ## Nasıl çalışır
 
 Masaüstü tek bir C programıdır (`src/`). İki biçimde derlenir: doğrudan UEFI üzerinde çalışan hafif kip ve
 Linux üzerinde, [wlroots](https://gitlab.freedesktop.org/wlroots/wlroots) ile Wayland bileşiricisi olarak çalışan
-tam sürüm. Linux uygulamalarının pencereleri (Wayland ve X11) TALA pencereleri olarak yönetilir.
-Linux katmanı Debian 13 paketlerinden kurulur (LoongArch: Debian 14'ün geliştirme sürümü); paketler değiştirilmez.
+tam sürüm. Linux ve Windows uygulamalarının pencereleri (Wayland ve X11) TALA pencereleri olarak yönetilir.
+Sistem salt okunur üç katmandan oluşur: `KOK.SQFS` Arch paketleri, `OYUN.SQFS` Heroic ve Proton, `TALA.SQFS` masaüstü.
 
 - `src/` masaüstü: `gfx.h` çizim, `wm.h` pencereler, `shell.h` menü çubuğu ve Dock, `apps_*.h`, `settings.h`
   uygulamalar, `input.h` klavye ve fare, `yukleyici.h` Linux'u başlatan bölüm, `os.c` ana döngü
-- `src/linux/` Wayland bileşiricisi (`konak_wl.c`), Linux pencereleri (`dis.h`), mağaza (`magaza.h`)
-- `linux/` Debian paket listesi, hizmetler, tarayıcı ayarları
+- `src/linux/` Wayland bileşiricisi (`konak_wl.c`), Linux pencereleri (`dis.h`), mağaza (`magaza.h`),
+  Görev Yöneticisi (`gorev.h`), terminal ekranı (`ucbirim.h`)
+- `linux/` paket listeleri (`arch/`, 32 bit x86 için `paketler.txt`), açılış betiği, hizmetler, tarayıcı ayarları
 - `magaza/` mağazanın uygulama listesi ve her gün güncel sürümleri bulan betik
 - `ci/` derleme, ISO ve sanal makine denemeleri
 - `web/` indirme sitesi, giriş sayfası (giriş için Netlify Identity gerekir) ve çeviriler
@@ -59,10 +88,11 @@ Linux katmanı Debian 13 paketlerinden kurulur (LoongArch: Debian 14'ün gelişt
 ## Derleme
 
 ISO'ların tamamı GitHub Actions'ta üretilir ve yayınlanmadan önce sanal makinede açılıp denenir
-([`linux.yml`](.github/workflows/linux.yml)). Linux bir bilgisayarda:
+([`linux.yml`](.github/workflows/linux.yml)). Arch Linux bir bilgisayarda:
 
-    ci/linux-derle.sh yapim                      # masaüstü (Debian 13)
-    sudo ci/linux-taban.sh amd64 taban           # Debian tabanı
+    ci/linux-derle.sh yapim                      # masaüstü
+    sudo ci/arch-taban.sh x86_64 taban           # Arch tabanı
+    ci/arch-oyun.sh x86_64 oyun                  # Heroic ve Proton
     ci/linux-katman.sh yapim taban lx
     ci/derle.sh x86_64 tala.efi                  # UEFI programı
     ci/iso.sh x86_64 tala.efi TALA-OS.iso lx
@@ -82,9 +112,12 @@ Yalnızca hafif kip macOS'ta da derlenir: `sh build-open.sh`
 
 ## Lisanslar ve görseller
 
-- Linux katmanındaki programlar kendi lisanslarıyla gelir. Sürümlerinin listesi sistemde
-  `/usr/share/tala/PAKETLER.tsv`, bildirimleri `/usr/share/doc/*/copyright` dosyalarındadır. Kaynak kodları:
-  https://snapshot.debian.org ve https://sources.debian.org
+- Linux katmanındaki programlar kendi lisanslarıyla gelir; paketler değiştirilmez. Sürümlerinin listesi sistemde
+  `/usr/share/tala/PAKETLER.tsv`, lisansları `/usr/share/licenses` klasöründedir. Kaynak kodları ve derleme tarifleri:
+  Arch https://gitlab.archlinux.org/archlinux/packaging ve https://archive.archlinux.org · Arch Linux ARM
+  https://github.com/archlinuxarm/PKGBUILDs · Debian https://snapshot.debian.org · Heroic
+  https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher · GE-Proton https://github.com/GloriousEggroll/proton-ge-custom
+- TALA-OS; Arch Linux, Valve, Epic Games, Mozilla veya Microsoft ile bağlantılı değildir. Adlar ve markalar sahiplerinindir.
 - Firefox, Mozilla Foundation'ın ticari markasıdır. TALA-OS, Mozilla ile bağlantılı değildir.
 - Bu depoda ve yayınlanan sürümlerde Apple'a ait hiçbir görsel, yazı tipi veya duvar kâğıdı yoktur:
   ikonlar, simgeler, imleçler ve satranç taşları `tools/openart.h` içinde çizilir, duvar kâğıtları sistem

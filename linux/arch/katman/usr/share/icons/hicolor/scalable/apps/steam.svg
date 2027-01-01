@@ -1,0 +1,8 @@
+<!-- TALA-OS: Steam'in kendi simgesi inene kadar gosterilen oyun kumandasi; Valve'in logosu degildir -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs><linearGradient id="z" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a6ea5"/><stop offset="1" stop-color="#14293f"/></linearGradient></defs>
+  <rect x="10" y="10" width="108" height="108" rx="25" fill="url(#z)"/>
+  <path d="M43 44h42c14 0 21 13 23 28 1 10-3 16-10 16-6 0-10-5-14-10H44c-4 5-8 10-14 10-7 0-11-6-10-16 2-15 9-28 23-28z" fill="#f3f6fa"/>
+  <path d="M46 54v16M38 62h16" stroke="#14293f" stroke-width="5.500" stroke-linecap="round"/>
+  <circle cx="79" cy="57" r="4.500" fill="#14293f"/><circle cx="88" cy="67" r="4.500" fill="#14293f"/>
+</svg>

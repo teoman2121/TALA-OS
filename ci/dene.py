@@ -762,7 +762,7 @@ try:
         raise SystemExit(0)
     kilit = bekle("kilit ekrani", lambda g: g[0] >= 1024 and len(set(ornek(g))) > 400, 150)
     kaydet("1-kilit")
-    if LINUX is not None and not VBOX and not any(k in open(seri, errors="replace").read() for k in ("tala.service", "tala-disk")):
+    if LINUX is not None and not VBOX and not any(k in open(seri, errors="replace").read() for k in ("tala.service", "tala-disk", "TALA-OS kullanici", "TALA-OS masaustu")):
         raise RuntimeError("Linux katmani acilmadi, hafif kip calisiyor")
     if KISA:
         yaz("GECTI (kilit ekranina kadar)")
