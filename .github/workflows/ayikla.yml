@@ -21,7 +21,7 @@ jobs:
           for p in ${L}p1 ${L}p2 ${L}p3 $L; do echo "$p: $(sudo blkid -p -o value -s TYPE $p)"; done
           # acilis betigindeki sira: once bolumler, sonra disk; ISO dosya sistemi bagliyken
           mkdir m; for p in ${L}p* $L; do sudo mount -t iso9660 -o ro $p m 2> /dev/null && [ -f m/TALA/LINUX/KOK.SQFS ] && { echo "ortam: $p"; o=$p; break; }; done
-          sudo sfdisk --no-reread --relocate gpt-bak-std $L; echo "tasima $?"
-          sudo sfdisk -d $L
-          echo "--- a: last-lba silinir"; sudo sfdisk -d $L | sed '/^last-lba:/d' | sudo sfdisk --no-reread --no-tell-kernel --force $L 2>&1 | tail -12; sudo sfdisk -d $L | grep lba; sudo sfdisk -F $L | tail -4
-          echo "--- b: last-lba elle"; n=$(( $(sudo blockdev --getsz $L) - 34 )); sudo sfdisk -d $L | sed "s/^last-lba:.*/last-lba: $n/" | sudo sfdisk --no-reread --no-tell-kernel --force $L 2>&1 | tail -12; sudo sfdisk -d $L | grep lba; sudo sfdisk -F $L | tail -4
+          sudo sh -x linux/katman/usr/lib/tala/yonet disk-ayir $o; echo "sonuc $?"
+          sudo sfdisk -l $L; sudo blkid ${L}p*
+          cmp m/TALA/LINUX/KOK.SQFS lx/KOK.SQFS && echo "ISO icerigi saglam"
+          sudo sh linux/katman/usr/lib/tala/yonet disk-ayir $o; echo "ikinci acilis $?"; sudo sfdisk -l $L | grep -c "^/dev/loop"

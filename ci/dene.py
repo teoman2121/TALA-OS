@@ -537,7 +537,14 @@ def linux_akisi():
         if i:
             spotlight("tarayici")
             time.sleep(1 * m.yavas)
-        adrese_git("10.0.2.2:8000/" + dosya)
+        for _ in range(3):  # cok yavas makinede adres yanlis yazilabilir
+            adrese_git("10.0.2.2:8000/" + dosya)
+            son = time.time() + 15 * m.yavas
+            while dosya not in sunucu.istekler and time.time() < son:
+                time.sleep(0.5)
+            if dosya in sunucu.istekler:
+                break
+            yaz("adres yeniden yaziliyor")
         sunucu.bekle(dosya + " bitti", 60)
         time.sleep(3 * m.yavas)
         if not i:
@@ -674,7 +681,8 @@ def oyun_akisi():
 
     def magaza_(ad_, sure, oran):
         def f():
-            masa = spotlight(ad_)
+            masa = m.goruntu()
+            spotlight(ad_)
             son = time.time() + sure
             while time.time() < son:
                 time.sleep(10)
@@ -684,14 +692,19 @@ def oyun_akisi():
                     kaydet("o-" + ad_)
                     break
             else:
+                spotlight("terminal")  # baslatilamayan uygulamanin yazdiklari
+                yazi("curl -T TALA/Onbellek/gunluk.txt 10.0.2.2:8000/gunluk-" + ad_, trq=True)
+                m.tus("ret")
+                time.sleep(5)
+                print("\n".join(sunucu.gelen.get("gunluk-" + ad_, "(gunluk alinamadi)").splitlines()[-60:]))
                 raise RuntimeError("pencere gelmedi")
             bitir()
         return f
 
+    sunucu = Sunucu({"oyun.exe": OYUN} if OYUN else {})
     dene("gorev", gorev)
     dene("pacman", paket)
     if OYUN:
-        sunucu = Sunucu({"oyun.exe": OYUN})
         once = m.goruntu()
         spotlight("tarayici")
         bekle("tarayici penceresi", lambda g: fark(once, g) > 0.25, 120)
@@ -739,10 +752,13 @@ def ayar_akisi():
     time.sleep(0.5)
     m.tus("ret")
     time.sleep(2)
-    for p in ("hakkinda", "gizlilik", "klavye", "ses duzeyi"):
+    for p in ("hakkinda", "gizlilik", "klavye", "bildirimler"):
         spotlight(p)
         time.sleep(1.5)
         kaydet(f"a2-{p}")
+    m.tus("down")  # kenar cubugunda Bildirimler'den sonraki bolum: Ses
+    time.sleep(1)
+    kaydet("a2-ses")
     spotlight("terminal")
     bilgi = al("TALA/Onbellek/sistem.tsv", "sistem")
     print(bilgi)
