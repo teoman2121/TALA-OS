@@ -1,0 +1,525 @@
+Ekle	Add
+Bildirim izni olmadan uyarı gösterilemez.	Alerts can't be shown without notification permission.
+Tamamlandı	Completed
+Yapılacak	To do
+Saat seç	Choose time
+Saati kaldır	Remove time
+Sil	Delete
+Tamamlananlar	Completed
+Tamamlananları sil	Delete completed
+İyi geceler	Good night
+Günaydın	Good morning
+İyi günler	Good afternoon
+İyi akşamlar	Good evening
+Kullanıcı adını değiştirmek için dokunun	Tap to change your user name
+TALA-OS'u ana ekran yap	Make TALA-OS your home screen
+Ana ekran hareketi TALA-OS'u açar. İstediğiniz zaman geri alabilirsiniz.	The home gesture opens TALA-OS. You can undo this at any time.
+Telefon	Phone
+Mobil ağ	Mobile network
+Bütün Android ayarları	All Android settings
+Otomatik görünüm 19.00 ile 07.00 arasında koyudur. Görünüm, Masaüstü kipinde de geçerlidir.	Automatic is dark from 7 pm to 7 am. The appearance also applies in Desktop mode.
+Fotoğraf seç	Choose photo
+Android'in duvar kâğıdı da bu olsun	Also use as Android wallpaper
+Duvar kâğıdı değişti	Wallpaper changed
+Duvar kâğıdı değiştirilemedi	Couldn't change the wallpaper
+Kilit ekranında ve uygulamalar arası geçişte Android'in duvar kâğıdı görünür.	Android's wallpaper appears on its lock screen and when switching apps.
+TALA-OS ana ekranınız	TALA-OS is your home screen
+Android'in ana ekranına dönmek için dokunun	Tap to go back to Android's home screen
+Saat ve takvim araç takımları	Clock and calendar widgets
+TALA kilit ekranı	TALA lock screen
+Ekran açılınca görünür. Telefonun PIN, parola ya da parmak izi kilidi aynen çalışır.	Appears when the screen turns on. Your phone's PIN, password or fingerprint lock keeps working.
+Mesaj	Message
+Kilit ekranı mesajını kaldır	Remove lock screen message
+Ana ekran düzenini sıfırla	Reset home screen layout
+Düzen sıfırlansın mı?	Reset layout?
+Ana ekran ve Dock ilk hâline döner. Uygulamalar silinmez.	The home screen and Dock return to their original layout. No apps are deleted.
+Düzen sıfırlandı	Layout reset
+Bildirim erişimi	Notification access
+Açık: bildirimler Bildirim Merkezi'nde görünür	On: notifications appear in Notification Center
+Bildirimler telefonunuzdan çıkmaz ve kaydedilmez.	Notifications never leave your phone and aren't saved.
+TALA-OS'un bildirimleri	TALA-OS notifications
+Anımsatıcılar ve Zamanlayıcı	Reminders and Timer
+Türkçe ve İngilizce eksiksizdir; öteki dillerde çevrilmemiş metinler İngilizce görünür.	Turkish and English are complete; in other languages, untranslated text appears in English.
+Hafta pazar günü başlasın	Start week on Sunday
+Telefonun tarih ve saati	Phone date and time
+TALA-OS Mobil, Android'in üzerinde çalışan bir ana ekran ve uygulama takımıdır; Android'in kendisini değiştirmez.\n\nYazı tipleri: Mukta Mahee (SIL OFL 1.1) ve PT Mono (ParaType Free Font License).\nTALA-OS bağımsız bir projedir; Google, Samsung ya da Apple ile ilişkisi yoktur.	TALA-OS Mobile is a home screen and set of apps that runs on top of Android; it doesn't change Android itself.\n\nFonts: Mukta Mahee (SIL OFL 1.1) and PT Mono (ParaType Free Font License).\nTALA-OS is an independent project, not affiliated with Google, Samsung or Apple.
+Ana Ekran ve Kilit Ekranı	Home & Lock Screen
+Dil	Language
+Bugün için etkinlik ya da anımsatıcı yok.	No events or reminders today.
+Bildirimleri burada görün	See notifications here
+Telefonunuzdaki bildirimleri göstermek için TALA-OS'a bildirim erişimi verin. Bildirimler telefonunuzdan çıkmaz ve kaydedilmez.	Give TALA-OS notification access to show your phone's notifications. They never leave your phone and aren't saved.
+İzni aç	Allow access
+Uygulama açılamadı.	Couldn't open the app.
+Resimler'e kaydet	Save to Pictures
+Çizim silinsin mi?	Delete drawing?
+Tahtadaki her şey silinir.	Everything on the board will be deleted.
+Renk	Color
+Kalınlık	Thickness
+Silgi	Eraser
+Tahta boş	The board is empty
+Resimler klasörüne kaydedildi	Saved to Pictures
+Kaydedilemedi: depolama dolu olabilir.	Couldn't save: storage may be full.
+Çizim tahtası	Drawing board
+Sistem ayarlarına izin verin	Allow system settings
+Parlaklığı ve ekran döndürmeyi değiştirmek için Android, TALA-OS'a bu izni sizin vermenizi ister.	To change brightness and rotation, Android needs you to grant TALA-OS this permission.
+Mobil veri	Mobile data
+Uçak modu	Airplane mode
+Otomatik döndürme	Auto-rotate
+El feneri	Flashlight
+El feneri şu anda kullanılamıyor.	The flashlight isn't available right now.
+Bağlanılıyor…	Connecting…
+Destek sunucusuna ulaşılamadı. Bize e-posta ile yazabilirsiniz.	Couldn't reach the support server. You can email us.
+Bu bölgede sohbet kapalı. Bize e-posta ile yazabilirsiniz.	Chat isn't available in this region. You can email us.
+Telefonda e-posta uygulaması yok.	There's no email app on this phone.
+Yeniden dene	Try again
+TALA-OS hakkında soru sorun. Sorularınız yanıt için Google Gemini'ye gönderilir; kişisel bilgi yazmayın.	Ask about TALA-OS. Your questions are sent to Google Gemini for an answer; don't include personal information.
+Soru sınırına ulaşıldı. Daha sonra deneyin ya da support@tala-os.com.tr adresine yazın.	Question limit reached. Try again later or write to support@tala-os.com.tr.
+Dosyalar	Files
+Telefondan dosya al	Import from phone
+%d öğe	%d items
+Telefonun dosyaları	Phone files
+Android'in dosya uygulamasını açar	Opens Android's file app
+Bunu açabilecek uygulama yok.	No app can open this.
+Depolama: %s boş / %s	Storage: %s free of %s
+Kalıcı olarak silinsin mi?	Delete permanently?
+Paylaş	Share
+Bir klasörde + düğmesinden yapıştırın	Open a folder and paste with the + button
+Taşınamadı	Couldn't move
+Bir klasör kendi içine taşınamaz	A folder can't be moved into itself
+Kopyalanıyor…	Copying…
+Bazı dosyalar alınamadı	Some files couldn't be imported
+Sabah Dalgaları	Morning Waves
+Gece Dalgaları	Night Waves
+Mavi Ufuk	Blue Horizon
+Mor Tepeler	Purple Hills
+Kuzey Işıkları	Northern Lights
+Kum ve Güneş	Sand and Sun
+Derin Siyah	Deep Black
+Dock dolu: önce bir uygulamayı kaldırın.	The Dock is full: remove an app first.
+Ana Ekran	Home Screen
+Araç takımlarını gizle	Hide widgets
+Araç takımlarını göster	Show widgets
+Uygulama ekle	Add app
+Ana ekrandan kaldır	Remove from Home Screen
+Ana ekrana ekle	Add to Home Screen
+Dock'tan kaldır	Remove from Dock
+Dock'a ekle	Add to Dock
+Uygulama bilgisi	App info
+Uygulamayı sil	Uninstall app
+Fotoğraf	Photo
+Telefonunuzdaki fotoğrafları görmek için izin verin. Fotoğraflar telefonunuzdan çıkmaz.	Allow access to see the photos on your phone. Photos never leave your phone.
+İzin ver	Allow
+İzin verilmedi	Permission denied
+İzni Android ayarlarından da verebilirsiniz.	You can also grant it in Android settings.
+Ayarları aç	Open settings
+Telefonda fotoğraf yok.	There are no photos on this phone.
+%d çekirdek	%d cores
+Pil sıcaklığı	Battery temperature
+Açık kalma süresi	Uptime
+Çalışan uygulamaları yönet	Manage running apps
+Android ayarlarını açar	Opens Android settings
+%d gün %d sa	%d d %d h
+Geçmiş boş	No history
+Kopyalandı	Copied
+Kilidi açmak için yukarı kaydırın	Swipe up to unlock
+Açmak için yukarı kaydırın	Swipe up to open
+TALA-OS'a hoş geldiniz	Welcome to TALA-OS
+Size göre ayarlayın	Make it yours
+Bunları sonra Sistem Ayarları'ndan değiştirebilirsiniz.	You can change these later in System Settings.
+Adınız (isteğe bağlı)	Your name (optional)
+Ana ekranınız olsun	Make it your home screen
+Android sonraki pencerede ana ekran uygulamanızı sorar; TALA-OS'u seçin. Telefonunuzdan hiçbir şey silinmez ve istediğiniz zaman geri dönebilirsiniz.	Android will ask for your home app next; choose TALA-OS. Nothing is deleted from your phone and you can switch back at any time.
+Başlayın	Get started
+Ana ekran yap	Set as home screen
+Şimdi değil	Not now
+Yukarı kaydırın	Swipe up
+Bütün uygulamalar	All apps
+Sol üstten aşağı kaydırın	Swipe down from the top left
+Sağ üstten aşağı kaydırın	Swipe down from the top right
+Bir ikona uzun basın	Touch and hold an icon
+Taşıma, kaldırma ve silme	Move, remove and uninstall
+Masaüstünden çık	Exit desktop
+Masaüstü dosyaları açılamadı.	Couldn't open the desktop files.
+Dosya çok büyük	File too large
+En fazla 1 MB'lık metin dosyaları açılabilir.	Text files up to 1 MB can be opened.
+Dosya açılamadı	Couldn't open the file
+Dosyayı paylaşan uygulama erişim vermemiş olabilir.	The app that shared it may not have granted access.
+Kaydedildi	Saved
+Depolama dolu olabilir.	Storage may be full.
+Değişiklikler silinsin mi?	Discard changes?
+Bu belge henüz kaydedilmedi.	This document hasn't been saved yet.
+Henüz not yok. Sağ üstteki kalemle başlayın.	No notes yet. Start with the pencil at the top right.
+Not silinsin mi?	Delete note?
+Not, Çöp Sepeti'ne taşınır.	The note will be moved to the Trash.
+Görüntü açılamadı	Couldn't open the image
+Yerel saatle aynı	Same as local time
+saat	hours
+Şehir ekle	Add city
+Uygulamadan çıksanız da süre dolunca bildirim gelir.	You'll get a notification when time is up, even if you leave the app.
+Alarmlar telefonun saat uygulamasında durur; böylece telefon kapalı ekrandayken de çalar.	Alarms are kept in your phone's clock app, so they ring even when the screen is off.
+Alarm kur	Set alarm
+Alarmları göster	Show alarms
+Telefonda saat uygulaması yok.	There's no clock app on this phone.
+Bakü	Baku
+Moskova	Moscow
+Pekin	Beijing
+Seul	Seoul
+Yeni oyun başlasın mı?	Start a new game?
+Süren oyun silinir.	The current game will be lost.
+Kopyalamak için dokunun	Tap to copy
+İnternette ara	Search the web
+Etkinlik ekle	Add event
+Önceki ay	Previous month
+Sonraki ay	Next month
+Etkinlik	Event
+Önceki komut	Previous command
+Sonraki komut	Next command
+Kabuk başlatılamadı	Couldn't start the shell
+komut	command
+Mesajlar	Messages
+Yapışkan not yok. + ile ekleyin.	No sticky notes. Add one with +.
+bayt	bytes
+boş	free
+ÖÖ	AM
+ÖS	PM
+“%s” kaldırılsın mı?	Remove “%s”?
+Bitti	Done
+Ana Ekranı Düzenle	Edit Home Screen
+Uygulama Kitaplığı	App Library
+Öneriler	Suggestions
+Son Eklenenler	Recently Added
+Sosyal	Social
+Eğlence	Entertainment
+Oyunlar	Games
+Fotoğraf ve Video	Photo & Video
+Haberler	News
+Seyahat	Travel
+Üretkenlik	Productivity
+Alışveriş	Shopping
+Yardımcı Programlar	Utilities
+Bugün etkinlik yok	No events today
+Yönü kilitle	Lock rotation
+Çalıyor	Playing
+Çalmıyor	Not Playing
+Önceki parça	Previous track
+Sonraki parça	Next track
+Duraklat	Pause
+Çal	Play
+Ertele	Snooze
+Sayaç	Timer
+Yeni Anımsatıcı	New Reminder
+Tümü	All
+Listelerim	My Lists
+Tamamlananlar silinsin mi?	Delete completed reminders?
+Tamamlanan Anımsatıcı Yok	No Completed Reminders
+Anımsatıcı Yok	No Reminders
+Başlık	Title
+Saat seçerseniz her gün o saatte bir bildirim alırsınız; tamamlayınca durur.	If you choose a time, you get a notification at that time every day until you complete the reminder.
+Ayrıntılar	Details
+Hava Durumu	Weather
+Piller	Batteries
+tüm gün	all-day
+Not yok	No notes
+Telefonunuzun genel ayarlarını ve tercihlerini yönetin: dil, tarih ve saat, depolama ve sürüm bilgisi.	Manage your phone’s general settings and preferences: language, date and time, storage, and version information.
+Görme, hareket, işitme ve dokunma gereksinimlerinize göre TALA-OS’u kişiselleştirin.	Personalize TALA-OS in ways that work best for your vision, motion, hearing, and touch.
+Denetim Merkezi’ni açmak için ekranın sağ üst köşesinden aşağı kaydırın. Hangi denetimlerin görüneceğini buradan seçin.	Swipe down from the top-right corner of the screen to open Control Center. Choose which controls appear here.
+Ana ekranınızın ve kilitli ekranınızın görünümünü seçin.	Choose how your Home Screen and Lock Screen look.
+Ekran ve Parlaklık	Display & Brightness
+Ana Ekran ve Uygulama Arşivi	Home Screen & App Library
+İkonların boyunu, görünümünü ve yeni uygulamaların nereye ekleneceğini seçin.	Choose the size and look of icons and where new apps are added.
+Kilitli Ekran	Lock Screen
+Ekran açılınca saat ve bildirimlerle birlikte görünür. Telefonunuzun PIN, parola ya da parmak izi kilidi aynen çalışmaya devam eder.	Appears with the time and notifications when the screen turns on. Your phone’s PIN, passcode, or fingerprint lock keeps working as before.
+Bildirimlerin nasıl görüneceğini seçin. Bildirimler telefonunuzdan çıkmaz ve kaydedilmez.	Choose how notifications appear. Notifications never leave your phone and are not stored.
+Sesler ve Dokunuşlar	Sounds & Haptics
+Ayarlar	Settings
+Adınızı Ekleyin	Add Your Name
+Bu telefonda görünen adınız	The name shown on this phone
+TALA-OS’u Ana Ekran Yap	Make TALA-OS the Home Screen
+İstediğiniz zaman geri alabilirsiniz.	You can undo this at any time.
+Uçak Modu	Airplane Mode
+Bağlı Değil	Not Connected
+Hücresel	Cellular
+Ekran Kilidi ve Parola	Screen Lock & Passcode
+Bütün Android Ayarları	All Android Settings
+Sonuç Yok	No Results
+Yazımı denetleyin ya da başka bir şey arayın.	Check the spelling or try a new search.
+Ana Ekran Düzenini Sıfırla	Reset Home Screen Layout
+Ana ekran ve Dock ilk hâline döner. Uygulamalarınız silinmez.	The Home Screen and Dock return to their original layout. Your apps are not deleted.
+Kontrastı Artır	Increase Contrast
+Hareket	Motion
+Hareketi Azalt	Reduce Motion
+Uygulamaların ikonlarından açılması gibi animasyonları kapatır.	Turns off animations such as apps opening from their icons.
+Denetimler	Controls
+Otomatik görünüm 19.00 ile 07.00 arasında koyudur.	Automatic appearance is dark between 7:00 PM and 7:00 AM.
+Parlaklığı değiştirebilmek için Android bu izni sizden ister.	Android needs your permission to change the brightness.
+Ayarları Aç	Open Settings
+Koleksiyon	Collection
+Fotoğraf Seç	Choose Photo
+Android’in Duvar Kâğıdı da Bu Olsun	Use as Android Wallpaper Too
+Android uygulamalarına girip çıkarken kısa süre Android’in duvar kâğıdı görünür. Aynı olursa geçişler kesintisiz olur.	Android’s own wallpaper shows briefly when you enter and leave Android apps. Using the same one makes transitions seamless.
+İkonlar	Icons
+Küçük	Small
+Yeni İndirilen Uygulamalar	Newly Downloaded Apps
+Ana Ekrana Ekle	Add to Home Screen
+Yalnızca Uygulama Arşivi	App Library Only
+Dinamik Ada	Dynamic Island
+Android’in Gezinme Çubuğunu Gizle	Hide Android Navigation Bar
+Çubuk gizliyken uygulamalardan çıkmak için ekranın altındaki çizgiyi yukarı kaydırın.	While the bar is hidden, swipe up from the line at the bottom of the screen to leave an app.
+Varsayılan Ana Ekran	Default Home App
+Başka	Other
+Kilitli Ekran İletisi	Lock Screen Message
+İleti	Message
+İletiyi Kaldır	Remove Message
+Bildirim Erişimi	Notification Access
+Açıkken bildirimleriniz Bildirim Merkezi’nde ve ikonlardaki rozetlerde görünür.	When on, your notifications appear in Notification Center and as badges on icons.
+Alarm ve Anımsatıcı Uyarıları	Alarm and Reminder Alerts
+Ses Düzeyi	Volume
+Zil Sesi ve Uyarılar	Ringtone and Alerts
+Ortam	Media
+Telefon Dili	Phone Language
+24 Saat Biçimi	24-Hour Time
+Hafta Pazar Günü Başlasın	Start Week on Sunday
+Saat Dilimi	Time Zone
+TALA-OS Sürümü	TALA-OS Version
+Android Sürümü	Android Version
+Toplam Kapasite	Total Capacity
+Kullanılabilir	Available
+TALA-OS, Android’in üzerinde çalışan bir ana ekran ve uygulama takımıdır; Android’in kendisini değiştirmez.\n\nYazı tipi: PT Mono (ParaType Free Font License). Hava verileri: Open-Meteo.com (CC BY 4.0).\n\nTALA-OS bağımsız bir projedir; Apple, Google ya da Samsung ile ilişkisi yoktur.	TALA-OS is a home screen and a set of apps that run on top of Android; it does not modify Android itself.\n\nFont: PT Mono (ParaType Free Font License). Weather data: Open-Meteo.com (CC BY 4.0).\n\nTALA-OS is an independent project and is not affiliated with Apple, Google, or Samsung.
+Telefonunuzdaki bildirimleri göstermek için bildirim erişimi verin. Bildirimler telefonunuzdan çıkmaz ve kaydedilmez.	Allow notification access to show your phone’s notifications here. Notifications never leave your phone and are not stored.
+Eski Bildirim Yok	No Older Notifications
+Tümünü Temizle	Clear All
+%d bildirim daha	%d more notifications
+Çizim	Draw
+Yinele	Redo
+Diğer	More
+Resimler’e Kaydet	Save to Pictures
+Tahtayı Temizle	Clear Board
+Kalem	Pen
+Keçeli Kalem	Marker
+Fosforlu Kalem	Highlighter
+El Feneri	Flashlight
+Pusula	Compass
+Düşük Güç Modu	Low Power Mode
+Denetim ekle	Add control
+Denetim Ekle	Add a Control
+Parlaklığı ve ekran döndürmeyi değiştirebilmek için Android bu izni sizden ister.	Android needs your permission to change the brightness and screen rotation.
+Hücresel Veri	Cellular Data
+Yön Kilidi	Orientation Lock
+Yakınla Paylaş	Quick Share
+Kişisel Erişim Noktası	Personal Hotspot
+Çalınmıyor	Not Playing
+Bize Yazın	Write to Us
+Göz At	Browse
+Telefonumda	On My Phone
+Son Silinenler	Recently Deleted
+Telefondan Dosya Al	Import from Phone
+Simgeler	Icons
+Liste	List
+Öğe Yok	No Items
+Klasör Boş	Folder Is Empty
+%s boş	%s available
+Android Deposu	Android Storage
+Sık Kullanılanlar	Favorites
+Kurtar	Recover
+Taşı	Move
+Bir klasörde Diğer menüsünden yapıştırın	Paste from the More menu in a folder
+Tür	Kind
+Konum	Where
+Değiştirilme	Modified
+Bilgi	Info
+Tüm öğeler kalıcı olarak silinsin mi?	Delete all items permanently?
+Şarj Oluyor	Charging
+Sessiz	Silent
+Zil	Ring
+Azur	Azure
+Gün Işığı	Sunshine
+Pembe	Pink
+Mor	Purple
+İzlenceler	Utilities
+Etkinlik Ekle	Add Event
+Sayaç Başlat	Start Timer
+Son Sonucu Kopyala	Copy Last Result
+Orta	Medium
+Ana ekrana eklendi	Added to Home Screen
+Klasör Adı	Folder Name
+Uygulama Bilgisi	App Info
+Araç Takımını Kaldır	Remove Widget
+Klasörü Kaldır	Remove Folder
+Uygulamayı Kaldır	Remove App
+Uygulamayı Sil	Delete App
+“%s” araç takımı kaldırılsın mı?	Remove “%s” widget?
+Araç takımını kaldırmak uygulamasını ya da verilerini silmez.	Removing this widget will not delete its app or any data.
+“%s” klasörü kaldırılsın mı?	Remove “%s” folder?
+İçindeki uygulamalar Uygulama Arşivi’nde kalır.	The apps inside stay in your App Library.
+Ana ekrandan kaldırırsanız uygulama, Uygulama Arşivi’nde kalır.	Removing from Home Screen will keep the app in your App Library.
+Ana Ekrandan Kaldır	Remove from Home Screen
+Araç Takımı Ekle	Add Widget
+Özelleştir	Customize
+Duvar Kâğıdını Düzenle	Edit Wallpaper
+Araç Takımları	Widgets
+Renklendirilmiş	Tinted
+Fotoğraflarınızı Görün	See Your Photos
+Telefonunuzdaki fotoğraf ve videoları göstermek için izin verin. Hiçbiri telefonunuzdan çıkmaz.	Allow access to show the photos and videos on your phone. None of them leave your phone.
+İzin Ver	Allow Access
+Fotoğraf veya Video Yok	No Photos or Videos
+Kamerayla çektiğiniz fotoğraf ve videolar burada görünür.	Photos and videos you take with the camera appear here.
+%d Öğe	%d Items
+Videolar	Videos
+Albümler	Albums
+Kitaplık	Library
+Etkinlik Monitörü	Activity Monitor
+Uygulamaları Yönet	Manage Apps
+Çoğunlukla Açık	Mostly Clear
+Parçalı Bulutlu	Partly Cloudy
+Bulutlu	Cloudy
+Sisli	Foggy
+Çisenti	Drizzle
+Yağmurlu	Rain
+Karlı	Snow
+Sağanak Yağmurlu	Showers
+Kar Sağanağı	Snow Showers
+Gök Gürültülü	Thunderstorms
+Hava durumu için bir şehir seçin	Choose a city to see the weather
+Hava durumu alınamadı	Weather unavailable
+Şehirler	Cities
+Tahmin için bulunduğunuz yeri kullanın ya da bir şehir arayın. Seçtiğiniz yerin yaklaşık koordinatı hava verisi almak için open-meteo.com’a gönderilir.	Use your current location or search for a city to see the forecast. The approximate coordinates of the place you choose are sent to open-meteo.com to get weather data.
+Konumumu Kullan	Use My Location
+Şehir Ara	Search for a City
+Konum izni verilmedi	Location access was not allowed
+Bunun yerine şehir arayabilirsiniz.	You can search for a city instead.
+Konum alınıyor…	Getting location…
+Konum kapalı	Location Is Off
+Telefonun konum özelliğini açın ya da şehir arayın.	Turn on your phone’s location or search for a city.
+Konum alınamadı	Could Not Get Location
+Konumum	My Location
+Yükleniyor…	Loading…
+İnternet bağlantınızı denetleyin.	Check your internet connection.
+Saatlik Tahmin	Hourly Forecast
+Şimdi	Now
+Gün Doğumu	Sunrise
+Gün Batımı	Sunset
+10 Günlük Tahmin	10-Day Forecast
+UV İndeksi	UV Index
+Düşük	Low
+Yüksek	High
+Çok Yüksek	Very High
+Günün en yüksek değeri.	Highest value of the day.
+Gün doğumu:	Sunrise:
+Gün batımı:	Sunset:
+Rüzgâr	Wind
+Yön:	Direction:
+Yağış	Precipitation
+Bugün beklenen toplam.	Total expected today.
+Hissedilen	Feels Like
+Nem havayı daha sıcak hissettiriyor.	Humidity is making it feel warmer.
+Rüzgâr havayı daha soğuk hissettiriyor.	Wind is making it feel cooler.
+Gerçek sıcaklığa yakın.	Similar to the actual temperature.
+Nem	Humidity
+Görüş	Visibility
+Görüş açık.	Visibility is clear.
+Görüş azalmış.	Visibility is reduced.
+Basınç	Pressure
+Hava verileri: Open-Meteo.com (CC BY 4.0)\nGüncellendi: %s	Weather data: Open-Meteo.com (CC BY 4.0)\nUpdated: %s
+Şehir arayın	Search for a city
+Bağlantı kurulamadı.	Could not connect.
+Y:	H:
+D:	L:
+km/sa	km/h
+yon:K	N
+yon:KD	NE
+yon:D	E
+yon:GD	SE
+yon:G	S
+yon:GB	SW
+yon:B	W
+yon:KB	NW
+Hesap makinesi kipi	Calculator mode
+Temel	Basic
+Bilimsel	Scientific
+Geçmiş Yok	No History
+Tümünü temizle	Clear all
+%%%d Şarj Oldu	%d%% Charged
+Bildirim	Notification
+%d Bildirim	%d Notifications
+Uygulama Arşivi	App Library
+Üretkenlik ve Finans	Productivity & Finance
+Yaratıcılık	Creativity
+Bilgi ve Okuma	Information & Reading
+Alışveriş ve Yiyecek	Shopping & Food
+Sağlık ve Fitness	Health & Fitness
+Başlamak için dokunun	Tap to start
+Ekranın nasıl görüneceğini seçin. Bunu sonra Ayarlar’dan değiştirebilirsiniz.	Choose how your screen looks. You can change this later in Settings.
+Sürdür	Continue
+Ana ekranınız değişir	Your Home Screen changes
+Android sonraki pencerede ana ekran uygulamasını sorar; TALA-OS’u seçin.	Android will ask for your home app next; choose TALA-OS.
+Hiçbir şey silinmez	Nothing is deleted
+Uygulamalarınız ve dosyalarınız yerinde kalır.	Your apps and files stay where they are.
+Geri dönebilirsiniz	You can go back
+Ayarlar’dan istediğiniz zaman eski ana ekranınıza dönebilirsiniz.	You can return to your old home screen from Settings at any time.
+Ana Ekranınız Olsun	Make It Your Home Screen
+Ana Ekran Yap	Set as Home Screen
+Ekranın ortasından aşağı kaydırın	Swipe down from the middle of the screen
+Arama açılır.	Opens Search.
+Bildirim Merkezi açılır.	Opens Notification Center.
+Denetim Merkezi açılır.	Opens Control Center.
+Alttaki çizgiden yukarı kaydırın	Swipe up from the line at the bottom
+Uygulama ikonuna geri döner.	The app returns to its icon.
+Ana ekranda boş yere uzun basın	Touch and hold an empty area of the Home Screen
+İkonları ve araç takımlarını düzenlersiniz.	Edit your icons and widgets.
+TALA-OS’a Hoş Geldiniz	Welcome to TALA-OS
+Ek metin yok	No additional text
+Önceki 7 Gün	Previous 7 Days
+Önceki 30 Gün	Previous 30 Days
+Not Yok	No Notes
+%d Not	%d Notes
+Yeni bir not yazmak için sağ alttaki düğmeye dokunun.	Tap the button at the bottom right to write a new note.
+Yapılacaklar listesi	Checklist
+Not, Son Silinenler’e taşınır.	The note will be moved to Recently Deleted.
+%d bildirim	%d notifications
+%s klasörü	%s folder
+Manyetik kuzey	Magnetic North
+Bu telefonda pusula algılayıcısı yok.	This phone has no compass sensor.
+Ayarlamak için telefonu 8 çizerek hareket ettirin	Move the phone in a figure 8 to calibrate
+Roma	Rome
+Atina	Athens
+Kahire	Cairo
+Tahran	Tehran
+Cakarta	Jakarta
+Alarmlar	Alarms
+Sayaçlar	Timers
+Şehir Ekle	Add City
+SA	HRS
+Şehir Seçin	Choose a City
+Her gün	Every day
+Hafta içi her gün	Every weekday
+Hafta sonları	Weekends
+Alarm Ekle	Add Alarm
+Alarm Yok	No Alarms
+Yeni bir alarm kurmak için + düğmesine dokunun.	Tap + to set a new alarm.
+Tekrarla	Repeat
+Asla	Never
+Etiket	Label
+Alarmı Sil	Delete Alarm
+Alarmı Düzenle	Edit Alarm
+Son Kullanılanlar	Recents
+dk	min
+sn	sec
+%d sa	%d hr
+%d dk	%d min
+%d sn	%d sec
+Web’de Ara	Search the Web
+Etkinlik Yok	No Events
+Tüm gün	All-day
+Etkinliği Sil	Delete Event
+Yeni Etkinlik	New Event
+Alarm ve sayaç	Alarms and timers
+%d dk önce	%dm ago
+%d sa önce	%dh ago
+Müzik	Music
+Harita	Maps
+Kişiler	Contacts
+Mağaza	Store
+yalnızca okunur	read only
+Geçişler	Transitions
+Kesintisiz Geçişler	Seamless Transitions
+Android uygulamalarından çıkarken pencerenin ikonuna geri dönmesi için “Diğer uygulamaların üzerinde göster” izni gerekir. İzin yalnızca bu geçişte ve ekran kapanınca Kilitli Ekran’ı açmakta kullanılır.	The “Display over other apps” permission is needed for windows to return to their icons when you leave an Android app. It is used only for this transition and to open the Lock Screen when the screen turns off.

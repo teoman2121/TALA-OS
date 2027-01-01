@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ her açılışta ortada logo gösterir; buradaki ekranlar doğrudan kendi zeminiyle açılır -->
+    <style name="Beyaz" parent="Tala">
+        <item name="android:windowBackground">#FFF2F2F7</item>
+        <item name="android:windowSplashScreenBackground">#FFF2F2F7</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+    <style name="Masa" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">#FF000000</item>
+        <item name="android:windowSplashScreenBackground">#FF000000</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>
