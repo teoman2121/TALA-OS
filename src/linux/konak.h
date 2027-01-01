@@ -36,7 +36,7 @@ enum {
 };
 enum { KM_SHIFT = 1, KM_CTRL = 2, KM_ALT = 4, KM_CMD = 8 };
 enum { KK_UST = 1, KK_ALT = 2, KK_SOL = 4, KK_SAG = 8 };
-typedef struct { int tur, id, a, b, c, d; double x, y; } KOlay;
+typedef struct { int tur, id, a, b, c, d; double x, y; } KOlay; /* KO_TUS: x = 1 basili tutulan tusun tekrari */
 int k_olay(KOlay *o);              /* 0: olay kalmadi */
 const char *k_metin(void);         /* son olayin metni */
 

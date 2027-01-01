@@ -1,7 +1,7 @@
 # TALA-OS Linux katmani: Debian paketleri ("#" aciklama; satir basi [mimari...] yalnizca o mimariler)
 # cekirdek ve oturum
 systemd systemd-sysv systemd-resolved systemd-timesyncd libpam-systemd dbus dbus-user-session udev kmod sudo passwd login
-locales ca-certificates tzdata iproute2 iputils-ping fdisk e2fsprogs util-linux busybox-static
+locales ca-certificates curl tzdata iproute2 iputils-ping fdisk e2fsprogs util-linux busybox-static
 # masaustu (wlroots) ve X11 uygulamalari
 libwlroots-0.18 xwayland xkb-data libgdk-pixbuf-2.0-0 librsvg2-common libxcb-icccm4 libxcb-ewmh2
 # tarayici

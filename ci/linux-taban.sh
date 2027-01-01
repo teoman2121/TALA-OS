@@ -18,16 +18,21 @@ case $mimari in
   armhf) cekirdek=linux-image-armmp-lpae ;;
   riscv64) cekirdek=linux-image-riscv64 ;;
   i386) cekirdek=linux-image-686-pae ;;      # trixie'de i386 cekirdegi yok: Debian 12'den
+  loong64) cekirdek=linux-image-loong64; dagitim=forky ;; # Debian'a 14 ile girdi
   *) echo "bilinmeyen mimari: $mimari" >&2; exit 2 ;;
 esac
 paket=$(sed -e 's/#.*//' linux/paketler.txt | tr -s ' \n' ',' | sed 's/^,//; s/,$//')
+# forky'de adi degisen ya da kalkan kitapliklar
+[ "$dagitim" != forky ] || paket=$(sed 's/libwlroots-0.18/libwlroots-0.20/; s/libavcodec61/libavcodec63/; s/libfuse2t64,//' <<< "$paket")
 is=$(mktemp -d)
 kok=$is/kok
 depo="deb [signed-by=$anahtar] http://deb.debian.org/debian"
 {
   echo "$depo $dagitim main"
-  echo "$depo $dagitim-updates main"
-  echo "deb [signed-by=$anahtar] http://deb.debian.org/debian-security $dagitim-security main"
+  if [ "$dagitim" != forky ]; then
+    echo "$depo $dagitim-updates main"
+    echo "deb [signed-by=$anahtar] http://deb.debian.org/debian-security $dagitim-security main"
+  fi
   [ "$mimari" != i386 ] || echo "$depo bookworm main"
 } > "$is/kaynaklar.list"
 

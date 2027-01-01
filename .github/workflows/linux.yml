@@ -1,33 +1,56 @@
-# Linux katmani: her mimaride masaustunu derler, Debian tabanini kurar, ISO yapar ve sanal makinede dener:
-# acilis, tarayici, AppImage indirme ve acma, uygulama magazasi, kapanis
+# TALA-OS'un tam surumu (Linux katmani, Firefox, AppImage, Uygulama Magazasi): alti mimaride derlenir, ISO yapilir ve
+# sanal makinede denenir. Elle calistirilirken surum verilirse denemeyi gecenler o surume eklenir.
 name: Linux
 on:
   push:
-    branches: [linux-katmani]
+    branches: [main, linux-katmani]
+    paths: ["src/**", "assets/**", "tools/*.py", "ci/**", "linux/**", "magaza/**", ".github/workflows/linux.yml"]
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: "ISO'larin eklenecegi surum (ornek: v3.0). Bossa yalnizca derlenir ve denenir."
+        default: ""
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: linux-${{ github.ref }}
   cancel-in-progress: true
+env:
+  CAPRAZ_PAKET: libwlroots-0.18-dev libxcb-icccm4-dev libxcb-ewmh-dev libgdk-pixbuf-2.0-dev libc6-dev libdrm-dev
 jobs:
   derle:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { deb: amd64, os: ubuntu-24.04 }
-          - { deb: arm64, os: ubuntu-24.04-arm }
+          - { deb: amd64, os: ubuntu-24.04, imaj: "debian:trixie" }
+          - { deb: arm64, os: ubuntu-24.04-arm, imaj: "debian:trixie" }
+          - { deb: armhf, os: ubuntu-24.04, imaj: "debian:trixie", uclu: arm-linux-gnueabihf }
+          - { deb: i386, os: ubuntu-24.04, imaj: "debian:trixie", uclu: i686-linux-gnu, yol: i386-linux-gnu }
+          - { deb: riscv64, os: ubuntu-24.04, imaj: "debian:trixie", uclu: riscv64-linux-gnu }
+          - { deb: loong64, os: ubuntu-24.04, imaj: "debian:forky", uclu: loongarch64-linux-gnu, wl: libwlroots-0.20-dev }
     name: derle-${{ matrix.deb }}
     runs-on: ${{ matrix.os }}
-    container: debian:trixie
+    container: ${{ matrix.imaj }}
     steps:
       - uses: actions/checkout@v4
       - name: Paketler
         run: |
+          p="$CAPRAZ_PAKET"
+          [ -z "${{ matrix.wl }}" ] || p=$(echo "$p" | sed 's/libwlroots-0.18-dev/${{ matrix.wl }}/')
+          ek="gcc"
+          if [ -n "${{ matrix.uclu }}" ]; then
+            dpkg --add-architecture ${{ matrix.deb }}
+            p=$(for x in $p; do printf '%s:${{ matrix.deb }} ' "$x"; done)
+            ek="gcc-$(echo ${{ matrix.uclu }} | tr _ -)"
+          fi
           apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends gcc libc6-dev pkg-config libwlroots-0.18-dev \
-            libxcb-icccm4-dev libxcb-ewmh-dev libgdk-pixbuf-2.0-dev wayland-protocols libwayland-bin > /dev/null
-      - run: ci/linux-derle.sh yapim
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends pkg-config wayland-protocols libwayland-bin $ek $p > /tmp/apt.txt 2>&1 ||
+            { tail -40 /tmp/apt.txt; exit 1; }
+      - run: |
+          [ -z "${{ matrix.uclu }}" ] || export CAPRAZ=${{ matrix.uclu }}
+          [ -z "${{ matrix.yol }}" ] || export CAPRAZ_YOL=${{ matrix.yol }}
+          ci/linux-derle.sh yapim
       - uses: actions/upload-artifact@v4
         with: { name: "yapim-${{ matrix.deb }}", path: yapim, compression-level: 1, retention-days: 3 }
   taban:
@@ -37,6 +60,10 @@ jobs:
         include:
           - { deb: amd64, os: ubuntu-24.04 }
           - { deb: arm64, os: ubuntu-24.04-arm }
+          - { deb: armhf, os: ubuntu-24.04 }
+          - { deb: i386, os: ubuntu-24.04 }
+          - { deb: riscv64, os: ubuntu-24.04 }
+          - { deb: loong64, os: ubuntu-24.04 }
     name: taban-${{ matrix.deb }}
     runs-on: ${{ matrix.os }}
     steps:
@@ -50,54 +77,122 @@ jobs:
         if: steps.onbellek.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq mmdebstrap debian-archive-keyring squashfs-tools zstd > /dev/null
+          sudo NEEDRESTART_MODE=l apt-get install -y -qq mmdebstrap debian-archive-keyring squashfs-tools zstd > /dev/null
+          case ${{ matrix.deb }} in armhf|riscv64|loong64) docker run --rm --privileged tonistiigi/binfmt --install arm,riscv64,loong64 ;; esac
           sudo ci/linux-taban.sh ${{ matrix.deb }} taban
           sudo chown -R "$USER" taban
       - uses: actions/upload-artifact@v4
         with: { name: "taban-${{ matrix.deb }}", path: taban, compression-level: 0, retention-days: 3 }
   iso:
     needs: [derle, taban]
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { deb: amd64, os: ubuntu-24.04, m: x86_64, kat: x86_64, paket: "clang qemu-system-x86 ovmf ipxe-qemu" }
-          - { deb: arm64, os: ubuntu-24.04-arm, m: aarch64, kat: ARM64, paket: "clang qemu-system-arm qemu-efi-aarch64 ipxe-qemu" }
-    name: iso-${{ matrix.m }}
+          - { deb: amd64, os: ubuntu-24.04, m: x86_64, ad: x86_64, kat: x86_64, seri: ttyS0, paket: "clang qemu-system-x86 ovmf" }
+          - { deb: arm64, os: ubuntu-24.04-arm, m: aarch64, ad: arm64, kat: ARM64, seri: ttyAMA0, paket: "clang qemu-system-arm qemu-efi-aarch64" }
+          - { deb: i386, os: ubuntu-24.04, m: i686, ad: i686, kat: i686, seri: ttyS0, paket: "clang qemu-system-x86 ovmf-ia32" }
+          - { deb: armhf, os: ubuntu-24.04-arm, m: arm, ad: arm32, kat: ARM32, seri: ttyAMA0, paket: "gcc-arm-linux-gnueabihf qemu-system-arm qemu-efi-arm" }
+          - { deb: riscv64, os: ubuntu-24.04, m: riscv64, ad: riscv64, kat: RISC-V, seri: ttyS0, paket: "gcc-riscv64-linux-gnu qemu-system-misc qemu-efi-riscv64" }
+          - { deb: loong64, os: ubuntu-24.04, m: loongarch64, ad: loongarch64, kat: LoongArch, seri: ttyS0, paket: "gcc-loongarch64-linux-gnu qemu-system-misc qemu-efi-loongarch64" }
+    name: iso-${{ matrix.ad }}
     runs-on: ${{ matrix.os }}
+    container:
+      image: debian:trixie
+      options: --privileged
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: gelen, pattern: "*-${{ matrix.deb }}" }
       - name: Araclar
         run: |
-          sudo apt-get update -qq
-          sudo NEEDRESTART_MODE=l apt-get install -y -qq --no-install-recommends squashfs-tools dosfstools mtools xorriso zstd qemu-utils ${{ matrix.paket }} > /dev/null
-          [ ! -e /dev/kvm ] || sudo chmod 666 /dev/kvm
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates curl python3 cpio squashfs-tools dosfstools mtools xorriso \
+            zstd fdisk qemu-utils ipxe-qemu e2fsprogs ${{ matrix.paket }} > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
       - name: ISO
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          mkdir -p out
           chmod +x gelen/yapim-${{ matrix.deb }}/*
-          GITHUB_TOKEN=${{ github.token }} python3 magaza/uret.py katalog
+          python3 magaza/uret.py katalog
           KATALOG=katalog/katalog-${{ matrix.kat }}.tsv ci/linux-katman.sh gelen/yapim-${{ matrix.deb }} gelen/taban-${{ matrix.deb }} lx
-          seri=$([ ${{ matrix.m }} = x86_64 ] && echo ttyS0 || echo ttyAMA0)
-          echo "console=tty0 console=$seri,115200 loglevel=4 vt.global_cursor_default=0 systemd.journald.forward_to_console=1 systemd.journald.max_level_console=notice" > lx/KOMUT.TXT
           ci/derle.sh ${{ matrix.m }} tala.efi
-          ci/iso.sh ${{ matrix.m }} tala.efi TALA-OS.iso lx
-      - name: Ac ve dene
+          ci/iso.sh ${{ matrix.m }} tala.efi out/TALA-OS-${{ matrix.ad }}.iso lx
+          case ${{ matrix.ad }} in x86_64|arm64) ci/iso.sh ${{ matrix.m }} tala.efi out/TALA-OS-${{ matrix.ad }}.vdi lx ;; esac
+          # deneme surumu: ayni dosyalar, seri kapiya gunluk
+          cp -r lx lx-deneme
+          echo "console=tty0 console=${{ matrix.seri }},115200 loglevel=4 vt.global_cursor_default=0 systemd.journald.forward_to_console=1 systemd.journald.max_level_console=notice" > lx-deneme/KOMUT.TXT
+          ci/iso.sh ${{ matrix.m }} tala.efi deneme.iso lx-deneme
+      - uses: actions/upload-artifact@v4
+        with: { name: "iso-${{ matrix.ad }}", path: out, compression-level: 0, retention-days: 3 }
+      - name: Ac, gez, AppImage ac, magazaya bak, kapat
         run: |
           adres() { awk -F'\t' -v i="$1" '$1 == i {print $11}' katalog/katalog-${{ matrix.kat }}.tsv; }
-          curl -fsSL -o /tmp/a.AppImage "$(adres keepassxc)" & curl -fsSL -o /tmp/b.AppImage "$(adres obsidian)" & wait
-          timeout 900 python3 ci/dene.py ${{ matrix.m }} TALA-OS.iso goruntuler --virtio --linux=/tmp/a.AppImage,/tmp/b.AppImage
-      - name: Kalici disk
-        if: matrix.m == 'x86_64'
-        run: timeout 300 python3 ci/dene.py ${{ matrix.m }} TALA-OS.iso goruntuler --disk
+          uyg=
+          case ${{ matrix.ad }} in x86_64|arm64)
+            curl -fsSL -o /tmp/a.AppImage "$(adres keepassxc)" & curl -fsSL -o /tmp/b.AppImage "$(adres obsidian)" & wait
+            uyg=/tmp/a.AppImage,/tmp/b.AppImage ;;
+          esac
+          timeout 2400 python3 ci/dene.py ${{ matrix.m }} deneme.iso goruntuler --virtio --linux=$uyg
+      - name: Bos diske kaydet, yeniden baslat
+        if: matrix.ad == 'x86_64'
+        run: timeout 300 python3 ci/dene.py ${{ matrix.m }} deneme.iso goruntuler --disk
+      - name: USB bellekten ac
+        if: matrix.ad == 'x86_64'
+        run: timeout 300 python3 ci/dene.py ${{ matrix.m }} deneme.iso goruntuler --usb --linux=
+      - name: Yalnizca aygit yaziliminin verdigi goruntuyle ac
+        if: matrix.ad == 'arm64'
+        run: timeout 600 python3 ci/dene.py ${{ matrix.m }} deneme.iso goruntuler --linux= --kisa
+      - run: mkdir -p gecti && echo "${{ github.sha }}" > gecti/${{ matrix.ad }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "gecti-${{ matrix.ad }}", path: gecti, retention-days: 3 }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "goruntu-${{ matrix.m }}", path: goruntuler, retention-days: 3, if-no-files-found: ignore }
-  goruntuler:
+        with: { name: "goruntu-${{ matrix.ad }}", path: goruntuler, retention-days: 3, if-no-files-found: ignore }
+  vbox:
     needs: iso
-    if: always()
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ad: [x86_64, i686]
+    name: vbox-${{ matrix.ad }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: "iso-${{ matrix.ad }}", path: iso }
+      - name: VirtualBox kur
+        run: |
+          sudo add-apt-repository -y -n multiverse
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "linux-headers-$(uname -r)" \
+            virtualbox virtualbox-dkms python3-pil > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
+          sudo rmmod kvm_amd kvm_intel kvm 2>/dev/null || true
+          sudo modprobe -a vboxdrv vboxnetflt vboxnetadp || { dkms status; sudo dmesg | tail -20; exit 1; }
+          VBoxManage --version
+      - name: Ac ve dene
+        run: |
+          kaldi=0
+          for k in vmsvga vboxsvga; do
+            echo "::group::$k"
+            timeout 700 python3 ci/dene.py ${{ matrix.ad }} iso/TALA-OS-${{ matrix.ad }}.iso goruntuler --vbox=$k --linux= || kaldi=1
+            echo "::endgroup::"
+          done
+          exit $kaldi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "goruntu-vbox-${{ matrix.ad }}", path: goruntuler, retention-days: 3, if-no-files-found: ignore }
+  goruntuler:
+    needs: [iso, vbox]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with: { path: g, pattern: "goruntu-*", merge-multiple: true }
@@ -105,3 +200,28 @@ jobs:
           cd g && git init -q -b ekran-linux && git add -A
           git -c user.name=CI -c user.email=ci@users.noreply.github.com commit -q -m "ekran goruntuleri ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ekran-linux
+  yayinla:
+    needs: iso
+    if: ${{ !cancelled() && inputs.surum != '' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: iso, pattern: "iso-*", merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { path: gecti, pattern: "gecti-*", merge-multiple: true }
+      - name: Denemeyi gecenleri surume ekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd iso
+          for f in TALA-OS-*; do
+            ad=${f#TALA-OS-}
+            [ -f "../gecti/${ad%.*}" ] || { echo "::warning::$f denemeyi gecemedi, eklenmedi"; rm -f -- "./$f"; }
+          done
+          ls -l
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "${{ inputs.surum }}" * --clobber

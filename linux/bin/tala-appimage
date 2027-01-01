@@ -14,6 +14,11 @@ bilgi)
   if [ "$(sayi 4 1)" = 2 ]; then o=$(( $(sayi 40 8) + $(sayi 58 2) * $(sayi 60 2) )); else o=$(( $(sayi 32 4) + $(sayi 46 2) * $(sayi 48 2) )); fi
   unsquashfs -q -n -o "$o" -d "$t/m" "$f" '*.desktop' > /dev/null 2>&1 || true
   m=$(ls "$t"/m/*.desktop 2>/dev/null | head -1)
+  if [ -n "$m" ] && [ ! -e "$m" ]; then # icerideki baska bir dosyaya baglanti: hedefiyle birlikte cikar
+    unsquashfs -q -n -follow-symlinks -o "$o" -d "$t/n" "$f" "${m##*/}" > /dev/null 2>&1 || true
+    m=$t/n/${m##*/}
+    [ -e "$m" ] || m=
+  fi
   alan() { sed -n "/^\[Desktop Entry\]/,/^\[/s/^$1=//p" "$m" | head -1; }
   ad= ik=
   if [ -n "$m" ]; then

@@ -520,6 +520,8 @@ static void dis_tus(const KOlay *o) {
     k.cmd = k.ctrl || (o->d & KM_CMD);
     k.ch = k.cmd ? k.raw : (CH)o->b;
     if (k.cmd && k.raw == u'#') k.raw = k.ch = u'3';
+    /* basili tutulan tusun tekrari: pencere acip kapatan kisayollar yinelenmez */
+    if (o->x != 0 && (k.scan >= 0x0B || (k.cmd && !k.scan && k.ch != 9 && !(k.ch >= u'+' && k.ch <= u'-') && fold(k.raw) != u'z' && fold(k.raw) != u'v'))) return;
     last_input_us = now_us();
     on_key(&k);
 }

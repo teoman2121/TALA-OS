@@ -48,6 +48,8 @@ class Kapandi(Exception):
 if USB:  # bellek yazilabilir olmali: kopyasi uzerinde calis
     shutil.copy(iso, f"{tmp}/bellek.iso")
     iso = f"{tmp}/bellek.iso"
+    if LINUX is not None:  # gercek bellek ISO'dan buyuktur: bos alan kullanici dosyalarina ayrilmali
+        os.truncate(iso, (os.path.getsize(iso) + (4 << 30)) // 512 * 512)
 
 
 # ---------------------------------------------------------------- QEMU
@@ -200,6 +202,7 @@ class Qemu:
 KOD = {"esc": 1, "ret": 28, "spc": 57, "tab": 15, "ctrl": 29, "alt": 56, "shift": 42}
 for sira, ilkkod in (("1234567890", 2), ("qwertyuiop", 16), ("asdfghjkl", 30), ("zxcvbnm", 44)):
     KOD.update({c: ilkkod + i for i, c in enumerate(sira)})
+KOD.update({"slash": 53, "apostrophe": 40, "equal": 13, "minus": 12, "f3": 61, "f4": 62, "f11": 87, "f12": 88})
 
 
 class VBox:
@@ -210,8 +213,10 @@ class VBox:
         self.ad = "tala-" + ad
         bit64 = arch == "x86_64"
         self.vb("createvm", "--name", self.ad, "--ostype", "Other_64" if bit64 else "Other", "--basefolder", tmp, "--register")
-        self.vb("modifyvm", self.ad, "--memory", "1024", "--firmware", "efi64" if bit64 else "efi32",
-                "--graphicscontroller", VBOX, "--vram", "64", "--nic1", "none", "--audio-enabled", "off",
+        lx = LINUX is not None
+        self.vb("modifyvm", self.ad, "--memory", "3072" if lx else "1024", "--firmware", "efi64" if bit64 else "efi32",
+                "--graphicscontroller", VBOX, "--vram", "64", "--nic1", "nat" if lx else "none", "--cpus", "3" if lx else "1",
+                *(["--ioapic", "on", "--pae", "on", "--nat-localhostreachable1", "on"] if lx else []), "--audio-enabled", "off",
                 "--uart1", "0x3F8", "4", "--uartmode1", "file", seri, "--mouse", "ps2" if PS2 else "usbtablet",
                 *([] if PS2 else ["--usb-xhci", "on"]))
         if not PS2:  # --ps2: arayuzden acilan yeni bir makinenin varsayilanlari
@@ -328,6 +333,13 @@ def fark(a, b):
     return sum(max(abs(p[0] - q[0]), abs(p[1] - q[1]), abs(p[2] - q[2])) > 6 for p, q in zip(x, y)) / len(x)
 
 
+def mavi(g, x, y):
+    """(x, y) vurgu renginde mi: varsayilan dugme ya da ustunde durulan dugme"""
+    w, h, d = g
+    r, ye, b = d[(int(y) * w + int(x)) * 3:][:3]
+    return r < 70 and 80 < ye < 170 and b > 190
+
+
 def ascii_(g, en=96, boy=30):
     """gunluge kucuk bir onizleme"""
     w, h, d = g
@@ -348,8 +360,8 @@ def acilmadi():
     return "UEFI Interactive Shell" in s or "No bootable option" in s
 
 
-def bekle(ne, kosul, sure, aralik=0.7):
-    """kosulu saglayan ve artik degismeyen bir goruntu gelene kadar bekler"""
+def bekle(ne, kosul, sure, aralik=0.7, sart=True):
+    """kosulu saglayan ve artik degismeyen bir goruntu gelene kadar bekler; sart degilse sure dolunca None"""
     son = time.time() + sure * m.yavas
     onceki, haber = None, time.time() + 20
     while time.time() < son:
@@ -366,6 +378,8 @@ def bekle(ne, kosul, sure, aralik=0.7):
                 f"parlaklik {sum(p[1] for p in renk) // len(renk)}, degisim {fark(onceki, g) if onceki else 1:.3f}")
         onceki = g
         time.sleep(aralik)
+    if not sart and not acilmadi():
+        return None
     kaydet("hata")
     ascii_(m.goruntu())
     raise RuntimeError("aygit yazilimi ISO'yu acamadi" if acilmadi() else f"zaman asimi: {ne}")
@@ -399,11 +413,17 @@ def tikla(x=None, y=None):
 
 
 def spotlight(ne):
-    masa = m.goruntu()
-    m.tus("meta_l", "spc")
-    acik = bekle("Spotlight", lambda g: fark(masa, g) > 0.005, 30)
-    yazi(ne)
-    bekle("arama sonucu", lambda g: fark(acik, g) > 0.002, 30)
+    for hak in range(3, 0, -1):
+        masa = m.goruntu()
+        m.tus("meta_l", "spc")
+        acik = bekle("Spotlight", lambda g: fark(masa, g) > 0.005, 30)
+        yazi(ne)
+        son = hak == 1 or m.yavas < 3  # yalnizca ceviriyle (cok yavas) calisan makinede yeniden denenir
+        if bekle("arama sonucu", lambda g: fark(acik, g) > 0.002, 30 if son else 8, sart=son):
+            break
+        yaz("arama yeniden deneniyor")
+        m.tus("esc")
+        time.sleep(3)
     m.tus("ret")
     return bekle(ne, lambda g: fark(masa, g) > 0.01, 30)
 
@@ -514,13 +534,54 @@ def linux_akisi():
         m.tus("meta_l", "q")
         time.sleep(0.9 * m.yavas)
     kaydet("12-bos")
+    if LINUX:
+        magaza_akisi("xournal")
     spotlight("terminal")
+
+
+def magaza_akisi(ad_):
+    """magazadan uygulama yukler (internetten iner, ozeti denetlenir), acar, kapatir, kaldirir. Yerler 1920x1080 icin."""
+    spotlight("magaza")
+    yazi(ad_)
+    time.sleep(1 * m.yavas)
+    tikla(800, 300)  # listenin ilk satiri: ayrinti sayfasi
+    time.sleep(0.6 * m.yavas)
+    kaydet("13-ayrinti")
+    tikla(822, 322)  # AL; fare dugmenin ustunde kalir, yukleme bitince dugme yine mavi olur
+    time.sleep(1.5)
+    bekle("magazadan yuklendi", lambda g: mavi(g, 846, 311), 150)
+    time.sleep(0.6 * m.yavas)
+    kaydet("14-yuklendi")
+    once = m.goruntu()
+    tikla(822, 322)  # AC
+    bekle("magazadan yuklenen uygulama", lambda g: fark(once, g) > 0.12, 60)
+    time.sleep(4 * m.yavas)
+    kaydet("15-magaza-uygulamasi")
+    m.tus("meta_l", "q")
+    time.sleep(2 * m.yavas)
+    tikla(908, 322)  # Kaldir
+    bekle("kaldirma onayi", lambda g: fark(once, g) > 0.2, 20)
+    m.tus("ret")
+    time.sleep(1.5 * m.yavas)
+    kaydet("16-kaldirildi")
+    m.tus("meta_l", "q")
+    time.sleep(1 * m.yavas)
+
+
+def ext4_klasorleri(disk):
+    """disk goruntusundeki TALA-VERI bolumunde kullanicinin klasorleri"""
+    cikti = subprocess.run(["sfdisk", "-J", disk], capture_output=True, text=True).stdout
+    for b in json.loads(cikti)["partitiontable"]["partitions"]:
+        if b["type"].startswith("0FC63DAF"):
+            r = subprocess.run(["debugfs", "-R", "ls -p /ev", f"{disk}?offset={b['start'] * 512}"], capture_output=True, text=True)
+            return [s.split("/")[5] for s in r.stdout.splitlines() if s.count("/") > 5]
+    print(cikti)
+    return []
 
 
 def disk_akisi():
     """oturum acilinca bos disk onerisi gelir; kabul edilir, makine yeniden baslar, klasor yerinde olmali"""
-    masa = m.goruntu()
-    oneri = bekle("bos disk onerisi", lambda g: fark(masa, g) > 0.03, 20)
+    oneri = bekle("bos disk onerisi", lambda g: mavi(g, g[0] / 2 + 15, g[1] / 2 - 15), 20)
     kaydet("3-oneri")
     m.tus("esc")  # once bir klasor olustur, sonra Ayarlar'dan kabul et
     time.sleep(1 * m.yavas)
@@ -532,14 +593,11 @@ def disk_akisi():
     time.sleep(1.5 * m.yavas)
     kaydet("4-depolama")
     w, h = oneri[:2]
-    once = m.goruntu()
-    tikla(int(w / 2 + 352), int(h / 2 - 22))  # "Bu Diski Kullan…"
-    bekle("disk onayi", lambda g: fark(once, g) > 0.02, 20)
+    tikla(int(w / 2 + 315), int(h / 2 - 136))  # "Bu Diski Kullan…"
+    bekle("disk onayi", lambda g: mavi(g, w / 2 + 15, h / 2 - 15), 20)
     kaydet("5-onay")
     m.tus("ret")
-    time.sleep(1.5 * m.yavas)
-    once = m.goruntu()
-    bekle("disk hazir", lambda g: fark(once, g) > 0.02, 60)
+    bekle("disk hazir", lambda g: mavi(g, w / 2 + 15, h / 2 - 49) and not mavi(g, w / 2 + 15, h / 2 - 15), 60)
     kaydet("6-hazir")
     m.tus("ret")  # yeniden baslat
     time.sleep(6 * m.yavas)
@@ -552,6 +610,19 @@ def disk_akisi():
     m.tus("ret")
     time.sleep(1 * m.yavas)
     kaydet("7-kalici")
+    yazi("mkdir ikinci")
+    m.tus("ret")
+    time.sleep(0.6 * m.yavas)
+    yazi("shutdown")
+    m.tus("ret")
+    time.sleep(1.2 * m.yavas)
+    m.tus("ret")
+    for _ in range(40 * m.yavas):
+        if m.kapandi_mi():
+            return
+        time.sleep(1)
+    kaydet("hata")
+    raise RuntimeError("kapatma komutu makineyi kapatmadi")
 
 
 # ---------------------------------------------------------------- deneme
@@ -565,6 +636,8 @@ try:
         raise SystemExit(0)
     kilit = bekle("kilit ekrani", lambda g: g[0] >= 1024 and len(set(ornek(g))) > 400, 150)
     kaydet("1-kilit")
+    if LINUX is not None and not VBOX and "tala.service" not in open(seri, errors="replace").read():
+        raise RuntimeError("Linux katmani acilmadi, hafif kip calisiyor")
     if KISA:
         yaz("GECTI (kilit ekranina kadar)")
         raise SystemExit(0)
@@ -575,13 +648,11 @@ try:
     if DISK:
         disk_akisi()
         m.bitir()
-        cikti = subprocess.run(["sfdisk", "-l", m.disk], capture_output=True, text=True).stdout
-        bas = int(next(s.split()[1] for s in cikti.splitlines() if s.startswith(m.disk)))
-        agac = subprocess.run(["debugfs", "-R", "ls -p /ev", f"{m.disk}?offset={bas * 512}"], capture_output=True, text=True)
-        print(cikti, agac.stdout, agac.stderr)
-        if "/kalici/" not in agac.stdout:
-            raise RuntimeError("klasor diske yazilmamis")
-        yaz("klasor diskte kalici")
+        klasorler = ext4_klasorleri(m.disk)
+        print(klasorler)
+        if not {"kalici", "ikinci"} <= set(klasorler):
+            raise RuntimeError("klasorler diske yazilmamis")
+        yaz("klasorler diskte kalici")
         yaz("GECTI")
         raise SystemExit(0)
 
@@ -601,7 +672,7 @@ try:
     if LINUX is not None:
         linux_akisi()
 
-    if kilit[:2] == (1920, 1080) and fareli and not (PS2 and not VBOX):
+    if kilit[:2] == (1920, 1080) and fareli and not (PS2 and not VBOX) and (LINUX is None or VIRTIO or VBOX):
         spotlight("ekranlar")
         kaydet("4-ekranlar")
         tikla(812, 470)  # listenin ilk satiri: en buyuk cozunurluk
@@ -644,7 +715,13 @@ try:
         kaydet("hata")
         raise RuntimeError("kapatma komutu makineyi kapatmadi")
     yaz("makine kendini kapatti")
-    if USB:  # olusturulan klasor bellekte duruyor mu
+    if USB and LINUX is not None:
+        klasorler = ext4_klasorleri(iso)
+        print(klasorler)
+        if "deneme" not in klasorler:
+            raise RuntimeError("olusturulan klasor bellege yazilmamis")
+        yaz("klasor bellekte kalici")
+    elif USB:  # olusturulan klasor bellekte duruyor mu
         rapor = subprocess.run(["xorriso", "-indev", iso, "-report_el_torito", "plain"], capture_output=True, text=True).stdout
         lba = next(int(s.split()[-1]) for s in rapor.splitlines() if s.startswith("El Torito boot img") and "UEFI" in s)
         liste = subprocess.run(["mdir", "-b", "-i", f"{iso}@@{lba * 2048}", "::/"], capture_output=True, text=True).stdout

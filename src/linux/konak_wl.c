@@ -978,12 +978,13 @@ static bool tala_tusu(int kod) {
     if (bas_ctrl && bas_alt) return kod == 28 || kod == 19 || kod == 48 || kod == 33 || kod == 103 || kod == 105 || kod == 106 || kod == 108;
     return bas_cmd && (kod == 16 || kod == 50 || kod == 35 || kod == 38 || kod == 41 || (kod == 4 && bas_shift)); /* Q M H L ` 3 */
 }
-static void talaya(struct wlr_keyboard *k, int kod) {
+static void talaya(struct wlr_keyboard *k, int kod, int yineleme) {
     KOlay *o = ekle(KO_TUS, 0);
     xkb_keysym_t s = xkb_state_key_get_one_sym(k->xkb_state, (xkb_keycode_t)kod + 8);
     uint32_t u = xkb_keysym_to_utf32(s);
     int raw = us_harf(kod, bas_shift);
     o->a = tarama(kod);
+    o->x = yineleme;
     o->c = o->a ? 0 : raw;
     o->b = o->a ? 0 : raw == 13 || raw == 8 || raw == 9 ? raw : u >= 32 && u != 127 && u < 0x10000 ? (int)u : 0;
     o->d = (bas_shift ? KM_SHIFT : 0) | (bas_ctrl ? KM_CTRL : 0) | (bas_alt ? KM_ALT : 0) | (bas_cmd ? KM_CMD : 0);
@@ -1008,15 +1009,17 @@ static void tus(struct wlr_keyboard *k, int kod, bool basili, uint32_t t) {
         return;
     }
     if (degistirici(kod)) return;
-    talaya(k, kod);
+    talaya(k, kod, 0);
     tekrar.kod = kod;
     tekrar.k = k;
     tekrar.t = k_us() + 420000;
 }
 static void tekrar_isle(void) {
     if (!tekrar.kod || k_us() < tekrar.t) return;
+    wl_event_loop_dispatch(dongu, 0); /* uzun suren bir kareden sonra: tus coktan birakilmis olabilir */
+    if (!tekrar.kod || k_us() < tekrar.t) return;
     if (hedef) { tekrar.kod = 0; return; }
-    talaya(tekrar.k, tekrar.kod);
+    talaya(tekrar.k, tekrar.kod, 1);
     tekrar.t = k_us() + 33000;
 }
 OLAY(klavye_tus) {
@@ -1374,7 +1377,7 @@ void k_kare_bekle(k64 t0) {
 }
 void k_guc(int ne) {
     static const char *const N[] = {"yeniden", "bios", "kapat"};
-    const char *a[] = {"sudo", "-n", "/usr/lib/tala/yonet", N[ne < 0 || ne > 2 ? 2 : ne], NULL};
+    const char *a[] = {"sudo", "-n", "/usr/lib/tala/yonet", "guc", N[ne < 0 || ne > 2 ? 2 : ne], NULL};
     k_baslat(-1, a);
     for (int i = 0; i < 300; i++) k_bekle(100000);
     exit(0);

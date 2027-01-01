@@ -300,6 +300,7 @@ int k_ses_karti(char *out, int cap) { /* " 0 [PCH            ]: HDA-Intel - HDA 
 }
 int k_saklama(void) {
     char s[16];
+    if (getenv("TALA_GECICI")) return 0; /* deneme konagi */
     return !satir_oku("/run/tala/saklama", s, 16) || !strcmp(s, "disk");
 }
 int k_ag(KAg *out, int max) {
