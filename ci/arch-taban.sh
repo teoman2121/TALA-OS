@@ -90,7 +90,7 @@ fi
 printf 'tr_TR.UTF-8 UTF-8\nen_US.UTF-8 UTF-8\n' > "$kok/etc/locale.gen"
 chroot "$kok" locale-gen > /dev/null
 chroot "$kok" useradd -m -u 1000 -s /bin/bash -c "TALA kullanicisi" -G video,input,render,audio,wheel tala
-p -Q > "$cikti/paketler.tsv"
+pacman --root "$kok" --config "$is/pacman.conf" -Q | tr ' ' '\t' > "$cikti/paketler.tsv"
 # kullanicinin pacman'i: ayni depolar; cekirdek TALA'nin acilis dosyalariyla birlikte yenilenir
 yaz_conf "$kok/etc/pacman.conf" $'HoldPkg = pacman glibc\nIgnorePkg = '"$cekirdek"$'\nColor\nCheckSpace\n'
 chroot "$kok" systemctl -q mask systemd-networkd-wait-online.service systemd-firstboot.service ldconfig.service getty@tty1.service \

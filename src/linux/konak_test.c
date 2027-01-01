@@ -260,8 +260,8 @@ int k_surecler(KSurec *o, int max) {
     static const struct { const char *ad; int uyg, sahip, serit, mb, yuk; } S[] = {
         {"systemd", -1, 0, 1, 9, 0}, {"systemd-journal", -1, 0, 1, 14, 1}, {"systemd-logind", -1, 0, 1, 4, 0}, {"dbus-broker", -1, 81, 1, 3, 1},
         {"tala-v3", -1, 1000, 6, 212, 64}, {"pipewire", -1, 1000, 2, 11, 3}, {"wireplumber", -1, 1000, 5, 18, 1}, {"Xwayland", -1, 1000, 7, 41, 12},
-        {"firefox", 18, 1000, 84, 386, 210}, {"Isolated Web Co", 18, 1000, 28, 241, 455}, {"WebExtensions", 18, 1000, 26, 58, 2},
-        {"Socket Process", 18, 1000, 9, 12, 4}, {"systemd-resolve", -1, 977, 1, 6, 0}, {"systemd-network", -1, 978, 1, 5, 0}, {"polkitd", -1, 102, 4, 7, 0},
+        {"firefox", 17, 1000, 84, 386, 210}, {"Isolated Web Co", 17, 1000, 28, 241, 455}, {"WebExtensions", 17, 1000, 26, 58, 2},
+        {"Socket Process", 17, 1000, 9, 12, 4}, {"systemd-resolve", -1, 977, 1, 6, 0}, {"systemd-network", -1, 978, 1, 5, 0}, {"polkitd", -1, 102, 4, 7, 0},
         {"rtkit-daemon", -1, 133, 3, 2, 0}, {"bash", -1, 1000, 1, 2, 0}, {"steam", 24, 1000, 31, 164, 38}, {"steamwebhelper", 24, 1000, 46, 297, 120}};
     int n = 0;
     for (size_t i = 0; i < sizeof S / sizeof *S && n < max; i++, n++) {
