@@ -40,6 +40,11 @@ static int lx_esc(void) { /* Esc: hafif kip; F8: oteki ekran surucusu */
  *   B  basit surucu: aygit yaziliminin actigi ekran kullanilir (nomodeset); cozunurluk degismez, 3B hizlandirma yoktur
  *   N  Ayarlar'dan NVIDIA surucusunun (nouveau) denenmesi istendi; denenirken n, calisirsa V. D ve T'de nouveau kapalidir (acilis/init)
  * Acilista D gorulurse onceki acilis masaustune ulasamamis demektir, B'ye gecilir; n gorulurse nouveau kapatilir. F8 basit surucuye gecer. */
+static int lx_sanal(void) { /* sanal makine mi */
+    u32 a = 1, b, c = 0, d;
+    __asm__ volatile("cpuid" : "+a"(a), "=b"(b), "+c"(c), "=d"(d));
+    return c >> 31;
+}
 static GUID G_TALA = {0x88f58093, 0xc36f, 0x4ba9, {0x91, 0xc1, 0x34, 0x38, 0x51, 0x3a, 0x57, 0x98}};
 static void lx_ekran_sec(CH *komut, int cap) {
     static const CH AD[] = u"TalaEkran";
@@ -48,6 +53,11 @@ static void lx_ekran_sec(CH *komut, int cap) {
     UINTN n = sizeof b;
     if (ERR(RT->GetVariable((CH *)AD, &G_TALA, &oz, &n, b)) || n != 1) b[0] = 0;
     c = b[0] == 'D' ? 'B' : b[0] == 'N' ? 'n' : b[0] == 'T' || b[0] == 'B' || b[0] == 'V' ? b[0] : 'D';
+    /* sanal makinelerin ekran surucusu saglamdir ve pencereleri sik sik yarida kapatilir: orada D izlenmez */
+    int sanal = lx_sanal() && !scontains(komut, u"tala.deneme");
+    if (sanal && (!b[0] || b[0] == 'D')) c = b[0] = 'T';
+    if (!sanal && c == 'D') boot_yazi(u"İlk açılış birkaç dakika sürebilir. Ekran gelmezse bilgisayarı kapatıp açın.");
+    if (c == 'n') boot_yazi(u"NVIDIA sürücüsü deneniyor. Ekran gelmezse bilgisayarı kapatıp açın.");
     if (b[0] == 'n' && !lx_f8) boot_yazi(u"NVIDIA sürücüsü masaüstünü açamadı; onsuz açılıyor.");
     if (b[0] == 'D' && !lx_f8) boot_yazi(u"Önceki açılış tamamlanamadı; basit ekran sürücüsüyle açılıyor.");
     if (lx_f8) {
@@ -57,11 +67,6 @@ static void lx_ekran_sec(CH *komut, int cap) {
     if (c != b[0]) RT->SetVariable((CH *)AD, &G_TALA, 7, 1, &c);
     scat(komut, c == 'B' ? u" tala.ekran=B nomodeset" : c == 'T' ? u" tala.ekran=T" : c == 'n' ? u" tala.ekran=N" :
          c == 'V' ? u" tala.ekran=V" : u" tala.ekran=D", cap);
-}
-static int lx_sanal(void) { /* sanal makine mi */
-    u32 a = 1, b, c = 0, d;
-    __asm__ volatile("cpuid" : "+a"(a), "=b"(b), "+c"(c), "=d"(d));
-    return c >> 31;
 }
 #else
 static void lx_ekran_sec(CH *komut, int cap) { (void)komut; (void)cap; }

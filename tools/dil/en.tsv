@@ -858,3 +858,5 @@ Dene…	Try…
 NVIDIA kartların açık kaynak sürücüsü bazı bilgisayarlarda açılışta takıldığı için kapalıdır. Kapalıyken çözünürlük değişmez, oyunlar yavaş çalışır.	The open-source driver for NVIDIA cards is off because it hangs at startup on some computers. While it is off, the resolution cannot be changed and games run slowly.
 NVIDIA sürücüsü denensin mi?	Try the NVIDIA driver?
 Bilgisayar yeniden başlar. Ekran 1 dakika içinde gelmezse bilgisayarı kapatıp açın; TALA-OS sürücüyü kendiliğinden kapatır.	The computer restarts. If there is no picture within 1 minute, turn the computer off and on; TALA-OS turns the driver off by itself.
+İlk açılış birkaç dakika sürebilir. Ekran gelmezse bilgisayarı kapatıp açın.	The first startup can take a few minutes. If no picture appears, turn the computer off and on.
+NVIDIA sürücüsü deneniyor. Ekran gelmezse bilgisayarı kapatıp açın.	Trying the NVIDIA driver. If no picture appears, turn the computer off and on.
