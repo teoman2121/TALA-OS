@@ -370,7 +370,7 @@ Yeniden Başlat	Restart
 Kapat	Shut Down
 Aygıt yazılımı ayarları	Firmware settings
 Şu anda bulut yok, yalnızca giriş var	There is no cloud yet, only sign-in
-Aşağıdaki düğme giriş sayfasını tarayıcıda açar; karekodu telefonunuzla da okutabilirsiniz. Notlarınız, dosyalarınız ve ayarlarınız bu bilgisayarda kalır.	The button below opens the sign-in page in the browser; you can also scan the code with your phone. Your notes, files and settings stay on this computer.
+Aşağıdaki düğme hesap sayfasını tarayıcıda açar; karekodu telefonunuzla da okutabilirsiniz. Notlarınız ve dosyalarınız bu bilgisayarda kalır.	The button below opens the account page in the browser; you can also scan the code with your phone. Your notes and files stay on this computer.
 Hafif kipte internet olmadığı için buradan giriş yapılamaz. Karekodu telefonunuzla okutun veya adresi başka bir tarayıcıda açın. Notlarınız, dosyalarınız ve ayarlarınız bu bilgisayarda kalır.	Light mode has no internet, so you cannot sign in here. Scan the code with your phone or open the address in another browser. Your notes, files and settings stay on this computer.
 Hesap adresi bu derlemeye eklenmemiş.	No account address was built into this version.
 Görünüş	Appearance
@@ -843,3 +843,4 @@ Adres kopyalandı.	Address copied.
 Soru sınırı doldu, daha sonra deneyin.	Question limit reached, try again later.
 Yanıt alınamadı. support@tala-os.com.tr adresine yazabilirsiniz.	No reply received. You can write to support@tala-os.com.tr.
 Dosyalarınız bir diske kaydedilip bilgisayar yeniden başlayınca hesap ekranı kendiliğinden açılır.	Once your files are saved to a disk and the computer restarts, the account screen opens by itself.
+Tercihleriniz hesabınıza kaydedilir	Your preferences are saved to your account

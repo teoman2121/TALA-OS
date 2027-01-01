@@ -5,6 +5,10 @@
 #define WLR_USE_UNSTABLE
 #include "konak.h"
 #include <drm_fourcc.h>
+#ifdef TALA_LIBINPUT
+#include <libinput.h>
+#include <wlr/backend/libinput.h>
+#endif
 #include <errno.h>
 #include <fcntl.h>
 #include <pixman.h>
@@ -201,7 +205,8 @@ static void ekrana_gecti(struct wlr_buffer *b) {
     if (ekranda) wlr_buffer_unlock(ekranda);
     ekranda = b ? wlr_buffer_lock(b) : NULL;
 }
-static bool mod_uygula(int i) {
+static bool mod_uygula(int i) { /* -1: aygitin su anki modu; henuz acilmamis ekranda yoktur (wlroots boyu 0 olan ekranda durur) */
+    if (i < 0 && (cikis->width <= 0 || cikis->height <= 0)) return false;
     struct wlr_output_state st;
     struct wlr_buffer *b;
     void *veri;
@@ -1171,11 +1176,27 @@ OLAY(fare_yok) {
     BIRAK(f->goreli); BIRAK(f->mutlak); BIRAK(f->dugme); BIRAK(f->teker); BIRAK(f->destroy);
     free(f);
 }
+/* dizustu bilgisayarlarin dokunmatik yuzeyi, macOS gibi: dokununca tiklar, iki parmak sag tustur, yazarken kapanir */
+static void dokunmatik_ayarla(struct wlr_input_device *g) {
+#ifdef TALA_LIBINPUT
+    struct libinput_device *c = wlr_input_device_is_libinput(g) ? wlr_libinput_get_device_handle(g) : NULL;
+    if (!c || libinput_device_config_tap_get_finger_count(c) <= 0) return;
+    libinput_device_config_tap_set_enabled(c, LIBINPUT_CONFIG_TAP_ENABLED);
+    libinput_device_config_tap_set_button_map(c, LIBINPUT_CONFIG_TAP_MAP_LRM);
+    libinput_device_config_tap_set_drag_enabled(c, LIBINPUT_CONFIG_DRAG_ENABLED);
+    if (libinput_device_config_click_get_methods(c) & LIBINPUT_CONFIG_CLICK_METHOD_CLICKFINGER)
+        libinput_device_config_click_set_method(c, LIBINPUT_CONFIG_CLICK_METHOD_CLICKFINGER);
+    if (libinput_device_config_dwt_is_available(c)) libinput_device_config_dwt_set_enabled(c, LIBINPUT_CONFIG_DWT_ENABLED);
+#else
+    (void)g;
+#endif
+}
 OLAY(girdi_geldi) {
     (void)l;
     struct wlr_input_device *g = v;
     if (g->type == WLR_INPUT_DEVICE_KEYBOARD) klavye_ekle(wlr_keyboard_from_input_device(g));
     if (g->type != WLR_INPUT_DEVICE_POINTER) return;
+    dokunmatik_ayarla(g);
     Fare *f = calloc(1, sizeof *f);
     f->p = wlr_pointer_from_input_device(g);
     DINLE(f->p->events.motion, f->goreli, fare_goreli);
@@ -1450,14 +1471,14 @@ OLAY(cikis_geldi) {
     kart_oku();
     wlr_output_init_render(o, ayirici, cizici);
     modlari_oku();
-    int tercih = -1;
+    int tercih = -1, onerilen = -1;
     struct wlr_output_mode *m = wlr_output_preferred_mode(o);
-    for (int i = 0; i < nmod; i++) if (m && mod[i].w == m->width && mod[i].h == m->height) tercih = i;
+    for (int i = 0; i < nmod; i++) if (m && mod[i].w == m->width && mod[i].h == m->height) tercih = onerilen = i;
     for (int i = 0; i < nmod; i++) if (mod[i].w == 1920 && mod[i].h == 1080) tercih = i;
     kare_yolda = false;
     DINLE(o->events.frame, cikis_kare, kare_geldi);
     DINLE(o->events.destroy, cikis_yok, cikis_gitti);
-    if (!(tercih >= 0 && mod_uygula(tercih)) && !mod_uygula(m ? -1 : 0))
+    if (!(tercih >= 0 && mod_uygula(tercih)) && !(onerilen >= 0 && mod_uygula(onerilen)) && !mod_uygula(-1))
         for (int i = 0; i < nmod && !mod_uygula(i);) i++;
     wlr_output_layout_add_auto(yerlesim, o);
     wlr_output_create_global(o, gosterim);

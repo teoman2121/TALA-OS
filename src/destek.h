@@ -74,7 +74,14 @@ static int ds_yanit_oku(CH *o, int cap) {
             u8 c = b[++i];
             if (c == 'n') t[n++] = '\n';
             else if (c == 't') t[n++] = ' ';
-            else if (c == 'u') { t[n++] = ' '; i += 4; }
+            else if (c == 'u' && i + 4 < son) { /* \\uXXXX -> UTF-8 */
+                u32 v = 0;
+                for (int k = 1; k <= 4; k++) { u8 h = b[i + k]; v = v * 16 + (h <= '9' ? h - '0' : (h | 32) - 'a' + 10) % 16; }
+                i += 4;
+                if (v < 0x80) t[n++] = v < ' ' ? ' ' : (u8)v;
+                else if (v < 0x800) { t[n++] = (u8)(0xC0 | v >> 6); t[n++] = (u8)(0x80 | (v & 63)); }
+                else { t[n++] = (u8)(0xE0 | v >> 12); t[n++] = (u8)(0x80 | (v >> 6 & 63)); t[n++] = (u8)(0x80 | (v & 63)); }
+            }
             else if (c != 'r') t[n++] = c;
         } else if (b[i] == '*' && i + 1 < son && b[i + 1] == '*') i++;
         else t[n++] = b[i];
@@ -154,7 +161,7 @@ static void destek_draw(Win *w, int wd, int h) {
     ed_draw(&d->ed, 28, alt + 17, wd - 158, 18, F_R13, T.text, win_active() == w);
     hit(16, alt + 10, wd - 132, 32, 13, 0);
     button(wd - 106, alt + 12, 90, 28, u"Gönder", d->ed.len && !ds.bekle, 10, 0);
-    text_fit(FT(F_R11), 18, alt + 54, wd - 36, u"Sorular Google Gemini'ye gönderilir; kişisel bilgi yazmayın. Yanıtlar yanlış olabilir.", T.text2);
+    wrap_text(FT(F_R11), u"Sorular Google Gemini'ye gönderilir; kişisel bilgi yazmayın. Yanıtlar yanlış olabilir.", wd - 36, 18, alt + 50, 15, T.text2, 1, 0);
 }
 static void destek_click(Win *w, int act, int arg, int x, int y, int btn, int clicks) {
     Destek *d = w->st;

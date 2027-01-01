@@ -1,0 +1,33 @@
+# Denenmis bir calismanin ISO'larini surume ekler: yayinlanan dosya, denemeyi gecen dosyanin ta kendisidir.
+name: Yayinla
+on:
+  workflow_dispatch:
+    inputs:
+      calisma: { description: "Linux is akisinin calisma numarasi", required: true }
+      surum: { description: "Dosyalarin eklenecegi surum (ornek: v3.1); once olusturulmus olmali", required: true }
+permissions:
+  contents: write
+  actions: read
+jobs:
+  yayinla:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: gecti, pattern: "gecti-*", merge-multiple: true, run-id: "${{ inputs.calisma }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { path: iso, pattern: "iso-*", merge-multiple: true, run-id: "${{ inputs.calisma }}", github-token: "${{ github.token }}" }
+      - name: Denemeyi gecenleri ekle
+        run: |
+          kimlik=$(gh api "repos/$GH_REPO/actions/runs/${{ inputs.calisma }}" -q .head_sha)
+          cd iso
+          for f in TALA-OS-*; do
+            ad=${f#TALA-OS-}
+            [ "$(cat "../gecti/${ad%.*}" 2>/dev/null)" = "$kimlik" ] || { echo "::error::$f denemeyi gecmemis"; exit 1; }
+          done
+          ls -l
+          sha256sum TALA-OS-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "${{ inputs.surum }}" * --clobber

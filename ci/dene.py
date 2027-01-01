@@ -181,15 +181,15 @@ class Qemu:
         if d == "bios":  # UEFI yok, IDE CD surucusu, PS/2 klavye
             return x + ["-machine", f"pc,accel={hiz}", "-m", "3072", "-smp", "2", "-vga", "std", "-nic", "user,model=e1000", "-usb", "-device", "usb-tablet", *ahci, *ortak]
         if d == "biosusb":
-            return x + q35 + ["-m", "3072", "-smp", "2", "-vga", "vmware", "-nic", "user,model=rtl8139", *usb, *bellek, *ortak]
+            return x + q35 + ["-m", "3072", "-smp", "2", "-vga", "virtio", "-nic", "user,model=rtl8139", *usb, *bellek, *ortak]
         if d == "efi32":
             return x + ["-machine", f"q35,smm=on,accel={hiz}", "-global", "driver=cfi.pflash01,property=secure,value=on",
                         *pflash(ilk(f"{fw}/OVMF/OVMF32_CODE_4M.secboot.fd"), kopya(f"{fw}/OVMF/OVMF32_VARS_4M.fd")), "-m", "3072", "-smp", "2", "-vga", "std", "-nic", "user,model=e1000e", *usb, *ahci, *ortak]
         if d == "eski":  # yalnizca SSE2, tek cekirdek, 2 GB
-            return x + q35 + efi + ["-m", "2048", "-smp", "1", "-vga", "cirrus", "-nic", "user,model=e1000e", *usb, *ahci, *ortak]
+            return x + q35 + efi + ["-m", "2048", "-smp", "1", "-vga", "std", "-nic", "user,model=e1000e", *usb, *ahci, *ortak]
         if d == "kartsiz":
             return x + q35 + efi + ["-m", "3072", "-smp", "2", "-vga", "none", "-device", "ramfb", "-nic", "user,model=e1000e", *usb, *ahci, *ortak]
-        return x + q35 + efi + ["-m", "3072", "-smp", "4", "-vga", "qxl", "-nic", "user,model=igb", *usb, *nvme, *ortak]
+        return x + q35 + efi + ["-m", "3072", "-smp", "4", "-vga", "virtio", "-nic", "user,model=igb", *usb, *nvme, *ortak]
 
     def komut(self, ad_, **arg):
         try:

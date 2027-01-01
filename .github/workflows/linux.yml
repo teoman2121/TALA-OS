@@ -1,15 +1,11 @@
 # TALA-OS'un tam surumu: x86_64 ve ARM64'te Arch Linux, digerlerinde Debian tabani; Firefox, AppImage, magaza; x86_64 ve ARM64'te ayrica Wine/Proton,
-# Heroic ve Steam. Her mimari derlenir, ISO yapilir ve sanal makinede denenir. Elle calistirilirken surum verilirse denemeyi gecenler o surume eklenir.
+# Heroic ve Steam. Her mimari derlenir, ISO yapilir ve sanal makinede denenir. Gecen dosyalari yayinla.yml surume ekler.
 name: Linux
 on:
   push:
     branches: [main, linux-katmani]
     paths: ["src/**", "assets/**", "tools/*.py", "ci/**", "linux/**", "magaza/**", ".github/workflows/linux*.yml"]
   workflow_dispatch:
-    inputs:
-      surum:
-        description: "ISO'larin eklenecegi surum (ornek: v3.0). Bossa yalnizca derlenir ve denenir."
-        default: ""
 permissions:
   contents: write
 concurrency:
@@ -47,26 +43,3 @@ jobs:
       uclu: ${{ matrix.uclu || '' }}
       yol: ${{ matrix.yol || '' }}
       wlroots: ${{ matrix.wlroots || '0.18' }}
-  yayinla:
-    needs: mimari
-    if: ${{ !cancelled() && inputs.surum != '' }}
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { path: iso, pattern: "iso-*", merge-multiple: true }
-      - uses: actions/download-artifact@v4
-        with: { path: gecti, pattern: "gecti-*", merge-multiple: true }
-      - name: Denemeyi gecenleri surume ekle
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          cd iso
-          for f in TALA-OS-*; do
-            ad=${f#TALA-OS-}
-            [ -f "../gecti/${ad%.*}" ] || { echo "::warning::$f denemeyi gecemedi, eklenmedi"; rm -f -- "./$f"; }
-          done
-          ls -l
-          sha256sum * > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-          gh release upload "${{ inputs.surum }}" * --clobber

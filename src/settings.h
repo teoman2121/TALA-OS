@@ -807,10 +807,14 @@ static int draw_custom(const Row *r, int y) {
                 for (u32 i = 0; i < q->w; i++)
                     if (m[j * q->w + i]) fill(gx_ + 14 + ((int)i + 4) * k, y + 14 + ((int)j + 4) * k, k, k, RGB(0x111113));
         }
+#ifdef TALA_LINUX
+        text(FT(F_S14), tx, y + 16, u"Tercihleriniz hesabınıza kaydedilir", T.text);
+#else
         text(FT(F_S14), tx, y + 16, u"Şu anda bulut yok, yalnızca giriş var", T.text);
+#endif
         int n = wrap_text(FT(F_R11), 
 #ifdef TALA_LINUX
-                          u"Aşağıdaki düğme giriş sayfasını tarayıcıda açar; karekodu telefonunuzla da okutabilirsiniz. Notlarınız, dosyalarınız ve ayarlarınız bu bilgisayarda kalır."
+                          u"Aşağıdaki düğme hesap sayfasını tarayıcıda açar; karekodu telefonunuzla da okutabilirsiniz. Notlarınız ve dosyalarınız bu bilgisayarda kalır."
 #else
                           u"Hafif kipte internet olmadığı için buradan giriş yapılamaz. Karekodu telefonunuzla okutun veya adresi başka bir tarayıcıda açın. Notlarınız, dosyalarınız ve ayarlarınız bu bilgisayarda kalır."
 #endif

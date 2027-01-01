@@ -16,6 +16,7 @@ ara=$(mktemp -d)   # nesne dosyalari
 mkdir -p "$o"
 wl=$(pkg-config --list-all | awk '/^wlroots-/ {print $1}' | sort -V | tail -1)
 b=$(pkg-config --cflags --libs "$wl" wayland-server xkbcommon pixman-1 xcb xcb-icccm xcb-ewmh libdrm)
+! pkg-config --exists libinput || b="$b $(pkg-config --cflags --libs libinput) -DTALA_LIBINPUT" # dokunmatik yuzey ayarlari
 # wlroots basliklarinin istedigi protokol basliklari
 wp=$(pkg-config --variable=pkgdatadir wayland-protocols)
 [ -d "$wp" ] || wp=${KOKLU:-}$wp
