@@ -5,7 +5,7 @@ uygulamalarıyla gelir; Firefox, uygulama mağazası, Linux **AppImage** desteğ
 Wine ve Proton hazırdır.
 
 **Site (21 dil):** https://tala-os.com.tr ·
-**İndirmeler:** [Releases](https://github.com/teoman2121/TALA-OS/releases)
+**İndirmeler:** https://tala-os.com.tr/#indir
 
 ## Neler var
 

@@ -1,5 +1,5 @@
 # TALA-OS'un tam surumu: x86_64 ve ARM64'te Arch Linux, digerlerinde Debian tabani; Firefox, AppImage, magaza; x86_64 ve ARM64'te ayrica Wine/Proton,
-# Heroic ve Steam. Her mimari derlenir, ISO yapilir ve sanal makinede denenir. Gecen dosyalari yayinla.yml surume ekler.
+# Heroic ve Steam. Her mimari derlenir, ISO yapilir ve sanal makinede denenir.
 name: Linux
 on:
   push:

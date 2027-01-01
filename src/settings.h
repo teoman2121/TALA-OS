@@ -660,7 +660,7 @@ static void build_pane(SettingsSt *s) {
     case P_UPDATE:
         r_value(u"Yüklü sürüm", u"TALA-OS " TALA_VERSION);
         r_value(u"Otomatik güncelleme", u"Yok");
-        r_note(u"Yeni sürümler GitHub'daki sürüm sayfasında yayınlanır. Uygulamalar Uygulama Mağazası'ndan güncellenir.");
+        r_note(u"Yeni sürümler tala-os.com.tr adresinde yayınlanır. Uygulamalar Uygulama Mağazası'ndan güncellenir.");
         DIS(r_button(u"Yeni sürümler", u"Sürüm Sayfasını Aç", B_SURUMLER);)
         break;
     case P_STORAGE: {
@@ -1185,7 +1185,7 @@ static void settings_button(int id) {
         break;
     case B_SAVER_NOW: saver_start(); break;
     case B_ST_RESET: memset(st_sec, 0, sizeof st_sec); break;
-    case B_SURUMLER: tarayici_ac(u"https://github.com/teoman2121/TALA-OS/releases"); break;
+    case B_SURUMLER: tarayici_ac(u"https://tala-os.com.tr/#indir"); break;
     case B_HESAP: {
         const AEntry *u = asset("url");
         CH adres[128];
