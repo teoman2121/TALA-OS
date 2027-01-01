@@ -15,6 +15,9 @@ Kullanim: dene.py <mimari> <dosya.iso> <goruntu klasoru> [secenekler]
              degistirmeli; sistem bozulursa bilgisayar degisiklikler olmadan acilmali
   --oyun=A.exe  Arch tabanli ISO: Gorev Yoneticisi, pacman, Wine, Proton, Heroic ve Steam denenir
   --donanim=D  Linux katmanli ISO, baska bir donanimla masaustune kadar: bios | biosusb | efi32 | eski | kartsiz | nvme
+             surucu (ekran karti surucusu ekrani devralip basarisiz olur: TALA basit surucuyle yeniden baslamali) |
+             takildi (masaustune ulasmadan sifirlanir: sonraki acilis basit surucuyle) | gec (kartin surucusu sonradan yuklenir) |
+             rufus (dosyalar FAT32 bellege kopyalanir) | ntfs (NTFS bellege) | ventoy (exFAT bellekte ISO dosyasi)
   --hafif    Linux katmanli ISO, 768 MB bellekle: hafif kip (Linux'suz masaustu) acilmali
 
 Sira: kilit ekrani gelir -> Enter ile oturum acilir -> Sistem Ayarlari'ndan cozunurluk degistirilir ->
@@ -73,6 +76,38 @@ def kopya(kaynak, boyut=0):
     os.chmod(hedef, 0o644)
     os.truncate(hedef, max(boyut, os.path.getsize(hedef)))
     return hedef
+
+
+def efi_yeri(yol):
+    """ISO'daki EFI bolumunun bayt olarak yeri"""
+    r = subprocess.run(["xorriso", "-indev", yol, "-report_el_torito", "plain"], capture_output=True, text=True).stdout
+    return 2048 * next(int(s.split()[-1]) for s in r.splitlines() if s.startswith("El Torito boot img") and "UEFI" in s)
+
+
+def mcopy(yol, kaynak, hedef):
+    subprocess.run(["mcopy", "-o", "-i", f"{yol}@@{efi_yeri(yol)}", kaynak, hedef], check=True)
+
+
+def bellek_hazirla(d):
+    """USB bellegi Rufus'un dosya kopyalama kipi ya da Ventoy gibi hazirlar (kok kullanici ve dongu aygiti ister)"""
+    f = f"{tmp}/bellek.img"
+    kabuk = f"""set -e
+truncate -s 6G {f}
+printf 'label: dos\\nstart=2048, type={"c" if d == "rufus" else "7"}, bootable\\n' | sfdisk -q {f}
+mkdir -p {tmp}/b {tmp}/ic
+L=$(losetup -f --show -o 1048576 {f})
+case {d} in
+  rufus) mkfs.vfat -F 32 -n TALAOS $L ;;
+  ntfs) mkfs.ntfs -Q -F -L TALAOS $L ;;
+  ventoy) mkfs.exfat -n Ventoy $L ;;
+esac > /dev/null
+case {d} in ntfs) mount -t ntfs-3g $L {tmp}/b ;; ventoy) mount -t exfat $L {tmp}/b || mount.exfat-fuse $L {tmp}/b ;; *) mount $L {tmp}/b ;; esac
+if [ {d} = ventoy ]; then mkdir {tmp}/b/iso; cp {iso} {tmp}/b/iso/TALA-OS-x86_64.iso
+else xorriso -osirrox on -indev {iso} -extract / {tmp}/ic > /dev/null 2>&1; cp -r {tmp}/ic/* {tmp}/b/; chmod -R u+w {tmp}/ic; rm -rf {tmp}/ic; fi
+umount {tmp}/b
+losetup -d $L"""
+    subprocess.run(["bash", "-c", kabuk], check=True)
+    return f
 
 
 def pflash(kod, degisken):
@@ -169,6 +204,26 @@ class Qemu:
             cd = ["-drive", f"if=none,id=ortam,format=raw,file={tmp}/ortam.iso"]
             bellek = cd + bellek[2:]
         nvme = cd + ["-device", "nvme,serial=tala,drive=ortam,bootindex=0"]
+        cekirdek = []
+        if d in ("rufus", "ntfs", "ventoy"):
+            f = bellek_hazirla(d)
+            cd = ["-drive", f"if=none,id=ortam,format=raw,file={f}"]
+            bellek = cd + bellek[2:]
+            if d != "rufus":  # aygit yazilimi NTFS ve exFAT okuyamaz; Rufus ile Ventoy'un kendi yukleyicisinin yerine
+                mcopy(iso, "::/TALA/LINUX/CEKIRDEK", f"{tmp}/CEKIRDEK")
+                mcopy(iso, "::/TALA/LINUX/INITRD", f"{tmp}/INITRD")
+                mcopy(iso, "::/TALA/LINUX/KOMUT.TXT", f"{tmp}/KOMUT.TXT")
+                komut = open(f"{tmp}/KOMUT.TXT").read().strip() + " drm_kms_helper.fbdev_emulation=0"
+                cekirdek = ["-kernel", f"{tmp}/CEKIRDEK", "-initrd", f"{tmp}/INITRD", "-append", komut]
+        if d == "gec":
+            shutil.copy(iso, f"{tmp}/ortam.iso")
+            mcopy(iso, "::/TALA/LINUX/KOMUT.TXT", f"{tmp}/KOMUT.TXT")
+            with open(f"{tmp}/KOMUT.TXT") as g:
+                komut = g.read().strip() + " modprobe.blacklist=bochs"
+            with open(f"{tmp}/KOMUT.TXT", "w") as g:
+                g.write(komut)
+            subprocess.run(["mcopy", "-o", "-i", f"{tmp}/ortam.iso@@{efi_yeri(iso)}", f"{tmp}/KOMUT.TXT", "::/TALA/LINUX/KOMUT.TXT"], check=True)
+            cd = ["-drive", f"if=none,id=ortam,format=raw,readonly=on,file={tmp}/ortam.iso"]
         if arch == "aarch64":
             q = ["qemu-system-aarch64", "-machine", "virt", "-bios", ilk(f"{fw}/qemu-efi-aarch64/QEMU_EFI.fd"), "-smp", "4", "-m", "3072"]
             if d == "kartsiz":  # en eski ARMv8 islemci, yalnizca aygit yaziliminin kare tamponu
@@ -187,6 +242,10 @@ class Qemu:
                         *pflash(ilk(f"{fw}/OVMF/OVMF32_CODE_4M.secboot.fd"), kopya(f"{fw}/OVMF/OVMF32_VARS_4M.fd")), "-m", "3072", "-smp", "2", "-vga", "std", "-nic", "user,model=e1000e", *usb, *ahci, *ortak]
         if d == "eski":  # yalnizca SSE2, tek cekirdek, 2 GB
             return x + q35 + efi + ["-m", "2048", "-smp", "1", "-vga", "std", "-nic", "user,model=e1000e", *usb, *ahci, *ortak]
+        if d in ("surucu", "takildi", "gec", "rufus", "ntfs", "ventoy"):
+            ortak.remove("-no-reboot")
+            return x + q35 + efi + ["-m", "3072", "-smp", "4", "-vga", "vmware" if d == "surucu" else "std", "-nic", "user,model=e1000e", *usb,
+                                    *(bellek if d in ("rufus", "ntfs", "ventoy") else ahci), *cekirdek, *ortak]
         if d == "kartsiz":
             return x + q35 + efi + ["-m", "3072", "-smp", "2", "-vga", "none", "-device", "ramfb", "-nic", "user,model=e1000e", *usb, *ahci, *ortak]
         return x + q35 + efi + ["-m", "3072", "-smp", "4", "-vga", "virtio", "-nic", "user,model=igb", *usb, *nvme, *ortak]
@@ -984,7 +1043,15 @@ try:
         bekle("olcum", lambda g: g[2][:3] == zemin and g[2][-3:] == zemin and len(set(ornek(g))) > 8, 180, 3)
         kaydet("olcum")
         raise SystemExit(0)
-    kilit = bekle("kilit ekrani", lambda g: g[0] >= 1024 and len(set(ornek(g))) > 400, 150)
+    if DONANIM == "takildi":  # Linux acilirken, masaustu gorunmeden bilgisayar sifirlanir
+        for _ in range(60):
+            time.sleep(1)
+            if os.path.exists(seri) and "systemd" in open(seri, errors="replace").read():
+                break
+        m.komut("system_reset")
+        yaz("sifirlandi")
+        time.sleep(3)
+    kilit = bekle("kilit ekrani", lambda g: g[0] >= 1024 and len(set(ornek(g))) > 400, 240 if DONANIM else 150)
     kaydet("1-kilit")
     if LINUX is not None and not VBOX and not any(k in open(seri, errors="replace").read() for k in ("tala.service", "tala-disk", "TALA-OS kullanici", "TALA-OS masaustu")):
         raise RuntimeError("Linux katmani acilmadi, hafif kip calisiyor")
@@ -1024,6 +1091,31 @@ try:
     time.sleep(1.2 * m.yavas)
     kaydet("3-terminal")
 
+    if DONANIM in ("surucu", "takildi", "gec"):
+        sunucu = Sunucu({})
+        yazi("cp /proc/cmdline c", trq=True)
+        m.tus("ret")
+        time.sleep(1)
+        yazi("curl -T c 10.0.2.2:8000/komut", trq=True)
+        m.tus("ret")
+        for _ in range(40):
+            if "komut" in sunucu.gelen:
+                break
+            time.sleep(0.5)
+        k = sunucu.gelen.get("komut", "")
+        yaz("cekirdek komutu:", k.strip()[-90:])
+        beklenen = "tala.ekran=D" if DONANIM == "gec" else "tala.ekran=B nomodeset"
+        if beklenen not in k:
+            raise RuntimeError("beklenen ekran surucusu degil: " + beklenen)
+        if DONANIM == "gec":
+            yazi("sudo modprobe bochs", trq=True)
+            m.tus("ret")
+            time.sleep(6)
+            kilit2 = bekle("kartin surucusuyle kilit ekrani", lambda g: g[0] >= 1024 and len(set(ornek(g))) > 400 and fark(kilit, g) < 0.05, 60)
+            kaydet("8-gec")
+            m.tus("ret")
+            bekle("masaustu", lambda g: fark(kilit2, g) > 0.02, 40)
+            time.sleep(2)
     if AYAR:
         ayar_akisi()
     elif OYUN is not None:

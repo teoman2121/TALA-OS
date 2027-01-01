@@ -2,7 +2,7 @@
  * /usr/lib/tala/yonet yapar. Ikisi de arka planda calisir; sonuclari \TALA\Onbellek'e yazilir. */
 static void u8_ch(CH *d, const char *s, int cap);
 static const char *ch_u8(const CH *s);
-enum { NO_AYAR = 2300, NO_GUNCEL_BAK, NO_GUNCELLE, NO_AD, NO_DILIM, NO_CIKIS, NO_GIRIS, NO_MIK, NO_SIFIRLA, NO_AYAR_SON };
+enum { NO_AYAR = 2300, NO_GUNCEL_BAK, NO_GUNCELLE, NO_AD, NO_DILIM, NO_CIKIS, NO_GIRIS, NO_MIK, NO_SIFIRLA, NO_EKRAN, NO_AYAR_SON };
 #define AYGIT_N 8
 typedef struct { int n, secili, no[AYGIT_N]; CH ad[AYGIT_N][64]; const CH *p[AYGIT_N]; } SesAygit;
 static struct {
@@ -99,6 +99,26 @@ static void yonet(int no, const char *is, const char *deger) {
     const char *a[] = {"sudo", "-n", "/usr/lib/tala/yonet", is, deger, NULL};
     k_baslat(no, a);
 }
+/* aygit yaziliminin actigi ekranla mi calisiliyor (nomodeset; bkz. yukleyici.h) */
+static int basit_ekran(void) {
+    static int v = -1;
+    char b[1200];
+    if (v >= 0) return v;
+    int n = (int)k_oku("/proc/cmdline", b, sizeof b - 1);
+    b[imax(n, 0)] = 0;
+    v = 0;
+    for (int i = 0; i + 10 <= n; i++) v |= !memcmp(b + i, " nomodeset", 10);
+    return v;
+}
+/* NVIDIA karti var ve surucusu kapali mi; degistirilebilmesi icin UEFI gerekir */
+static int nvidia_kapali(void) {
+    static int v = -1;
+    char b[16];
+    if (v < 0) v = k_oku("/run/modprobe.d/tala-ekran.conf", b, sizeof b) > 0 && k_oku("/sys/firmware/efi/fw_platform_size", b, sizeof b) > 0;
+    return v;
+}
+static void nvidia_cb(int b, const CH *t) { (void)t; if (b == 1) yonet(NO_EKRAN, "ekran", "nvidia"); }
+static void ekran_dogal_cb(int b, const CH *t) { (void)t; if (b == 1) yonet(NO_EKRAN, "ekran", "dogal"); }
 /* "Ayşe'nin Bilgisayarı" -> "aysenin-bilgisayari": agda gecerli ad */
 static void ag_adi(const CH *s, CH *o, int cap) {
     static const CH tr[] = u"çğıİöşüÇĞÖŞÜâîû", duz[] = u"cgiiosucgosuaiu";

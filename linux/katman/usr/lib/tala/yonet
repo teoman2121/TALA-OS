@@ -2,6 +2,7 @@
 # Yonetici isleri (sudo ile): masaustu normal kullanicidir, bu birkac is disinda yetkisi yoktur.
 #   yonet guc kapat|yeniden|bios    yonet takas    yonet disk-ac    yonet disk-ayir <aygit>    yonet diskler
 #   yonet disk-kullan <aygit>    yonet sistem-sifirla    yonet sistem-atla
+#   yonet ekran tamam|basit|dogal|nvidia    ekran karti surucusunun durumu (src/yukleyici.h)
 #   yonet hesap cihaz|giris|yeni|cikis|tercih-al|tercih-ver    yonet saat otomatik|<saniye>    yonet guncelleme-bak    yonet guncelle    yonet ad <bilgisayar-adi>    yonet dilim <-12..14>
 set -eu
 ETIKET=TALA-VERI
@@ -20,10 +21,33 @@ bos_disk() { # hic bolum ve dosya sistemi yoksa, bas ve son 1 MB sifirsa: 0
   [ -z "$(blkid -p -o value -s TYPE "$1" 2>/dev/null || true)" ] || return 1
   [ "$({ head -c 1048576 "$1"; tail -c 1048576 "$1"; } | tr -d '\0' | wc -c)" -eq 0 ]
 }
-bicimlendir() { mkfs.ext4 -q -F -m 1 -L "$ETIKET" "$1"; udevadm settle -t 5 2>/dev/null || true; }
+bicimlendir() { mkfs.ext4 -q -F -m 1 -E lazy_itable_init=1,lazy_journal_init=1 -L "$ETIKET" "$1"; udevadm settle -t 5 2>/dev/null || true; }
 
 case ${1:-} in
+ekran) # aygit yaziliminin bellegindeki "TalaEkran": D deneniyor, T calisiyor, B basit surucu, N/V NVIDIA surucusuyle
+  e=/sys/firmware/efi/efivars f=$e/TalaEkran-88f58093-c36f-4ba9-91c1-3438513a5798
+  [ -d "$e" ] || exit 3
+  mountpoint -q "$e" || mount -t efivarfs efivarfs "$e" || exit 3
+  yaz() { # $1: dosya, $2: deger (printf bicimi); oznitelik ve deger tek seferde yazilmali
+    chattr -i "$1" 2>/dev/null || true
+    printf "\\007\\000\\000\\000$2" > /run/tala/efi.yeni && cat /run/tala/efi.yeni > "$1"
+  }
+  yeniden() { sync; echo s > /proc/sysrq-trigger; echo u > /proc/sysrq-trigger; sleep 1; echo b > /proc/sysrq-trigger; } # surucu takildiysa olagan kapanis bitmez
+  case ${2:-} in
+    tamam)
+      case $(cat /proc/cmdline) in *tala.ekran=D*) yaz "$f" T ;; *tala.ekran=N*) yaz "$f" V ;; esac ;;
+    nvidia) yaz "$f" N && systemctl reboot ;; # nouveau bir kez denenir
+    basit)
+      if grep -qE 'tala.ekran=[NV]' /proc/cmdline; then chattr -i "$f" 2>/dev/null || true; rm -f "$f" # nouveau calismadi: onsuz
+      else yaz "$f" B || exit 4; fi
+      g=8be4df61-93ca-11d2-aa0d-00e098032b8c # bilgisayar yine ayni ortamdan (USB bellek) acilsin
+      b=$(od -An -v -to1 -j4 -N2 "$e/BootCurrent-$g" 2>/dev/null | awk '{printf "\\%s\\%s", $1, $2}')
+      [ -z "$b" ] || yaz "$e/BootNext-$g" "$b" || true
+      yeniden ;;
+    dogal) chattr -i "$f" 2>/dev/null || true; rm -f "$f"; systemctl reboot ;;
+  esac ;;
 guc)
+  "$0" ekran tamam 2>/dev/null || true # dugmeye basildiysa ekran gorunuyor demektir
   case ${2:-} in
     kapat) systemctl poweroff ;;
     yeniden) systemctl reboot ;;

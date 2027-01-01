@@ -23,9 +23,23 @@ bul() {
   # bolumler diskin tamamindan once: disk baglanirsa cekirdek diger bolumlerini kullandirmaz
   for a in /dev/sr* /dev/sd*[0-9] /dev/vd*[0-9] /dev/nvme*n*p* /dev/mmcblk*p* /dev/sd[a-z] /dev/vd[a-z] /dev/nvme*n[0-9]; do
     [ -b "$a" ] || continue
-    for t in iso9660 vfat; do
+    turler="iso9660 vfat"
+    case $(readlink -f /sys/class/block/${a##*/}) in */usb*) turler="$turler exfat ntfs3" ;; esac # Rufus, Ventoy; ic diskteki Windows'a bakilmaz
+    for t in $turler; do
       mount -t $t -o ro "$a" /ortam 2>/dev/null || continue
-      [ -f /ortam/TALA/LINUX/KOK.SQFS ] && { aygit=$a; return 0; }
+      [ -f /ortam/TALA/LINUX/KOK.SQFS ] && { aygit=$a tur=$t; return 0; }
+      if [ $t != iso9660 ]; then # Ventoy: bellekte ISO dosyasinin kendisi durur
+        for f in /ortam/*.iso /ortam/*/*.iso; do
+          case ${f##*/} in *[Tt][Aa][Ll][Aa]*) ;; *) continue ;; esac
+          mkdir -p /dis
+          mount --move /ortam /dis
+          if mount -t iso9660 -o ro,loop "/dis${f#/ortam}" /ortam 2>/dev/null; then
+            [ -f /ortam/TALA/LINUX/KOK.SQFS ] && { aygit=$a tur=dosya; return 0; }
+            umount /ortam
+          fi
+          mount --move /dis /ortam
+        done
+      fi
       umount /ortam
     done
   done
@@ -55,9 +69,15 @@ until veri=$(findfs LABEL=TALA-VERI 2>/dev/null) && [ -n "$veri" ]; do
   [ $i -ge 10 ] && break
   sleep 0.1
 done
-case $aygit:$veri in
-  /dev/sr*:) ;;
-  *:) # kendi diskimizden acildik (USB bellek, hazir disk): ilk acilista bos alani ayrilir
+# yalnizca ISO'nun oldugu gibi yazildigi USB bellek ve hazir disk bolunur; Rufus ya da Ventoy ile hazirlanan bellege dokunulmaz
+bizim=
+case $aygit:$tur in
+  /dev/sr*) ;;
+  *:iso9660) bizim=1 ;;
+  *:vfat) ! grep -qs '^PARTNAME=TALA-OS$' /sys/class/block/${aygit##*/}/uevent || bizim=1 ;;
+esac
+case $bizim:$veri in
+  1:) # kendi diskimizden acildik: ilk acilista bos alani ayrilir
     if mount -t overlay -o ro,lowerdir=$alt ilk /yeni; then
       for d in dev proc sys; do mount --bind /$d /yeni/$d; done
       mount -t tmpfs run /yeni/run
@@ -89,10 +109,23 @@ if [ "$(uname -m)" = i686 ] && grep -qs QEMU /sys/class/dmi/id/sys_vendor; then
   mkdir -p /yeni/run/modprobe.d
   echo 'blacklist psmouse' > /yeni/run/modprobe.d/tala.conf
 fi
+# NVIDIA'nin acik kaynak surucusu (nouveau) bazi kartlarda acilisi kilitliyor: Ayarlar'dan istenmedikce yuklenmez, aygit yaziliminin
+# actigi ekran kullanilir (ARM cekirdeginde bunun surucusu yok)
+case $(cat /proc/cmdline) in
+  *tala.ekran=[NV]*) ;;
+  *) if [ "$(uname -m)" = x86_64 ]; then
+    for d in /sys/bus/pci/devices/*; do
+      case $(cat $d/vendor):$(cat $d/class) in
+        0x10de:0x03*) mkdir -p /yeni/run/modprobe.d; echo 'blacklist nouveau' > /yeni/run/modprobe.d/tala-ekran.conf ;;
+      esac
+    done
+  fi ;;
+esac
 mkdir -p /yeni/run/tala/ortam /yeni/run/tala/k1 /yeni/run/tala/k2 /yeni/run/tala/ust
 echo "$aygit" > /yeni/run/tala/aygit
 [ -z "$atla" ] || : > /yeni/run/tala/temiz
 for d in ortam k1 k2 ust; do mount --move /$d /yeni/run/tala/$d; done
+if [ -d /dis ]; then mkdir /yeni/run/tala/dis; mount --move /dis /yeni/run/tala/dis 2>/dev/null; fi
 if [ -d /k3 ]; then mkdir /yeni/run/tala/k3; mount --move /k3 /yeni/run/tala/k3; fi
 if grep -q ' /veri ext4 ' /proc/mounts; then mkdir -p /yeni/run/tala/veri; mount --move /veri /yeni/run/tala/veri; fi
 for d in dev proc sys; do mount --move /$d /yeni/$d; done

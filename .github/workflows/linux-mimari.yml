@@ -163,7 +163,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        is: ${{ fromJSON(inputs.ad == 'x86_64' && '["gez","ayar","oyun","disk","usb","hafif","bios","biosusb","efi32","eski","kartsiz","nvme"]' || inputs.ad == 'arm64' && '["gez","disk","hafif","kartsiz","nvme"]' || '["gez","hafif"]') }}
+        is: ${{ fromJSON(inputs.ad == 'x86_64' && '["gez","ayar","oyun","disk","usb","hafif","bios","biosusb","efi32","eski","kartsiz","nvme","surucu","takildi","gec","rufus","ntfs","ventoy"]' || inputs.ad == 'arm64' && '["gez","disk","hafif","kartsiz","nvme"]' || '["gez","hafif"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -172,7 +172,7 @@ jobs:
         run: |
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates curl git python3 dosfstools mtools xorriso \
-            fdisk qemu-utils ipxe-qemu e2fsprogs python3-pil ${{ inputs.ad == 'x86_64' && 'ovmf-ia32' || '' }} ${{ inputs.paket }} > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
+            fdisk qemu-utils ipxe-qemu e2fsprogs python3-pil ${{ inputs.ad == 'x86_64' && 'ovmf-ia32 ntfs-3g exfatprogs exfat-fuse mount' || '' }} ${{ inputs.paket }} > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
       - name: Ac, gez, AppImage ac, magazadan yukle, kapat
         if: matrix.is == 'gez'
         run: |
@@ -198,7 +198,7 @@ jobs:
         if: matrix.is == 'usb'
         run: timeout 300 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --usb --linux=
       - name: Baska donanimla ac
-        if: contains(fromJSON('["bios","biosusb","efi32","eski","kartsiz","nvme"]'), matrix.is)
+        if: contains(fromJSON('["bios","biosusb","efi32","eski","kartsiz","nvme","surucu","takildi","gec","rufus","ntfs","ventoy"]'), matrix.is)
         run: timeout ${{ inputs.ad == 'x86_64' && 400 || 2400 }} python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --donanim=${{ matrix.is }}
       - name: Az bellekle ac (hafif kip)
         if: matrix.is == 'hafif'
@@ -208,7 +208,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          case ${{ matrix.is }} in gez) o=virtio-linux ;; ayar) o=virtio-ayar ;; oyun) o=virtio-oyun ;; bios|biosusb|efi32|eski|kartsiz|nvme) o=donanim-${{ matrix.is }}-linux ;; *) o=${{ matrix.is }} ;; esac
+          case ${{ matrix.is }} in gez) o=virtio-linux ;; ayar) o=virtio-ayar ;; oyun) o=virtio-oyun ;; bios|biosusb|efi32|eski|kartsiz|nvme|surucu|takildi|gec|rufus|ntfs|ventoy) o=donanim-${{ matrix.is }}-linux ;; *) o=${{ matrix.is }} ;; esac
           [ ! -d goruntuler ] || ci/goruntu-gonder.sh goruntuler ekran-linux "${{ inputs.m }}-$o-"
   gecti: # yalnizca butun denemeleri gecen mimari yayinlanir
     needs: dene

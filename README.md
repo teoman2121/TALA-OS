@@ -52,6 +52,13 @@ oynanacak hızda çalışmaz. Kopya koruması ve hile önleme yazılımı olan b
 Secure Boot kapalı olmalıdır. x86_64 ISO'su 64 bit UEFI, 32 bit UEFI ve eski BIOS ile açılır; hafif kip yalnızca 64 bit
 UEFI'dedir. Gerçek bilgisayarlarda henüz denenmedi. Wi-Fi ve Bluetooth yoktur; internet için kablo gerekir.
 
+**Ekran gelmezse:** TALA-OS masaüstüne ulaşamayan bir açılıştan sonra kendiliğinden *basit ekran sürücüsüne* (bilgisayarın
+açılıştaki ekran kipi) geçer. Elle geçmek için logo göründüğünde **F8**'e basın. NVIDIA kartların açık kaynak sürücüsü
+bazı bilgisayarlarda takıldığı için kapalı gelir; Sistem Ayarları > Ekranlar'dan denenebilir.
+
+**USB belleğe yazmak:** balenaEtcher ya da Rufus ("DD Image" kipi) ile yazılırsa dosyalarınız bellekteki boş alanda kalır.
+Rufus'un "ISO Image" kipi ve Ventoy ile de açılır, ama dosyalar kapatınca silinir.
+
 Bellek 1 GB'tan azsa ya da açılışta **Esc**'e basarsanız **hafif kip** açılır: aynı masaüstü, Linux olmadan,
 doğrudan UEFI üzerinde çalışır. Bu kipte internet, ses, tarayıcı, mağaza, oyunlar ve AppImage yoktur.
 

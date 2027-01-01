@@ -137,6 +137,7 @@ static int ntampon;
 static struct wlr_buffer *ekranda;   /* gosterilen tampon */
 static bool tek;                     /* gosterilen tampona yazilir: sanal ekran karti ya da yetmeyen ekran bellegi */
 static bool sanal_kart;
+static char kart_yolu[64];           /* kullanilan ekran kartinin aygit dosyasi */
 static int kare_hata;
 static bool kare_yolda, geri_cagri;
 static k64 son_cagri;
@@ -188,6 +189,8 @@ static void kart_oku(void) {
     static const char *const AD[] = {"vmwgfx", "virtio_gpu", "qxl", "hyperv_drm", "vboxvideo", "bochs-drm", "cirrus", "simpledrm", "efidrm"};
     int fd = wlr_backend_get_drm_fd(arka);
     drmVersion *v = fd >= 0 ? drmGetVersion(fd) : NULL;
+    char *y = fd >= 0 ? drmGetDeviceNameFromFd2(fd) : NULL;
+    if (y) { snprintf(kart_yolu, sizeof kart_yolu, "%s", y); free(y); }
     for (size_t i = 0; v && i < sizeof AD / sizeof *AD; i++) if (!strcmp(v->name, AD[i])) sanal_kart = true;
     fprintf(stderr, "ekran karti: %s%s\n", v ? v->name : "yok", sanal_kart ? " (sanal)" : "");
     if (v) drmFreeVersion(v);
@@ -1435,7 +1438,7 @@ static void don(int sure) {
     wl_display_flush_clients(gosterim);
     wl_event_loop_dispatch(dongu, sure);
 }
-void k_uyu(unsigned us) { don(kbas != kson ? 0 : (int)(us / 1000)); }
+void k_uyu(unsigned us) { kart_yokla(); don(kbas != kson ? 0 : (int)(us / 1000)); }
 void k_bekle(unsigned us) {
     k64 son = k_us() + us;
     for (k64 t; (t = k_us()) < son;) don((int)((son - t) / 1000));
@@ -1462,7 +1465,14 @@ void k_tema(int koyu, unsigned vurgu) {
     k_baslat(2000, a);
 }
 
-OLAY(cikis_gitti) { (void)l; (void)v; BIRAK(cikis_kare); BIRAK(cikis_yok); ekrana_gecti(NULL); cikis = NULL; kare_yolda = false; }
+static k64 cikis_kayip;
+OLAY(cikis_gitti) { (void)l; (void)v; BIRAK(cikis_kare); BIRAK(cikis_yok); ekrana_gecti(NULL); cikis = NULL; kare_yolda = false; cikis_kayip = k_us(); }
+/* Ekran kapatilinca ya da kablosu cikinca baglanti gider, sonra geri gelir: beklenir. Kartin kendisi gittiyse (gercek surucusu
+ * yuklenince acilistaki gecici ekran kaldirilir) program bitirilir, sistem yeni kartla yeniden baslatir. */
+static void kart_yokla(void) {
+    if (cikis || !cikis_kayip || !kart_yolu[0] || k_us() - cikis_kayip < 1500000) return;
+    if (access(kart_yolu, F_OK)) { fprintf(stderr, "ekran karti degisti\n"); exit(3); }
+}
 OLAY(cikis_geldi) {
     (void)l;
     struct wlr_output *o = v;
