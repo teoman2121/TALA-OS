@@ -12,6 +12,11 @@ static int dosya_ikonu(const CH *ad) {
     return IC_APPIMAGE;
 }
 
+#ifdef TALA_LINUX
+#define TERM_TICK term_tick
+#else
+#define TERM_TICK NULL
+#endif
 static App APPS[APP_MAX] = {
     [APP_FINDER] = {u"Finder", IC_FINDER, 920, 560, 1, finder_open, finder_draw, finder_click, NULL, finder_key,
                     finder_wheel, NULL, finder_close, finder_menus, finder_command},
@@ -41,7 +46,7 @@ static App APPS[APP_MAX] = {
     [APP_ACTIVITY] = {u"Etkinlik Monitörü", IC_ACTIVITY, 720, 520, 0, activity_open, activity_draw, NULL, NULL, NULL,
                       NULL, activity_tick, NULL, NULL, NULL},
     [APP_TERMINAL] = {u"Terminal", IC_TERMINAL, 680, 440, 1, term_open, term_draw, NULL, NULL, term_key,
-                      term_wheel, NULL, NULL, term_menus, term_command},
+                      term_wheel, TERM_TICK, NULL, term_menus, term_command},
     [APP_SETTINGS] = {u"Sistem Ayarları", IC_SETTINGS, 860, 640, 0, settings_open, settings_draw, settings_click,
                       settings_drag, settings_key, settings_wheel, NULL, NULL, NULL, NULL},
     [APP_ABOUT] = {u"Bu Bilgisayar Hakkında", IC_COMPUTER, 300, 440, 0, about_open, about_draw, about_click, NULL,
@@ -125,7 +130,7 @@ static const struct { const CH *k; int *v; int lo, hi; } KEYS[] = {
     {u"mspot", &cfg.show_spot, 0, 1}, {u"mcc", &cfg.show_cc, 0, 1}, {u"minput", &cfg.show_input, 0, 1},
     {u"mdate", &cfg.show_date, 0, 1}, {u"sapps", &cfg.spot_apps, 0, 1}, {u"sfiles", &cfg.spot_files, 0, 1},
     {u"ssettings", &cfg.spot_settings, 0, 1}, {u"scalc", &cfg.spot_calc, 0, 1}, {u"shuffle", &cfg.shuffle, 0, 1440},
-    {u"lockdown", &cfg.lockdown, 0, 1}, {u"login", &cfg.login_mask, 0, 0xFFFFF}};
+    {u"lockdown", &cfg.lockdown, 0, 1}, {u"login", &cfg.login_mask, 0, 0xFFFFF}, {u"ses", &cfg.ses, 0, 100}};
 #define NKEYS ((int)(sizeof KEYS / sizeof KEYS[0]))
 static u64 save_at;
 static void ascii_of(char *out, const CH *in, int cap) {

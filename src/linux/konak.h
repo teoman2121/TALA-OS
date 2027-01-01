@@ -60,6 +60,10 @@ int k_saklama(void);                                /* 1: dosyalar diskte; 0: ge
 typedef struct { char ad[32], mac[20], ip[48]; int kablo, kablosuz; } KAg;
 int k_ag(KAg *out, int max);
 
+/* ---- cekirdekler ---- */
+int k_cekirdek_sayisi(void);                        /* ayni anda calisacak serit sayisi (en cok 6) */
+void k_paralel(void (*is)(int i), int n);           /* is(0..n-1); hepsi bitince doner */
+
 /* ---- ekran ---- */
 int k_mod(int i, int *w, int *h);                   /* 0: boyle bir mod yok */
 int k_mod_simdiki(void);
@@ -71,6 +75,7 @@ typedef struct { char ad[256]; int dizin; k64 boy; int zaman[6]; } KDosya;
 int k_dosya(const char *yol, KDosya *out);
 long long k_oku(const char *yol, void *buf, k64 cap);
 long long k_oku_son(const char *yol, void *buf, k64 cap); /* dosyanin sonu */
+long long k_oku_yer(const char *yol, void *buf, k64 cap, k64 yer);
 int k_kaydet(const char *yol, const void *veri, k64 n);
 int k_kopya(const char *a, const char *b);
 int k_tasi(const char *a, const char *b);
@@ -127,7 +132,7 @@ const unsigned *k_imlec(int *w, int *h, int *hx, int *hy, int *tur); /* NULL: TA
 void k_pano_yaz(const char *s);
 const char *k_pano_oku(void);
 void k_tema(int koyu, unsigned vurgu);
-int k_ses(int yuzde);              /* -1: oku; aygit yoksa -1 */
+int k_ses_karti(char *out, int cap); /* 0: ses aygiti yok */
 
 /* os.c'nin girisi */
 void tala_basla(void);

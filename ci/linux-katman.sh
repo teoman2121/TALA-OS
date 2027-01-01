@@ -10,7 +10,7 @@ k=$(mktemp -d)
 cp -R linux/katman/. "$k/"
 mkdir -p "$k/usr/bin" "$k/usr/local/bin" "$k/usr/share/tala" "$k/usr/lib/firefox-esr/defaults/pref" "$k/etc/firefox/policies" \
   "$k/etc/systemd/system/graphical.target.wants" "$k/etc/systemd/journald.conf.d" "$k/etc/sysctl.d" "$k/usr/share/icons"
-install -m755 "$yapim/tala" "$k/usr/lib/tala/tala"
+install -m755 "$yapim/tala" "$yapim/tala-bildirim" "$k/usr/lib/tala/"
 install -m755 "$yapim/tala-ac" "$yapim/tala-simge" linux/bin/* "$k/usr/bin/"
 ln -s ../../bin/tala-ac "$k/usr/local/bin/xdg-open"
 cp assets/ASSETS.BIN assets/FONTS.txt assets/OFL.txt "$k/usr/share/tala/"

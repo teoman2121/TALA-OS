@@ -893,7 +893,14 @@ static Rect lp_cell(int i) {
 static void launchpad_open(void) {
     if (lp_open && !lp_closing) return;
     /* macOS gibi: pencereler degil, koyulastirilmis bulanik duvar kagidi */
-    strong_blur(lp_bg, cfg.dark ? RGBA(0x000000, 100) : RGBA(0x14141E, 70));
+    static int lp_wall = -1, lp_dark, lp_w, lp_h; /* ayni duvar kagidinda yeniden hesaplanmaz */
+    if (lp_wall != cfg.wall || lp_dark != cfg.dark || lp_w != W || lp_h != H || wall_fade < 1) {
+        strong_blur(lp_bg, cfg.dark ? RGBA(0x000000, 100) : RGBA(0x14141E, 70));
+        lp_wall = wall_fade < 1 ? -1 : cfg.wall;
+        lp_dark = cfg.dark;
+        lp_w = W;
+        lp_h = H;
+    }
     lp_query[0] = 0;
     ed_init(&lp_ed, lp_query, 64, 0);
     lp_sel = 0;
@@ -909,8 +916,8 @@ static void launchpad_close(void) {
     lp_closing = 1;
     dirty_all();
 }
-static void draw_launchpad(void) {
-    if (!lp_open) return;
+static void lp_zemin(void *v) { /* bulanik zemin ve ikonlar */
+    (void)v;
     int a = (int)(255 * fclamp(lp_t, 0, 1));
     u32 ta = (u32)(a + (a >> 7));
     for (int y = G->y0; y < G->y1; y++) {
@@ -920,6 +927,24 @@ static void draw_launchpad(void) {
         else for (int x = G->x0; x < G->x1; x++) d[x] = lerp32(d[x], s[x], ta);
     }
     float scale = 1.0f + (1.0f - fclamp(lp_t, 0, 1)) * 0.14f;
+    for (int i = 0; i < lp_n; i++) {
+        Rect c = lp_cell(i);
+        int is = imin(112, c.h - 46);
+        float cx = W / 2 + (c.x + c.w / 2 - W / 2) * scale;
+        float cy = H / 2 + (c.y + is / 2 + 4 - H / 2) * scale;
+        float s = is * scale;
+        if (cy + s / 2 + 40 < G->y0 || cy - s / 2 - 14 > G->y1) continue;
+        if (i == lp_sel || i == lp_hover)
+            rrect((int)(cx - 72), (int)(cy - s / 2 - 12), 144, (int)s + 50, 22, RGBA(0xFFFFFF, (i == lp_hover ? 34 : 22) * a / 255));
+        icon_f(APPS[lp_list[i]].icon, cx - s / 2, cy - s / 2, s, a);
+        text_c(FT(F_M13), (int)cx + 1, (int)(cy + s / 2 + 9), APPS[lp_list[i]].name, RGBA(0x000000, 120 * a / 255));
+        text_c(FT(F_M13), (int)cx, (int)(cy + s / 2 + 8), APPS[lp_list[i]].name, RGBA(0xFFFFFF, a));
+    }
+}
+static void draw_launchpad(void) {
+    if (!lp_open) return;
+    int a = (int)(255 * fclamp(lp_t, 0, 1));
+    ciz_paralel(lp_zemin, NULL);
     /* arama alani */
     int sw = 260, sx = (W - sw) / 2, sy = 110;
     rrect(sx, sy, sw, 30, 8, RGBA(0xFFFFFF, 46 * a / 255));
@@ -934,18 +959,6 @@ static void draw_launchpad(void) {
     if (lp_query[0]) ed_draw(&lp_ed, sx + 30, sy + 7, sw - 40, 18, F_R13, RGBA(0xFFFFFF, a), 1);
     else text(FT(F_R13), sx + 30, sy + 7, u"Ara", RGBA(0xFFFFFF, 170 * a / 255));
     U = NULL;
-    for (int i = 0; i < lp_n; i++) {
-        Rect c = lp_cell(i);
-        int is = imin(112, c.h - 46);
-        float cx = W / 2 + (c.x + c.w / 2 - W / 2) * scale;
-        float cy = H / 2 + (c.y + is / 2 + 4 - H / 2) * scale;
-        float s = is * scale;
-        if (i == lp_sel || i == lp_hover)
-            rrect((int)(cx - 72), (int)(cy - s / 2 - 12), 144, (int)s + 50, 22, RGBA(0xFFFFFF, (i == lp_hover ? 34 : 22) * a / 255));
-        icon_f(APPS[lp_list[i]].icon, cx - s / 2, cy - s / 2, s, a);
-        text_c(FT(F_M13), (int)cx + 1, (int)(cy + s / 2 + 9), APPS[lp_list[i]].name, RGBA(0x000000, 120 * a / 255));
-        text_c(FT(F_M13), (int)cx, (int)(cy + s / 2 + 8), APPS[lp_list[i]].name, RGBA(0xFFFFFF, a));
-    }
     if (!lp_n) text_c(FT(F_S17), W / 2, 300, u"Sonuç bulunamadı", RGBA(0xFFFFFF, a));
 }
 static int lp_at(int x, int y) {
@@ -1404,14 +1417,21 @@ static void expand_for_blur(void) {
     }
 }
 
-static void compose_layers(void) {
-    if (saver_on) { draw_saver(); return; }
-    if (locked == 1 && lock_t >= 1) { draw_lock(); return; }
+static void zemin_ve_pencereler(void *v) {
+    (void)v;
     if (!tam_ekran()) {
         draw_wallpaper();
         draw_desktop();
     }
     compose_windows();
+}
+static void compose_layers(void) {
+    if (saver_on) { draw_saver(); return; }
+    if (locked == 1 && lock_t >= 1) { draw_lock(); return; }
+    ciz_paralel(zemin_ve_pencereler, NULL);
+#ifdef TALA_LINUX
+    linux_katmanlari();
+#endif
     if (mc_mode == 1 && mc_t > 0.5f) {
         for (int z = 0; z < nz; z++) {
             Win *w = &wins[zo[z]];

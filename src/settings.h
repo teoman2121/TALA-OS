@@ -42,7 +42,8 @@ enum { R_NOTE, R_TITLE, R_TOGGLE, R_VALUE, R_SEG, R_SLIDER, R_BUTTON, R_CHECK, R
 enum { CU_AVATAR, CU_APPEARANCE, CU_ACCENT, CU_WALLGRID, CU_DISPLAY, CU_STORAGE, CU_LOCKDOWN, CU_COMPUTER, CU_TALA };
 enum {
     B_NAME, B_COMPUTER, B_PASS_SET, B_PASS_REMOVE, B_EMPTY_TRASH, B_DELETE_SHOTS, B_BACKUP, B_RESTORE, B_ERASE,
-    B_FIRMWARE, B_RESTART, B_LOCK_MSG, B_TEST_NOTIF, B_LOCKDOWN_ON, B_LOCKDOWN_OFF, B_SAVER_NOW, B_ST_RESET, B_SHUTDOWN, B_DISK
+    B_FIRMWARE, B_RESTART, B_LOCK_MSG, B_TEST_NOTIF, B_LOCKDOWN_ON, B_LOCKDOWN_OFF, B_SAVER_NOW, B_ST_RESET, B_SHUTDOWN, B_SURUMLER, B_HESAP,
+    B_DISK /* ve sonraki numaralar: bos diskler */
 };
 typedef struct {
     u8 kind, off;
@@ -324,6 +325,7 @@ static void build_pane(SettingsSt *s) {
         r_note(u"Bu hesap yalnızca bu bilgisayarda bulunur. Bulut hesabı ve eşzamanlama yoktur.");
         r_title(u"TALA Hesabı");
         r_custom(CU_TALA);
+        DIS(r_button(u"Hesap sayfası", u"Tarayıcıda Giriş Yap", B_HESAP);)
         break;
     case P_WIFI:
         r_value(u"Wi-Fi", u"Donanım yok");
@@ -333,6 +335,28 @@ static void build_pane(SettingsSt *s) {
         r_value(u"Bluetooth", u"Donanım yok");
         r_note(u"Bluetooth sürücüsü yoktur. Klavye ve fare USB üzerinden çalışır.");
         break;
+#ifdef TALA_LINUX
+    case P_NET: {
+        KAg g[6];
+        int n = k_ag(g, 6), bagli = 0;
+        for (int i = 0; i < n; i++) {
+            CH ad[32], adr[48];
+            sfrom(ad, g[i].ad, 32);
+            sfrom(adr, g[i].ip[0] ? g[i].ip : g[i].mac, 48);
+            bagli |= g[i].ip[0] != 0;
+            fmt(v, 128, u"%s", g[i].ip[0] ? adr : g[i].kablo ? u"Adres bekleniyor…" : u"Kablo takılı değil");
+            Row *r = r_value(u"", v);
+            fmt(rbuf(r) + 64, 64, u"%s (%s)", g[i].kablosuz ? u"Wi-Fi" : u"Ethernet", ad);
+            r->label = rbuf(r) + 64;
+            sfrom(adr, g[i].mac, 48);
+            r_value(u"    Donanım adresi", adr);
+        }
+        if (!n) r_value(u"Ethernet", u"Bağdaştırıcı yok");
+        r_value(u"İnternet", bagli ? u"Bağlı" : u"Bağlı değil");
+        r_note(u"Ağ adresi otomatik alınır (DHCP). Sanal makinede ağ kartının takılı olması yeterlidir.");
+        break;
+    }
+#else
     case P_NET: {
         SNPMODE *m[4];
         int n = net_adapters(m, 4);
@@ -351,9 +375,10 @@ static void build_pane(SettingsSt *s) {
             r->label = rbuf(r) + 64;
         }
         r_value(u"İnternet", u"Desteklenmiyor");
-        r_note(u"Bağdaştırıcı bilgisi aygıt yazılımından okunur. TALA-OS'ta ağ yığını olmadığı için bağlantı kurulamaz.");
+        r_note(u"Bağdaştırıcı bilgisi aygıt yazılımından okunur. Hafif kipte ağ yığını yoktur; internet için Linux katmanıyla açın.");
         break;
     }
+#endif
     case P_BATTERY:
         r_value(u"Pil durumu", u"Okunamıyor");
         r_popup(u"Ekranı uyut", &cfg.sleep_after, O_SLEEP, V_SLEEP, 5);
@@ -392,7 +417,7 @@ static void build_pane(SettingsSt *s) {
         break;
     case P_SIRI:
         r_value(u"Sesli asistan", u"Yok");
-        r_note(u"Ağ bağlantısı ve mikrofon sürücüsü olmadığı için yapay zekâ özellikleri ve sesli asistan çalışamaz.");
+        r_note(u"TALA-OS'ta yapay zekâ özellikleri ve sesli asistan yoktur.");
         break;
     case P_CC:
         r_title(u"Menü Çubuğunda Göster");
@@ -466,9 +491,19 @@ static void build_pane(SettingsSt *s) {
         r_button(u"Bildirimleri dene", u"Deneme Bildirimi", B_TEST_NOTIF);
         break;
     case P_SOUND:
+#ifdef TALA_LINUX
+        char kart[64];
+        if (k_ses_karti(kart, 64)) {
+            sfrom(v, kart, 128);
+            r_value(u"Çıkış aygıtı", v);
+            r_slider(u"Ses düzeyi", &cfg.ses, 0, 100);
+            r_note(u"Tarayıcıdaki videolar ve Linux uygulamaları bu aygıttan duyulur.");
+            break;
+        }
+#endif
         r_value(u"Çıkış aygıtı", u"Yok");
         r_value(u"Giriş aygıtı", u"Yok");
-        r_note(u"Ses sürücüsü olmadığı için sistem sessizdir; uyarılar ekranda gösterilir.");
+        r_note(u"Ses aygıtı bulunamadı; uyarılar ekranda gösterilir.");
         break;
     case P_FOCUS:
         r_toggle(u"Rahatsız Etme", &cfg.dnd);
@@ -533,7 +568,7 @@ static void build_pane(SettingsSt *s) {
     case P_ACCOUNTS:
         r_value(u"E-posta, takvim ve kişiler", u"Desteklenmiyor");
         r_link(u"TALA Hesabı", P_ACCOUNT);
-        r_note(u"İnternet hesapları ağ bağlantısı gerektirir. TALA Hesabı'na web'den giriş yapılır.");
+        r_note(u"E-posta ve takvim hesaplarınızı tarayıcıda kullanabilirsiniz. TALA Hesabı'na web'den giriş yapılır.");
         break;
     case P_GAMECENTER:
         r_value(u"Oyun Merkezi", u"Desteklenmiyor");
@@ -579,15 +614,20 @@ static void build_pane(SettingsSt *s) {
         r_value(u"Mimari", ARCH_LONG);
         fmt(v, 128, u"%d × %d", W, H);
         r_value(u"Ekran", v);
+#ifdef TALA_LINUX
+        r_value(u"Çekirdek", ST->vendor);
+#else
         r_value(u"Aygıt yazılımı", ST->vendor);
+#endif
         r_value(u"Bilgisayar adı", cfg.computer);
         r_value(u"TALA-OS", TALA_VERSION);
         r_link(u"Depolama", P_STORAGE);
         break;
     case P_UPDATE:
         r_value(u"Yüklü sürüm", u"TALA-OS " TALA_VERSION);
-        r_value(u"Otomatik güncelleme", u"Kullanılamıyor");
-        r_note(u"Ağ desteği olmadığı için güncelleme denetlenemez. Yeni sürümler GitHub'daki sürüm sayfasında yayınlanır.");
+        r_value(u"Otomatik güncelleme", u"Yok");
+        r_note(u"Yeni sürümler GitHub'daki sürüm sayfasında yayınlanır. Uygulamalar Uygulama Mağazası'ndan güncellenir.");
+        DIS(r_button(u"Yeni sürümler", u"Sürüm Sayfasını Aç", B_SURUMLER);)
         break;
     case P_STORAGE: {
         r_custom(CU_STORAGE);
@@ -708,7 +748,13 @@ static int draw_custom(const Row *r, int y) {
                     if (m[j * q->w + i]) fill(gx_ + 14 + ((int)i + 4) * k, y + 14 + ((int)j + 4) * k, k, k, RGB(0x111113));
         }
         text(FT(F_S14), tx, y + 16, u"Şu anda bulut yok, yalnızca giriş var", T.text);
-        int n = wrap_text(FT(F_R11), u"Bu bilgisayar internete bağlanmadığı için buradan giriş yapılamaz. Karekodu telefonunuzla okutun veya adresi başka bir tarayıcıda açın. Notlarınız, dosyalarınız ve ayarlarınız bu bilgisayarda kalır.",
+        int n = wrap_text(FT(F_R11), 
+#ifdef TALA_LINUX
+                          u"Aşağıdaki düğme giriş sayfasını tarayıcıda açar; karekodu telefonunuzla da okutabilirsiniz. Notlarınız, dosyalarınız ve ayarlarınız bu bilgisayarda kalır."
+#else
+                          u"Hafif kipte internet olmadığı için buradan giriş yapılamaz. Karekodu telefonunuzla okutun veya adresi başka bir tarayıcıda açın. Notlarınız, dosyalarınız ve ayarlarınız bu bilgisayarda kalır."
+#endif
+                          ,
                           tw, tx, y + 40, 16, T.text2, 1, 0);
         CH adres[128] = u"Hesap adresi bu derlemeye eklenmemiş.";
         if (u) sfrom(adres, (const char *)(apack + u->off), 128);
@@ -1067,6 +1113,15 @@ static void settings_button(int id) {
         break;
     case B_SAVER_NOW: saver_start(); break;
     case B_ST_RESET: memset(st_sec, 0, sizeof st_sec); break;
+    case B_SURUMLER: tarayici_ac(u"https://github.com/teoman2121/TALA-OS/releases"); break;
+    case B_HESAP: {
+        const AEntry *u = asset("url");
+        CH adres[128];
+        if (!u) break;
+        sfrom(adres, (const char *)(apack + u->off), 128);
+        tarayici_ac(adres);
+        break;
+    }
     }
 }
 static void settings_click(Win *w, int act, int arg, int x, int y, int btn, int clicks) {

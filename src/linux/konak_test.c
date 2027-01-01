@@ -6,10 +6,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#include <unistd.h>
 
 int k_cocuk_bitti(int *no, int *kod);
 
 static k64 simdi = 1000000;
+static int olcum; /* -DTALA_BENCH ile derlenmis masaustu: gercek saat, sonuc tablosunun goruntusu */
 static int W = 1920, H = 1080;
 static unsigned *ekran;
 static FILE *betik;
@@ -47,7 +50,12 @@ int k_olay(KOlay *o) {
 const char *k_metin(void) { return son_metin; }
 
 /* ---- ekran ---- */
-k64 k_us(void) { return simdi; }
+k64 k_us(void) {
+    struct timespec t;
+    if (!olcum) return simdi;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (k64)t.tv_sec * 1000000 + (k64)t.tv_nsec / 1000;
+}
 int k_mod(int i, int *w, int *h) {
     if (i < 0 || i >= 4) return 0;
     *w = modlar[i][0]; *h = modlar[i][1];
@@ -99,6 +107,7 @@ static const struct { const char *ad; int scan, ch; } TUS[] = {
 static k64 devam; /* betik bu ana kadar bekler */
 static void adim(void) {
     char s[512], k[32];
+    if (olcum) return;
     while (simdi >= devam) {
         if (!fgets(s, sizeof s, betik)) { fflush(stdout); exit(0); }
         s[strcspn(s, "\n")] = 0;
@@ -106,6 +115,7 @@ static void adim(void) {
         if (sscanf(s, "%31s %n", k, &n) != 1 || k[0] == '#') continue;
         const char *p = s + n;
         if (!strcmp(k, "bekle")) devam = simdi + (k64)atoi(p) * 1000;
+        else if (!strcmp(k, "gercek")) { usleep((useconds_t)atoi(p) * 1000); devam = simdi + 20000; } /* alt surecler icin gercek bekleme */
         else if (!strcmp(k, "cek")) cek(p);
         else if (!strcmp(k, "fare")) { sscanf(p, "%d %d", &a, &b); fare(a, b); devam = simdi + 30000; }
         else if (!strcmp(k, "bas")) { dugme(*p ? atoi(p) : 1, 1); devam = simdi + 30000; }
@@ -179,7 +189,10 @@ static void ilerle(k64 us) {
     while (k_cocuk_bitti(&no, &kod)) ekle(KO_BITTI, no)->a = kod;
     adim();
 }
-void k_bekle(unsigned us) { simdi += us; }
+void k_bekle(unsigned us) {
+    if (olcum && us >= 1000000) { cek("olcum"); exit(0); }
+    simdi += us;
+}
 void k_uyu(unsigned us) { ilerle(us); }
 void k_kare_bekle(k64 t0) { (void)t0; ilerle(16667); }
 void k_guc(int ne) { printf("GUC %d\n", ne); exit(0); }
@@ -241,7 +254,6 @@ static char pano[4096];
 void k_pano_yaz(const char *s) { snprintf(pano, sizeof pano, "%s", s); }
 const char *k_pano_oku(void) { return pano; }
 void k_tema(int koyu, unsigned v) { printf("tema %d %06x\n", koyu, v & 0xFFFFFF); }
-int k_ses(int y) { static int v = 60; if (y >= 0) v = y; return v; }
 
 int main(int n, char **a) {
     if (n < 3 || !(betik = fopen(a[1], "r"))) { fprintf(stderr, "kullanim: tala-test betik cikti\n"); return 2; }
@@ -249,6 +261,7 @@ int main(int n, char **a) {
     for (int i = 0; n > 4 && i < 4; i++)
         if (modlar[i][0] == atoi(a[3])) { mod = i; W = modlar[i][0]; H = modlar[i][1]; }
     ekran = calloc(2560 * 1600, 4);
+    olcum = getenv("TALA_OLCUM") != NULL;
     tala_basla();
     return 0;
 }

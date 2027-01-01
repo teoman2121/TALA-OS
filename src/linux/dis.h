@@ -650,12 +650,15 @@ static void konak_olaylari(void) {
         case KO_IMLEC: cur_shown = -1; break;
         case KO_AC: if (!locked) disari_ac(k_metin()); break;
         case KO_BILDIRIM: {
-            CH t[200];
-            u8_ch(t, k_metin(), 200);
-            CH *g = t;
+            CH t[400], *g = t, *u; /* baslik, govde, uygulama: satir satir */
+            u8_ch(t, k_metin(), 400);
             while (*g && *g != u'\n') g++;
             if (*g) *g++ = 0;
-            notify(IC_BROWSER, t, g);
+            for (u = g; *u && *u != u'\n';) u++;
+            if (*u) *u++ = 0;
+            int ic = scontains(u, u"firefox") || !*u ? IC_BROWSER : IC_APPIMAGE;
+            for (int i = APP_COUNT; i < napp; i++) if (APPS[i].name && *u && !sicmp(APPS[i].name, u)) ic = APPS[i].icon;
+            notify(ic, t, g);
             break;
         }
         case KO_PANO:
@@ -733,6 +736,21 @@ static void dis_esitle(u64 t) {
         if (z != son_klasor) { son_klasor = z; fs_gen++; redraw_app(APP_FINDER); redraw_app(APP_PHOTOS); }
     }
     mg_yokla(t);
+    static int son_ses = -1;
+    static u64 ses_t;
+    if (cfg.ses != son_ses && !locked && t - ses_t > 120000 && !k_calisiyor(NO_ARAC + 1)) {
+        static char y[8];
+        int v = cfg.ses, k = 0;
+        const char *a[] = {"wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", y, NULL};
+        son_ses = v;
+        ses_t = t;
+        if (v >= 100) y[k++] = '1';
+        if (v >= 10) y[k++] = (char)('0' + v / 10 % 10);
+        y[k++] = (char)('0' + v % 10);
+        y[k++] = '%';
+        y[k] = 0;
+        k_baslat(NO_ARAC + 1, a);
+    }
     static int disk_bakildi;
     if (!locked && !disk_bakildi) { disk_bakildi = 1; disk_bak(); } /* oturum acilinca bir kez */
     static u32 uyg_gen;

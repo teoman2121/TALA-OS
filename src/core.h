@@ -206,7 +206,7 @@ static int dis_ustte;      /* imlec su an bir Linux penceresinde: bicimini uygul
 #endif
 static int usb_line(int i, CH *out, int cap);
 
-#define TALA_VERSION_ u"2.2"
+#define TALA_VERSION_ u"3.0"
 
 /* ---- tarih ve saat ---- */
 static TIME now_t;

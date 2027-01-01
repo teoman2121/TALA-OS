@@ -11,6 +11,12 @@ typedef struct {
     CH hist[32][TC];
     int hn, hpos;
     CH cwd[256];
+#ifdef TALA_LINUX
+    int kosan;          /* Linux komutu calisiyor */
+    u64 okunan;
+    u8 kalan[1600];     /* satir sonu gelmemis cikti */
+    int nkalan;
+#endif
 } Term;
 
 static void tput(Term *t, const CH *s) {
@@ -81,6 +87,65 @@ static int term_split(CH *s, CH **av, int max) {
     return n;
 }
 static u64 boot_us;
+#ifdef TALA_LINUX
+/* Komut kabukta calisir, ciktisi dosyaya yazilir; term_tick geldikce ekrana ekler */
+enum { NO_TERM = 4000 };
+static const char *term_dosya(Win *w) {
+    CH y[64];
+    fmt(y, 64, u"\\TALA\\Onbellek\\terminal%d.txt", win_index(w));
+    return fs_yol(y);
+}
+static void term_linux(Term *t, Win *w, const CH *komut) {
+    static char d[1100], f[1100], k[800];
+    scopy8(d, fs_yol(t->cwd), 1100);
+    scopy8(f, term_dosya(w), 1100);
+    k[utf16to8(komut, slen(komut), (u8 *)k, 790)] = 0;
+    const char *a[] = {"sh", "-c", "cd \"$1\" && exec stdbuf -oL -eL sh -c \"$2\" > \"$3\" 2>&1 < /dev/null", "tsh", d, k, f, NULL};
+    k_kaydet(f, "", 0);
+    t->okunan = 0;
+    t->nkalan = 0;
+    t->kosan = k_baslat(NO_TERM + win_index(w), a);
+}
+static void term_satir(Term *t, const u8 *s, int n) { /* renk kodlari ve satir basina donusler atilir */
+    u8 o[1600];
+    CH c[1600];
+    int k = 0;
+    for (int i = 0; i < n && k < 1590; i++) {
+        if (s[i] == 27 && i + 1 < n && s[i + 1] == '[') { for (i += 2; i < n && !(s[i] >= 0x40 && s[i] <= 0x7E);) i++; }
+        else if (s[i] == '\r') k = i + 1 < n ? 0 : k;
+        else if (s[i] == '\t') do o[k++] = ' '; while (k % 8 && k < 1590);
+        else if (s[i] >= 32) o[k++] = s[i];
+    }
+    utf8to16(o, k, c, 1600);
+    for (int i = 0, m = slen(c); i == 0 || i < m; i += TC - 1) { /* uzun satirlar bolunur */
+        CH p[TC];
+        scpy(p, c + i, TC);
+        tput(t, p);
+    }
+}
+static void term_tick(Win *w, u64 now) {
+    Term *t = w->st;
+    static u8 b[8192];
+    (void)now;
+    if (!t->kosan) return;
+    int bitti = !k_calisiyor(NO_TERM + win_index(w));
+    for (int tur = 0; tur < 8; tur++) {
+        int n = (int)k_oku_yer(term_dosya(w), b, sizeof b, t->okunan);
+        if (n <= 0) break;
+        t->okunan += (u64)n;
+        for (int i = 0; i < n; i++) {
+            if (b[i] == '\n' || t->nkalan == (int)sizeof t->kalan) { term_satir(t, t->kalan, t->nkalan); t->nkalan = 0; }
+            if (b[i] != '\n') t->kalan[t->nkalan++] = b[i];
+        }
+        w->redraw = 1;
+    }
+    if (bitti) {
+        if (t->nkalan) term_satir(t, t->kalan, t->nkalan);
+        t->kosan = 0;
+        w->redraw = 1;
+    }
+}
+#endif
 static void term_run(Term *t, Win *w) {
     CH line[TC + 80], p[80];
     term_prompt(t, p, 80);
@@ -103,11 +168,16 @@ static void term_run(Term *t, Win *w) {
     scpy(c, av[0], 32);
     for (int i = 0; c[i]; i++) c[i] = fold(c[i]); /* sysınfo = sysinfo */
     CH full[256], full2[256], s[TC];
+#ifdef TALA_LINUX
+    for (const CH *q = raw; *q; q++) /* boru, zincir, degisken, joker: kabuk isi */
+        if (*q == u'|' || *q == u'&' || *q == u';' || *q == u'`' || *q == u'$' || *q == u'<' || *q == u'*') { term_linux(t, w, raw); return; }
+#endif
     if (seq(c, u"help") || seq(c, u"yardim")) {
         tput(t, u"ls [-l]   cd <klasör>   pwd   cat <dosya>   echo <metin> [> dosya]");
         tput(t, u"mkdir   touch   cp   mv   rm [-r]   df   lsusb   date   cal   uptime");
         tput(t, u"whoami   uname [-a]   sysinfo   open <dosya|uygulama>   history");
         tput(t, u"clear   screenshot   exit   reboot   shutdown");
+        DIS(tput(t, u"Diğer komutlar Linux'ta çalışır: ping -c 3, curl, ps, free… (Ctrl+C durdurur)");)
     } else if (seq(c, u"ls")) {
         int lng = 0, ai = 1;
         int all = 0;
@@ -225,7 +295,14 @@ static void term_run(Term *t, Win *w) {
         fmt(s, TC, u"çalışma süresi: %u dakika %u saniye, pencere: %d", sec / 60, sec % 60, nz);
         tput(t, s);
     } else if (seq(c, u"whoami")) { user_slug(s, TC); tput(t, s); }
+#ifdef TALA_LINUX
+    else if (seq(c, u"uname")) {
+        if (ac > 1) fmt(s, TC, u"TALA-OS TALA %s %s %s", TALA_VERSION_, ST->vendor, ARCH_NAME);
+        tput(t, ac > 1 ? s : u"TALA-OS");
+    }
+#else
     else if (seq(c, u"uname")) tput(t, ac > 1 ? u"TALA-OS TALA " TALA_VERSION_ u" UEFI " ARCH_NAME : u"TALA-OS");
+#endif
     else if (seq(c, u"sysinfo") || seq(c, u"neofetch")) {
         u64 total, freeb;
         fs_space(&total, &freeb);
@@ -267,8 +344,13 @@ static void term_run(Term *t, Win *w) {
     else if (seq(c, u"exit")) win_close(w);
     else if (seq(c, u"reboot") || seq(c, u"yeniden")) do_command(C_RESTART);
     else if (seq(c, u"shutdown") || seq(c, u"kapat")) do_command(C_SHUTDOWN);
+#ifdef TALA_LINUX
+    else if (seq(c, u"gunluk")) term_linux(t, w, u"tail -n 60 ~/TALA/Onbellek/gunluk.txt");
+    else term_linux(t, w, raw);
+#else
     else if (seq(c, u"ping") || seq(c, u"curl") || seq(c, u"ssh")) tput(t, u"Ağ desteği yok.");
     else { fmt(s, TC, u"tsh: komut bulunamadı: %s", c); tput(t, s); }
+#endif
 }
 static void term_open(Win *w, const CH *arg) {
     (void)arg;
@@ -297,6 +379,7 @@ static void term_draw(Win *w, int wd, int h) {
     int first = imax(total - rows - t->scroll, 0);
     int y = 36;
     for (int i = first; i < t->n && y + lh <= h - 4; i++, y += lh) text_fit(f, 10, y, wd - 20, t->line[i], T.text);
+    DIS(if (t->kosan) return;) /* komut surerken istem gosterilmez */
     if (y + lh <= h - 2) {
         int x = text(f, 10, y, pr, T.text);
         ed_draw(&t->ed, x, y, wd - x - 10, lh, F_MONO, T.text, win_active() == w);
@@ -307,6 +390,7 @@ static int term_key(Win *w, const Key *k) {
     if (k->cmd && fold(k->raw) == u'k') { t->n = 0; w->redraw = 1; return 1; }
     if (k->cmd && fold(k->raw) == u'n') { open_app(APP_TERMINAL, NULL); return 1; }
     if (k->ctrl && fold(k->raw) == u'l') { t->n = 0; w->redraw = 1; return 1; }
+    DIS(if (t->kosan) { if (k->cmd && fold(k->raw) == u'c') { k_bitir(NO_TERM + win_index(w)); tput(t, u"^C"); } return 1; })
     if (k->scan == 1 || k->scan == 2) {
         if (k->scan == 1 && t->hpos > 0) t->hpos--;
         else if (k->scan == 2 && t->hpos < t->hn) t->hpos++;

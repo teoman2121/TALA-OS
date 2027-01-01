@@ -10,6 +10,7 @@ Kullanim: dene.py <mimari> <dosya.iso> <goruntu klasoru> [secenekler]
   --olc      -DTALA_BENCH ile derlenmis surum: sonuc tablosunu bekler ve goruntusunu alir
   --linux=A.AppImage,B.AppImage
              Linux katmanli ISO: tarayici yerel bir sayfayi acar, AppImage'lari indirir, ikisi de calistirilir
+  --disk     Linux katmanli ISO, bos bir diskle: dosyalar diske alinir, yeniden baslatinca yerinde olmali
 
 Sira: kilit ekrani gelir -> Enter ile oturum acilir -> Sistem Ayarlari'ndan cozunurluk degistirilir ->
 Spotlight'tan Terminal acilir, `sysinfo` calisir -> fareyle menu acilir -> Terminal'e `shutdown` yazilip onaylanir.
@@ -26,9 +27,9 @@ import time
 
 arch, iso, outdir = sys.argv[1], os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3])
 SEC = sys.argv[4:]
-USB, PS2, VIRTIO, KISA, OLC = ("--" + s in SEC for s in ("usb", "ps2", "virtio", "kisa", "olc"))
+USB, PS2, VIRTIO, KISA, OLC, DISK = ("--" + s in SEC for s in ("usb", "ps2", "virtio", "kisa", "olc", "disk"))
 VBOX = next((s.split("=")[1] for s in SEC if s.startswith("--vbox=")), None)
-LINUX = next(([y for y in s.split("=")[1].split(",") if y] for s in SEC if s.startswith("--linux=")), None)
+LINUX = next(([y for y in s.split("=")[1].split(",") if y] for s in SEC if s.startswith("--linux=")), [] if DISK else None)
 ad = arch + "".join("-" + s.lstrip("-").replace("=", "-") for s in SEC if s != "--kisa" and not s.startswith("--linux")) + ("-linux" if LINUX is not None else "")
 os.makedirs(outdir, exist_ok=True)
 tmp = tempfile.mkdtemp()
@@ -102,7 +103,7 @@ class Qemu:
             sys.exit("bilinmeyen mimari")
         self.gunluk = f"{outdir}/{ad}-qemu.txt"
         ag = ["-nic", "user,model=virtio-net-pci", "-smp", "4"] if LINUX is not None else ["-nic", "none"]
-        q += ["-m", "1024" if LINUX is None else "3072", "-display", "none", "-no-reboot", *ag, "-serial", f"file:{seri}",
+        q += ["-m", "1024" if LINUX is None else "3072", "-display", "none", *([] if DISK else ["-no-reboot"]), *ag, "-serial", f"file:{seri}",
               "-qmp", f"unix:{tmp}/qmp,server=on,wait=off"]
         if VIRTIO:
             q += (["-vga", "none"] if x86 else []) + ["-device", "virtio-gpu-pci,xres=1920,yres=1080"]
@@ -115,6 +116,11 @@ class Qemu:
         else:
             q += ["-drive", f"if=none,id=ortam,format=raw,readonly=on,file={iso}",
                   "-device", "virtio-scsi-pci", "-device", "scsi-cd,drive=ortam"]
+        if DISK:
+            self.disk = f"{tmp}/bos.img"
+            with open(self.disk, "wb") as f:
+                f.truncate(8 << 30)
+            q += ["-drive", f"if=none,id=bos,format=raw,file={self.disk}", "-device", "virtio-blk-pci,drive=bos"]
         yaz("hizlandirma:", hiz if x86 else "yok (ceviri)")
         self.p = subprocess.Popen(q, stderr=subprocess.STDOUT, stdout=open(self.gunluk, "w"))
         self.olaylar = []
@@ -409,7 +415,11 @@ class Sunucu:
 <body style="font:22px sans-serif;margin:60px"><h1>Tarayıcı çalışıyor</h1><p>Türkçe: ĞÜŞİÖÇ ğüşıöç · 日本語 · emoji 🙂</p>
 <p id=js>JavaScript kapalı</p><canvas id=c width=600 height=200></canvas>
 <script>js.textContent='JavaScript çalışıyor: '+navigator.userAgent;let x=c.getContext('2d');for(let i=0;i<60;i++){x.fillStyle=`hsl(${i*6} 80% 60%)`;
-x.fillRect(i*10,100-80*Math.sin(i/6),9,100)};fetch('/js-tamam')</script>"""
+x.fillRect(i*10,100-80*Math.sin(i/6),9,100)};fetch('/js-tamam')
+// kaydirma olcumu: 3 saniye boyunca sayfayi kaydirir, kare sayisini bildirir
+let d='';for(let i=0;i<120;i++)d+=`<div style="display:flex;gap:12px;margin:14px 0"><div style="width:120px;height:80px;border-radius:12px;background:linear-gradient(${i*7}deg,#48f,#f84)"></div><p>Satır ${i}: kaydırma akıcılığı ölçülüyor, lorem ipsum dolor sit amet, consectetur adipiscing elit.</p></div>`;
+js.parentNode.insertAdjacentHTML('beforeend',d);
+setTimeout(()=>{let n=0,t0=performance.now(),e=0,s=t0;(function f(t){n++;e=Math.max(e,t-s);s=t;scrollTo(0,(t-t0)*1.2);if(t-t0<3000)requestAnimationFrame(f);else{scrollTo(0,0);fetch(`/kaydirma-${(n*1000/(t-t0)).toFixed(1)}-kare-sn-en-uzun-${e.toFixed(0)}-ms`)}})(t0)},1500)</script>"""
 
     def __init__(self, dosyalar):
         import http.server
@@ -468,8 +478,13 @@ def linux_akisi():
     kaydet("4-tarayici")
     adrese_git("10.0.2.2:8000/")
     sunucu.bekle("js-tamam", 40)
-    time.sleep(1.5 * m.yavas)
     kaydet("5-sayfa")
+    for _ in range(40 * m.yavas):
+        olcum = next((x for x in sunucu.istekler if x.startswith("kaydirma-")), None)
+        if olcum:
+            yaz("tarayici", olcum)
+            break
+        time.sleep(0.5)
     for i, dosya in enumerate(adlar):
         if i:
             spotlight("tarayici")
@@ -488,11 +503,55 @@ def linux_akisi():
     spotlight("magaza")
     time.sleep(7 * m.yavas)
     kaydet("9-magaza")
+    time.sleep(6 * m.yavas)
+    kaydet("10-magaza-ikonlar")
     m.tus("f4")
     time.sleep(1.5 * m.yavas)
-    kaydet("10-launchpad")
+    kaydet("11-launchpad")
     m.tus("esc")
     time.sleep(1 * m.yavas)
+    for _ in range(4 + len(LINUX)):  # hepsinden cik: sonraki adimlar pencere yerlerine bagli
+        m.tus("meta_l", "q")
+        time.sleep(0.9 * m.yavas)
+    kaydet("12-bos")
+    spotlight("terminal")
+
+
+def disk_akisi():
+    """oturum acilinca bos disk onerisi gelir; kabul edilir, makine yeniden baslar, klasor yerinde olmali"""
+    masa = m.goruntu()
+    oneri = bekle("bos disk onerisi", lambda g: fark(masa, g) > 0.03, 20)
+    kaydet("3-oneri")
+    m.tus("esc")  # once bir klasor olustur, sonra Ayarlar'dan kabul et
+    time.sleep(1 * m.yavas)
+    spotlight("terminal")
+    yazi("mkdir kalici")
+    m.tus("ret")
+    time.sleep(0.6 * m.yavas)
+    spotlight("depolama")
+    time.sleep(1.5 * m.yavas)
+    kaydet("4-depolama")
+    w, h = oneri[:2]
+    once = m.goruntu()
+    tikla(int(w / 2 + 352), int(h / 2 - 22))  # "Bu Diski Kullan…"
+    bekle("disk onayi", lambda g: fark(once, g) > 0.02, 20)
+    kaydet("5-onay")
+    m.tus("ret")
+    time.sleep(1.5 * m.yavas)
+    once = m.goruntu()
+    bekle("disk hazir", lambda g: fark(once, g) > 0.02, 60)
+    kaydet("6-hazir")
+    m.tus("ret")  # yeniden baslat
+    time.sleep(6 * m.yavas)
+    kilit2 = bekle("yeniden acilis", lambda g: g[0] >= 1024 and len(set(ornek(g))) > 400, 150)
+    m.tus("ret")
+    bekle("masaustu", lambda g: fark(kilit2, g) > 0.02, 40)
+    time.sleep(3 * m.yavas)
+    spotlight("terminal")
+    yazi("ls kalici", trq=True)
+    m.tus("ret")
+    time.sleep(1 * m.yavas)
+    kaydet("7-kalici")
 
 
 # ---------------------------------------------------------------- deneme
@@ -513,6 +572,18 @@ try:
     bekle("masaustu", lambda g: fark(kilit, g) > 0.02, 40)
     kaydet("2-masaustu")
     fareli = not VBOX or m.fare
+    if DISK:
+        disk_akisi()
+        m.bitir()
+        cikti = subprocess.run(["sfdisk", "-l", m.disk], capture_output=True, text=True).stdout
+        bas = int(next(s.split()[1] for s in cikti.splitlines() if s.startswith(m.disk)))
+        agac = subprocess.run(["debugfs", "-R", "ls -p /ev", f"{m.disk}?offset={bas * 512}"], capture_output=True, text=True)
+        print(cikti, agac.stdout, agac.stderr)
+        if "/kalici/" not in agac.stdout:
+            raise RuntimeError("klasor diske yazilmamis")
+        yaz("klasor diskte kalici")
+        yaz("GECTI")
+        raise SystemExit(0)
 
     spotlight("terminal")
     yazi("sysinfo")

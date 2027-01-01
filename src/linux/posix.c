@@ -9,7 +9,11 @@
 #include <net/if.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
+#include <pthread.h>
+#include <sched.h>
 #include <signal.h>
+#include <stdatomic.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -76,6 +80,13 @@ long long k_oku_son(const char *yol, void *buf, k64 cap) {
     if (f < 0) return -1;
     off_t n = lseek(f, 0, SEEK_END);
     ssize_t r = pread(f, buf, (size_t)cap, n > (off_t)cap ? n - (off_t)cap : 0);
+    close(f);
+    return r;
+}
+long long k_oku_yer(const char *yol, void *buf, k64 cap, k64 yer) {
+    int f = open(yol, O_RDONLY | O_CLOEXEC);
+    if (f < 0) return -1;
+    ssize_t r = pread(f, buf, (size_t)cap, (off_t)yer);
     close(f);
     return r;
 }
@@ -276,6 +287,17 @@ int k_usb(int i, char *out, int cap) {
     if (d) closedir(d);
     return ok;
 }
+int k_ses_karti(char *out, int cap) { /* " 0 [PCH            ]: HDA-Intel - HDA Intel PCH" */
+    FILE *f = fopen("/proc/asound/cards", "re");
+    char s[256];
+    int ok = 0;
+    if (f && fgets(s, sizeof s, f)) {
+        char *p = strstr(s, " - ");
+        if (p) { p[strcspn(p, "\n")] = 0; snprintf(out, (size_t)cap, "%s", p + 3); ok = 1; }
+    }
+    if (f) fclose(f);
+    return ok;
+}
 int k_saklama(void) {
     char s[16];
     return !satir_oku("/run/tala/saklama", s, 16) || !strcmp(s, "disk");
@@ -306,6 +328,61 @@ int k_ag(KAg *out, int max) {
     }
     freeifaddrs(l);
     return n;
+}
+
+/* ================= cekirdekler ================= */
+static struct { pthread_mutex_t m; pthread_cond_t basla; void (*is)(int); atomic_int kalan; atomic_uint tur; int n, kurulu; } havuz = {
+    .m = PTHREAD_MUTEX_INITIALIZER, .basla = PTHREAD_COND_INITIALIZER};
+int k_cekirdek_sayisi(void) {
+    static int n;
+    if (!n) {
+        const char *e = getenv("TALA_CEKIRDEK");
+        long c = e ? atol(e) : sysconf(_SC_NPROCESSORS_ONLN);
+        n = c < 1 ? 1 : c > 6 ? 6 : (int)c;
+    }
+    return n;
+}
+static void *isci(void *v) {
+    int ben = (int)(intptr_t)v;
+    unsigned gorulen = 0;
+    for (;;) {
+        /* kisa sure donerek bekler (art arda kareler), sonra uyur */
+        for (int i = 0; i < 2000 && atomic_load_explicit(&havuz.tur, memory_order_acquire) == gorulen; i++) __asm__ volatile("" : : : "memory");
+        if (atomic_load_explicit(&havuz.tur, memory_order_acquire) == gorulen) {
+            pthread_mutex_lock(&havuz.m);
+            while (atomic_load(&havuz.tur) == gorulen) pthread_cond_wait(&havuz.basla, &havuz.m);
+            pthread_mutex_unlock(&havuz.m);
+        }
+        gorulen = atomic_load(&havuz.tur);
+        if (ben < havuz.n) havuz.is(ben);
+        atomic_fetch_sub_explicit(&havuz.kalan, 1, memory_order_release);
+    }
+    return NULL;
+}
+void k_paralel(void (*is)(int), int n) {
+    if (!havuz.kurulu) {
+        sigset_t hepsi, eski;
+        sigfillset(&hepsi);
+        pthread_sigmask(SIG_SETMASK, &hepsi, &eski); /* sinyaller ana dongude kalsin */
+        for (int i = 1; i < k_cekirdek_sayisi(); i++) {
+            pthread_t t;
+            if (pthread_create(&t, NULL, isci, (void *)(intptr_t)i)) break;
+            pthread_detach(t);
+            havuz.kurulu = i;
+        }
+        pthread_sigmask(SIG_SETMASK, &eski, NULL);
+        if (!havuz.kurulu) havuz.kurulu = -1;
+    }
+    if (havuz.kurulu < n - 1) { for (int i = 0; i < n; i++) is(i); return; }
+    havuz.is = is;
+    havuz.n = n;
+    atomic_store(&havuz.kalan, havuz.kurulu);
+    pthread_mutex_lock(&havuz.m);
+    atomic_fetch_add(&havuz.tur, 1);
+    pthread_cond_broadcast(&havuz.basla);
+    pthread_mutex_unlock(&havuz.m);
+    is(0);
+    while (atomic_load_explicit(&havuz.kalan, memory_order_acquire) > 0) sched_yield();
 }
 
 /* ================= surecler ================= */

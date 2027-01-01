@@ -5,7 +5,13 @@ typedef struct { int x, y, w, h; } Rect;
 #define RGB(x) (0xFF000000u | (x))
 #define RGBA(x, a) (((u32)(a) << 24) | (x))
 
-static Surf *G; /* gecerli hedef */
+/* Linux'ta buyuk alanlar yatay seritlere bolunup cekirdeklere dagitilir: hedef ve gecici tamponlar is parcacigina ozel */
+#ifdef TALA_LINUX
+#define ISP __thread
+#else
+#define ISP
+#endif
+static ISP Surf *G; /* gecerli hedef */
 
 static Surf surf(u32 *px, int w, int h) { return (Surf){px, w, h, w, 0, 0, w, h}; }
 static void clip_reset(Surf *s) { s->x0 = 0; s->y0 = 0; s->x1 = s->w; s->y1 = s->h; }
@@ -259,8 +265,8 @@ static inline void shadow_span(u32 *p, int i, int end, float cx, float ex, float
 /* yumusak pencere golgesi (hedef opak olmali) */
 static void shadow(Rect r, int rad, int blur, int dy, int alpha) {
     if (alpha <= 0) return;
-    static u8 lut[256];
-    static int lut_blur = -1;
+    static ISP u8 lut[256];
+    static ISP int lut_blur = -1;
     if (lut_blur != blur) {
         lut_blur = blur;
         for (int d = -blur; d <= blur && d + blur < 256; d++) {
@@ -393,6 +399,35 @@ static void backdrop_n(const Surf *src, Rect q, int rad, u32 tint, int alpha, in
 static void backdrop(const Surf *src, Rect q, int rad, u32 tint, int alpha) {
     backdrop_n(src, q, rad, tint, alpha, 2);
 }
+
+/* f'yi G'nin kirpma alaninda calistirir; Linux'ta alan buyukse seritler halinde, ayni anda.
+   f yalnizca G'ye yazmali ve her pikseli otekilerden bagimsiz hesaplamali (bulaniklastirma bu yuzden disarida) */
+typedef void (*CizFn)(void *);
+#ifdef TALA_LINUX
+static struct { CizFn f; void *v; Surf s; int n; } serit;
+static void serit_is(int i) {
+    Surf s = serit.s;
+    int h = s.y1 - s.y0;
+    s.y1 = serit.s.y0 + h * (i + 1) / serit.n;
+    s.y0 = serit.s.y0 + h * i / serit.n;
+    Surf *old = G;
+    G = &s;
+    serit.f(serit.v);
+    G = old;
+}
+static void ciz_paralel(CizFn f, void *v) {
+    int n = k_cekirdek_sayisi();
+    i64 alan = (i64)(G->x1 - G->x0) * (G->y1 - G->y0);
+    if (n < 2 || alan < 150000) { f(v); return; }
+    serit.f = f;
+    serit.v = v;
+    serit.s = *G;
+    serit.n = n;
+    k_paralel(serit_is, n);
+}
+#else
+static void ciz_paralel(CizFn f, void *v) { f(v); }
+#endif
 
 /* ---- yazi ---- */
 typedef struct { u16 cp, adv; i16 xoff, yoff; u16 w, h; u32 off; } Glyph;

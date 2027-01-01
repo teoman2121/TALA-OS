@@ -1385,7 +1385,6 @@ void k_tema(int koyu, unsigned vurgu) {
     snprintf(r, sizeof r, "%06x", vurgu & 0xFFFFFF);
     k_baslat(2000, a);
 }
-int k_ses(int y) { (void)y; return -1; }
 
 OLAY(cikis_gitti) { (void)l; (void)v; BIRAK(cikis_kare); BIRAK(cikis_yok); cikis = NULL; kare_yolda = false; }
 OLAY(cikis_geldi) {

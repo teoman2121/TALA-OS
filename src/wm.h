@@ -485,12 +485,6 @@ static void compose_windows(void) {
                 composite_scaled(w, m.x, m.y, m.w, m.h, 255, focused);
                 if (mc_hover == zo[k] && mc_mode == 1) rline(m.x - 4, m.y - 4, m.w + 8, m.h + 8, 12, 4, T.accent);
             } else composite_win(w, focused);
-#ifdef TALA_LINUX
-            if (w->dis && !mc_mode) { /* uygulamanin acilir menuleri */
-                int kirp[4] = {G->x0, G->y0, G->x1 - G->x0, G->y1 - G->y0};
-                k_katman_ciz(w->dis, G->px, G->pitch, kirp, w->f.x, w->f.y + (w->tam ? 0 : w->icerik_y));
-            }
-#endif
             continue;
         }
         float t = w->t;
@@ -506,11 +500,20 @@ static void compose_windows(void) {
             composite_scaled(w, x, y, ww, hh, alpha, 1);
         }
     }
-#ifdef TALA_LINUX
-    int kirp[4] = {G->x0, G->y0, G->x1 - G->x0, G->y1 - G->y0};
-    if (!mc_mode) k_katman_ciz(0, G->px, G->pitch, kirp, 0, 0);
-#endif
 }
+#ifdef TALA_LINUX
+/* uygulamalarin acilir menuleri: pencerelerin ustunde, kendi cizicisiyle (tek is parcacigi) */
+static void linux_katmanlari(void) {
+    int kirp[4] = {G->x0, G->y0, G->x1 - G->x0, G->y1 - G->y0};
+    if (mc_mode) return;
+    for (int k = 0; k < nz; k++) {
+        Win *w = &wins[zo[k]];
+        if (w->used && w->dis && !w->minimized && w->anim == AN_NONE)
+            k_katman_ciz(w->dis, G->px, G->pitch, kirp, w->f.x, w->f.y + (w->tam ? 0 : w->icerik_y));
+    }
+    k_katman_ciz(0, G->px, G->pitch, kirp, 0, 0);
+}
+#endif
 
 static Rect anim_bounds(const Win *w) {
     Rect r = rgrow(w->f, 60);
