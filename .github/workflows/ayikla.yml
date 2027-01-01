@@ -14,7 +14,11 @@ jobs:
     steps:
       - run: |
           printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
-          pacman -Syw --noconfirm --cachedir /tmp/c steam linux-firmware-nvidia linux-firmware-amdgpu wine-gecko > /dev/null 2>&1 || pacman -Syuw --noconfirm --cachedir /tmp/c steam > /dev/null 2>&1
-          cd /tmp/c; ls | head -40
-          p=$(ls steam-1*.zst | head -1); tar -tf $p | grep -iE 'licen|agreement|copyright'
-          for f in $(tar -tf $p | grep -iE 'licen|agreement|copyright' | grep -v '/$'); do echo "=== $f"; tar -xOf $p $f | fold -s -w 200 | head -60; done
+          pacman -Syu --noconfirm > /dev/null 2>&1
+          mkdir -p /tmp/c; chmod 777 /tmp/c
+          pacman -Swdd --noconfirm --cachedir /tmp/c steam 2>&1 | tail -4
+          cd /tmp/c; ls
+          for p in steam-*.zst; do
+            tar -tf $p | grep -iE 'licen|agreement|copyright' || true
+            for f in $(tar -tf $p | grep -iE 'licen|agreement|copyright' | grep -v '/$'); do echo "=== $f"; tar -xOf $p $f | fold -s -w 200 | head -60; done
+          done
