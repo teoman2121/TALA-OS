@@ -1,24 +1,65 @@
-# gecici: gercek NVIDIA kartta acilista takilma
+# gecici: gercek NVIDIA kartta acilista takilma; 3.1 ISO'su farkli durumlarda
 name: Ayikla
 on:
   push:
     branches: [linux-katmani]
     paths: [".github/workflows/ayikla.yml"]
-permissions: { contents: read, actions: read }
+permissions: { contents: write, actions: read }
 jobs:
-  bak:
+  vaka:
     runs-on: ubuntu-24.04
+    container: { image: "debian:trixie", options: "--privileged" }
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { v: [surucu-kaldi, surucu-kaldi-basit, rufus, rufus-ntfs, usb-yavas] } }
+    env: { GH_TOKEN: "${{ github.token }}", V: "${{ matrix.v }}" }
     steps:
+      - run: apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git ca-certificates python3 python3-pil mtools dosfstools ntfs-3g fdisk xorriso qemu-system-x86 ovmf > /dev/null 2>&1
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: taban-amd64, path: taban, run-id: 53146185669, github-token: "${{ github.token }}" }
-      - run: |
-          sudo apt-get install -y -qq squashfs-tools zstd linux-headers-generic > /dev/null 2>&1 || true
-          cd taban; ls -l
-          echo "== paketler"; grep -E "^(linux|mesa|vulkan-nouveau|wlroots|linux-firmware[a-z-]*|systemd|kexec)" paketler.tsv
-          unsquashfs -ll KOK.SQFS > /tmp/l.txt 2>/dev/null
-          echo "== nvidia klasorleri"; grep -oE "firmware/nvidia/[a-z0-9.]+" /tmp/l.txt | sort | uniq -c
-          echo "== ad106"; grep "firmware/nvidia/ad10[2367]" /tmp/l.txt | awk '{print $1,$3,$6,$7,$8}' | head -60
-          echo "== ga102 gsp"; grep "firmware/nvidia/\(ga102\|tu102\)/gsp" /tmp/l.txt | awk '{print $1,$3,$6,$7,$8}'
-          echo "== kirik baglantilar"; unsquashfs -q -d /tmp/fw KOK.SQFS 'usr/lib/firmware/nvidia' > /dev/null 2>&1; find /tmp/fw -xtype l | head -20; du -sh /tmp/fw/usr/lib/firmware/nvidia
-          M=$(grep -oE "modules/[^/]+/kernel/drivers/gpu/drm/nouveau/nouveau.ko[.a-z]*" /tmp/l.txt | head -1); echo "$M"; unsquashfs -q -d /tmp/m KOK.SQFS "usr/lib/$M" > /dev/null 2>&1; f=$(find /tmp/m -name 'nouveau.ko*'); zstd -qdf "$f" -o /tmp/nouveau.ko; modinfo /tmp/nouveau.ko | grep -E "^(vermagic|parm|depends)" ; echo "== surucunun istedigi ad10x yazilimi"; modinfo -F firmware /tmp/nouveau.ko | grep -E "ad10[2367]" | while read -r x; do [ -e "/tmp/fw/usr/lib/firmware/$x" ] || [ -e "/tmp/fw/usr/lib/firmware/$x.zst" ] && echo "VAR $x" || echo "YOK $x"; done
-          echo "== cekirdek ayari"; curl -fsSL https://raw.githubusercontent.com/torvalds/linux/master/scripts/extract-ikconfig -o /tmp/ik; bash /tmp/ik CEKIRDEK > /tmp/config 2>/dev/null; wc -l /tmp/config; grep -E "CONFIG_(DRM_NOUVEAU|DRM_SIMPLEDRM|DRM_EFIDRM|DRM_VESADRM|SYSFB|FB_EFI|EFIVAR_FS|EFI_EARLYCON|KEXEC|NTFS3_FS|EXFAT_FS|FRAMEBUFFER_CONSOLE|DRM_PANIC|DRM_FBDEV_EMULATION|NOVA|DRM_NOVA)[A-Z_]*=" /tmp/config
+        with: { name: deneme-x86_64, path: d, run-id: 53146185669, github-token: "${{ github.token }}" }
+      - shell: python3 {0}
+        run: |
+          import subprocess as s, os, time, json, socket, re, shutil
+          V = os.environ["V"]; iso = "d/deneme.iso"; os.makedirs("g", exist_ok=True)
+          def c(k): print("+", k[:160], flush=True); s.run(k, shell=True, check=True)
+          komut = "console=tty0 console=ttyS0,115200 loglevel=6 vt.global_cursor_default=0 systemd.journald.forward_to_console=1 systemd.journald.max_level_console=notice tala.deneme"
+          ek = []; vga = ["-vga", "std"]
+          if V.startswith("surucu"): vga = ["-vga", "vmware"]
+          if V.startswith("rufus"):  # Rufus'un "ISO Image" kipi: dosyalar tek bolume kopyalanir
+              c("mkdir ic; xorriso -osirrox on -indev d/deneme.iso -extract / ic > /dev/null 2>&1; chmod -R u+w ic; find ic -type f | head -40; rm d/deneme.iso")
+              c("truncate -s 8G usb.img; printf 'label: dos\nstart=2048, type=%s, bootable\n' | sfdisk -q usb.img" % ("7" if "ntfs" in V else "c"))
+              if "ntfs" in V: c("L=$(losetup -f --show -o 1048576 usb.img); mkfs.ntfs -Q -F -L TALAOS $L > /dev/null; mkdir -p m; mount -t ntfs-3g $L m; cp -r ic/* m/; umount m; losetup -d $L")
+              else: c("mkfs.vfat -F 32 -n TALAOS --offset 2048 usb.img $(( (8*1024*1024-1024) )) > /dev/null; mcopy -s -i usb.img@@1M ic/* ::/")
+              iso = "usb.img"
+          if V == "surucu-kaldi-basit":
+              lba = next(int(x.split()[-1]) for x in s.run("xorriso -indev d/deneme.iso -report_el_torito plain", shell=True, capture_output=True, text=True).stdout.splitlines() if x.startswith("El Torito boot img") and "UEFI" in x)
+              open("KOMUT.TXT", "w").write(komut + " nomodeset"); c(f"mcopy -o -i d/deneme.iso@@{lba*2048} KOMUT.TXT ::/TALA/LINUX/KOMUT.TXT")
+          if V == "usb-yavas": c("truncate -s 64G d/deneme.iso"); ek = ["throttling.bps-total=15000000"]
+          shutil.copy("/usr/share/OVMF/OVMF_VARS_4M.fd", "vars.fd")
+          kvm = os.access("/dev/kvm", os.W_OK); print("kvm", kvm)
+          surucu = ",".join([f"if=none,id=o,format=raw,file={iso}"] + ek)
+          aygit = ["-device", "usb-storage,drive=o,removable=on,bootindex=0"]
+          p = s.Popen(["qemu-system-x86_64", "-machine", "q35,accel=" + ("kvm" if kvm else "tcg"), "-cpu", "max", "-m", "4096", "-smp", "4", "-display", "none",
+            "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd", "-drive", "if=pflash,format=raw,file=vars.fd", *vga, "-nic", "user,model=e1000e",
+            "-device", "qemu-xhci", "-device", "usb-kbd", "-device", "usb-tablet", "-drive", surucu, *aygit, "-serial", "file:seri.txt", "-qmp", "unix:q,server=on,wait=off"])
+          time.sleep(1); k = socket.socket(socket.AF_UNIX); k.connect("q"); f = k.makefile("rw"); f.readline()
+          def q(ad, **a):
+              f.write(json.dumps({"execute": ad, "arguments": a}) + "\n"); f.flush()
+              while True:
+                  y = json.loads(f.readline())
+                  if "return" in y or "error" in y: return y
+          q("qmp_capabilities"); from PIL import Image; t0 = time.time(); son = None
+          for i in range(30):
+              time.sleep(8); q("screendump", filename=os.path.abspath("e.ppm")); time.sleep(0.3)
+              try: im = Image.open("e.ppm").convert("RGB")
+              except Exception as e: print(e); continue
+              r = len(im.resize((160, 90)).getcolors(20000)); ad = (im.size, r)
+              if ad != son: print(f"[{time.time()-t0:5.0f}s] {im.size} {r} renk", flush=True); son = ad; im.resize((960, 540)).save(f"g/{V}-{i:02d}.png")
+              if r > 1500 or r > 400 and im.size[0] >= 1024 and i > 3: print("MASAUSTU/KILIT GORUNDU", round(time.time() - t0)); break
+          else: print("ACILMADI")
+          t = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", open("seri.txt", errors="replace").read()); p.kill()
+          for l in t.splitlines():
+              if re.search(r"vmwgfx|simple-framebuffer|simpledrm|drm\]|GPU|DRM device|baslatilamadi|ortam|ekran kart|EXT4-fs|usb-storage|sd [0-9:]+.*(Attached|blocks)|tala.service|switch|Mounted", l): print(l[:200])
+          print("--- son"); print("\n".join(x[:180] for x in t.splitlines()[-25:]))
+      - if: always()
+        run: ci/goruntu-gonder.sh g ekran-linux "vaka-${{ matrix.v }}-"
