@@ -1,4 +1,4 @@
-# gecici: hazir ISO'nun icinde tek bir seyi dener
+# gecici: onbellekteki Arch tabaniyla tek bir seyi dener
 name: Ayikla
 on:
   push:
@@ -9,27 +9,38 @@ jobs:
   glycin:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v4
-        with: { name: iso-x86_64, path: iso, run-id: 53116944049, github-token: "${{ github.token }}" }
-      - run: sudo apt-get update -qq; sudo NEEDRESTART_MODE=l apt-get install -y -qq qemu-system-x86 xorriso > /dev/null; sudo chmod 666 /dev/kvm
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: taban, key: taban-arch-amd64-yok, restore-keys: taban-arch-amd64- }
+      - run: sudo apt-get update -qq; sudo NEEDRESTART_MODE=l apt-get install -y -qq qemu-system-x86 xorriso cpio squashfs-tools > /dev/null; sudo chmod 666 /dev/kvm; ls -l taban
       - run: |
-          xorriso -osirrox on -indev iso/TALA-OS-x86_64.iso -extract /TALA/LINUX/CEKIRDEK k -extract /TALA/LINUX/INITRD i 2> /dev/null; ls -l k i
-          mkdir d
+          mkdir -p lx/TALA/LINUX b d
+          mv taban/KOK.SQFS lx/TALA/LINUX/
+          mkdir -p k/etc; cp -R linux/katman/. linux/arch/katman/. k/; chmod 440 k/etc/sudoers.d/tala
+          mksquashfs k lx/TALA/LINUX/TALA.SQFS -quiet -no-progress -all-root > /dev/null
+          install -m755 linux/acilis/init b/init
+          { cat taban/INITRD.taban; (cd b && echo init | cpio -o -H newc --quiet | gzip -9); } > i
+          xorriso -as mkisofs -quiet -R -o o.iso lx 2> /dev/null
           cat > d/t.sh <<'SON'
+          cat > /tmp/p.py <<'PY'
+          import ctypes, sys
+          g = ctypes.CDLL("libgdk_pixbuf-2.0.so.0")
+          class E(ctypes.Structure): _fields_ = [("d", ctypes.c_uint), ("c", ctypes.c_int), ("m", ctypes.c_char_p)]
+          g.gdk_pixbuf_new_from_file.restype = ctypes.c_void_p
+          for f in sys.argv[1:]:
+              e = ctypes.POINTER(E)()
+              r = g.gdk_pixbuf_new_from_file(f.encode(), ctypes.byref(e))
+              print("==", f, "TAMAM" if r else "HATA " + e.contents.m.decode(errors="replace"))
+          PY
           cat > /tmp/u.sh <<'IC'
-          export HOME=/home/tala LANG=tr_TR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000
-          id; cat /proc/sys/user/max_user_namespaces /proc/sys/kernel/unprivileged_userns_clone; grep NoNewPrivs /proc/self/status
-          echo "== bwrap"; bwrap --unshare-all --die-with-parent --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 --dev /dev /usr/bin/true; echo "sonuc $?"
-          echo "== bwrap proc"; bwrap --unshare-all --ro-bind / / --proc /proc /usr/bin/true; echo "sonuc $?"
-          ls /usr/share/glycin-loaders/*/conf.d; ls /usr/lib/glycin-loaders/*
-          for f in /usr/share/icons/hicolor/scalable/apps/steam.svg /usr/share/icons/hicolor/128x128/apps/firefox.png /usr/share/icons/Adwaita/symbolic/actions/go-next-symbolic.svg; do
-            echo "== $f"; G_MESSAGES_DEBUG=all RUST_LOG=debug RUST_BACKTRACE=1 timeout 20 gdk-pixbuf-thumbnailer -s 64 $f /tmp/x.png 2>&1 | cut -c1-3000 | tail -25; ls -l /tmp/x.png; rm -f /tmp/x.png
-          done
+          ls -la / /usr | head -60; ls -ld /lib64 /usr/lib64 /tmp /var/cache/fontconfig /home/tala/.cache 2>&1; mount | head -20; ulimit -a | head -20
+          D="/usr/share/icons/hicolor/scalable/apps/steam.svg /usr/share/icons/hicolor/128x128/apps/firefox.png /usr/share/icons/Adwaita/scalable/status/image-missing.svg"
+          echo "#### sade"; python3 /tmp/p.py $D
+          echo "#### oturum gibi"; HOME=/home/tala LANG=tr_TR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 python3 /tmp/p.py $D
           IC
-          mkdir -p /run/user/1000; chown tala /run/user/1000; runuser -u tala -- sh /tmp/u.sh
-          journalctl -b --no-pager | grep -iE 'glycin|bwrap|apparmor|audit|seccomp' | tail -20
+          mkdir -p /run/user/1000; chown tala /run/user/1000; chmod 700 /run/user/1000; runuser -u tala -- sh /tmp/u.sh
           SON
           sed -i 's/^          //' d/t.sh
-          timeout 150 qemu-system-x86_64 -machine q35,accel=kvm -cpu max -m 3072 -smp 4 -display none -no-reboot -serial stdio -nic user \
-            -kernel k -initrd i -cdrom iso/TALA-OS-x86_64.iso -drive file=fat:d,format=raw,if=virtio,readonly=on \
-            -append "console=ttyS0 loglevel=3 systemd.show_status=0 systemd.unit=kernel-command-line.target \"systemd.run=/bin/sh -c 'mkdir -p /run/d; mount -o ro /dev/vda1 /run/d; sleep 3; sh /run/d/t.sh > /dev/ttyS0 2>&1'\"" | tee g.txt | cut -c1-3200
+          timeout 100 qemu-system-x86_64 -machine q35,accel=kvm -cpu max -m 3072 -smp 4 -display none -no-reboot -serial stdio -nic user \
+            -kernel taban/CEKIRDEK -initrd i -cdrom o.iso -drive file=fat:d,format=raw,if=virtio,readonly=on \
+            -append "console=ttyS0 loglevel=3 systemd.show_status=0 systemd.unit=kernel-command-line.target \"systemd.run=/bin/sh -c 'mkdir -p /run/d; mount -o ro /dev/vda1 /run/d; sleep 2; sh /run/d/t.sh > /dev/ttyS0 2>&1'\"" | cut -c1-4000
