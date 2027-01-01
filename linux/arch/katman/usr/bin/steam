@@ -1,0 +1,54 @@
+#!/bin/bash
+# Steam: istemci ilk acilista Valve'in kendi sunucusundan kurulur, sonra kendini gunceller.
+# TALA-OS Steam'in hicbir dosyasini dagitmaz; gereken kitapliklar sistemde hazirdir. x86_64 ve ARM64.
+set -u
+kok="${XDG_DATA_HOME:-$HOME/.local/share}/Steam"
+g="$kok/.kurulum"
+surum=1.0.0.87 ozet=649375d2f9377f8009aaf3e2ff09978041eb9114897d9c5a3886f1d82e27ba1f   # x86_64 baslaticisi: repo.steampowered.com/steam/archive/stable
+bildir() { echo "$1"; command -v tala-ac > /dev/null && tala-ac --bildirim "Steam" "$1" 2> /dev/null; return 0; }
+al() { curl -fsSL --proto '=https' --retry 4 --connect-timeout 20 -o "$1" "$2"; }
+bitti() { # simge, kisayollar
+  rm -rf -- "${g:?}"
+  mkdir -p "$HOME/.steam"
+  ln -sfn "$kok" "$HOME/.steam/steam"
+  ln -sfn "$kok" "$HOME/.steam/root"
+}
+kur_x86_64() {
+  bildir "İlk açılış: Steam, Valve'ın sunucusundan indiriliyor."
+  al "$g/steam.tar.gz" "https://repo.steampowered.com/steam/archive/stable/steam_$surum.tar.gz" &&
+    echo "$ozet  $g/steam.tar.gz" | sha256sum -c --quiet > /dev/null 2>&1 &&
+    tar -xzf "$g/steam.tar.gz" -C "$g" && tar -xJf "$g"/steam-launcher/bootstraplinux_ubuntu12_32.tar.xz -C "$kok" || return 1
+  i="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
+  mkdir -p "$i" && cp "$g/steam-launcher/icons/256/steam.png" "$i/steam.png" 2> /dev/null
+  return 0
+}
+kur_aarch64() {
+  bildir "İlk açılış: Steam, Valve'ın sunucusundan indiriliyor (yaklaşık 560 MB)."
+  local u=https://client-update.steamstatic.com f o
+  al "$g/liste" "$u/steam_client_linuxarm64" || return 1
+  awk -F'"' '$2 == "file" {f = $4} $2 == "sha2" && f {print f, $4; f = ""}' "$g/liste" > "$g/dosyalar"
+  while read -r f o; do
+    [ ! -f "$g/$f.tamam" ] || continue # yarim kalan kurulum kaldigi yerden surer
+    al "$g/$f" "$u/$f" && echo "$o  $g/$f" | sha256sum -c --quiet > /dev/null 2>&1 && bsdtar -xf "$g/$f" -C "$kok" || { rm -f -- "$g/$f"; return 1; }
+    rm -f -- "$g/$f"
+    : > "$g/$f.tamam"
+  done < "$g/dosyalar"
+  chmod -R u+rwX "$kok"
+  find "$kok" -maxdepth 3 -type f \( -name '*.sh' -o -path '*/steamrtarm64/*' \) -exec chmod +x {} +
+}
+case $(uname -m) in
+  x86_64) m=x86_64 calistir="$kok/steam.sh" ;;
+  aarch64) m=aarch64 calistir="$kok/steamrtarm64/steam" ;;
+  *) bildir "Steam bu işlemci için yok."; exit 1 ;;
+esac
+if [ ! -x "$calistir" ] || [ -d "$g" ]; then
+  mkdir -p "$g"
+  "kur_$m" || { bildir "Steam kurulamadı. İnternet bağlantınızı ve boş yerinizi denetleyip yeniden açın."; exit 1; }
+  bitti
+fi
+cd "$kok" || exit 1
+while :; do
+  "$calistir" "$@"
+  k=$?
+  [ $k -eq 42 ] || exit $k # 42: istemci guncellendi, yeniden baslatilsin
+done
