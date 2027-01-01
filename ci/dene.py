@@ -11,6 +11,8 @@ Kullanim: dene.py <mimari> <dosya.iso> <goruntu klasoru> [secenekler]
   --linux=A.AppImage,B.AppImage
              Linux katmanli ISO: tarayici yerel bir sayfayi acar, AppImage'lari indirir, ikisi de calistirilir
   --disk     Linux katmanli ISO, bos bir diskle: dosyalar diske alinir, yeniden baslatinca yerinde olmali
+  --ayar     Arch tabanli ISO, kalici diskle: Sistem Ayarlari saat dilimini, bilgisayar adini ve paketleri gercekten
+             degistirmeli; sistem bozulursa bilgisayar degisiklikler olmadan acilmali
   --oyun=A.exe  Arch tabanli ISO: Gorev Yoneticisi, pacman, Wine, Proton, Heroic ve Steam denenir
   --hafif    Linux katmanli ISO, 768 MB bellekle: hafif kip (Linux'suz masaustu) acilmali
 
@@ -29,10 +31,10 @@ import time
 
 arch, iso, outdir = sys.argv[1], os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3])
 SEC = sys.argv[4:]
-USB, PS2, VIRTIO, KISA, OLC, DISK, HAFIF = ("--" + s in SEC for s in ("usb", "ps2", "virtio", "kisa", "olc", "disk", "hafif"))
+USB, PS2, VIRTIO, KISA, OLC, DISK, HAFIF, AYAR = ("--" + s in SEC for s in ("usb", "ps2", "virtio", "kisa", "olc", "disk", "hafif", "ayar"))
 VBOX = next((s.split("=")[1] for s in SEC if s.startswith("--vbox=")), None)
 OYUN = next((s.split("=")[1] for s in SEC if s.startswith("--oyun=")), None)
-LINUX = next(([y for y in s.split("=")[1].split(",") if y] for s in SEC if s.startswith("--linux=")), [] if DISK or OYUN is not None else None)
+LINUX = next(([y for y in s.split("=")[1].split(",") if y] for s in SEC if s.startswith("--linux=")), [] if DISK or AYAR or OYUN is not None else None)
 ad = arch + "".join("-" + s.lstrip("-").replace("=", "-") for s in SEC if s != "--kisa" and not s.startswith(("--linux", "--oyun"))) + ("-oyun" if OYUN is not None else "") + ("-linux" if LINUX is not None else "")
 os.makedirs(outdir, exist_ok=True)
 tmp = tempfile.mkdtemp()
@@ -108,7 +110,7 @@ class Qemu:
             sys.exit("bilinmeyen mimari")
         self.gunluk = f"{outdir}/{ad}-qemu.txt"
         ag = ["-nic", "user,model=virtio-net-pci", "-smp", "4"] if LINUX is not None else ["-nic", "none"]
-        q += ["-m", "768" if HAFIF else "1024" if LINUX is None else "6144" if OYUN is not None else "3072", "-display", "none", *([] if DISK else ["-no-reboot"]), *ag, "-serial", f"file:{seri}",
+        q += ["-m", "768" if HAFIF else "1024" if LINUX is None else "6144" if OYUN is not None else "3072", "-display", "none", *([] if DISK or AYAR else ["-no-reboot"]), *ag, "-serial", f"file:{seri}",
               "-qmp", f"unix:{tmp}/qmp,server=on,wait=off"]
         if VIRTIO:
             q += (["-vga", "none"] if x86 else []) + ["-device", "virtio-gpu-pci,xres=1920,yres=1080"]
@@ -121,10 +123,14 @@ class Qemu:
         else:
             q += ["-drive", f"if=none,id=ortam,format=raw,readonly=on,file={iso}",
                   "-device", "virtio-scsi-pci", "-device", "scsi-cd,drive=ortam"]
-        if DISK:
+        if DISK or AYAR:
             self.disk = f"{tmp}/bos.img"
             with open(self.disk, "wb") as f:
                 f.truncate(8 << 30)
+            if AYAR:  # TALA'nin daha once hazirladigi disk
+                subprocess.run(["sfdisk", "-q", "--label", "gpt", self.disk], check=True, text=True,
+                               input='start=2048, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name="TALA-VERI"\n')
+                subprocess.run(["mkfs.ext4", "-q", "-F", "-L", "TALA-VERI", "-E", f"offset={1 << 20}", self.disk, str(((8 << 30) - (2 << 20)) // 1024) + "k"], check=True)
             q += ["-drive", f"if=none,id=bos,format=raw,file={self.disk}", "-device", "virtio-blk-pci,drive=bos"]
         yaz("hizlandirma:", hiz if x86 else "yok (ceviri)")
         self.p = subprocess.Popen(q, stderr=subprocess.STDOUT, stdout=open(self.gunluk, "w"))
@@ -455,6 +461,7 @@ setTimeout(()=>{let n=0,t0=performance.now(),e=0,s=t0;(function f(t){n++;e=Math.
         import http.server
         import threading
         istekler = self.istekler = []
+        gelen = self.gelen = {}
 
         class El(http.server.BaseHTTPRequestHandler):
             def do_GET(self):  # noqa: N802
@@ -475,6 +482,13 @@ setTimeout(()=>{let n=0,t0=performance.now(),e=0,s=t0;(function f(t){n++;e=Math.
                 self.send_header("Content-Length", str(len(veri)))
                 self.end_headers()
                 self.wfile.write(veri)
+
+            def do_PUT(self):  # noqa: N802 -- sanal makineden gelen dosya (curl -T)
+                veri = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+                self.send_response(200)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                gelen[self.path.lstrip("/")] = veri.decode("utf-8", "replace")
 
             def log_message(self, *a):
                 pass
@@ -692,6 +706,106 @@ def oyun_akisi():
         raise RuntimeError("calismayanlar: " + ", ".join(hatalar))
 
 
+def ayar_akisi():
+    """Sistem Ayarlari Arch'i gercekten degistiriyor mu. Yerler 1920x1080 icin"""
+    sunucu = Sunucu({})
+
+    def al(dosya, ad_):  # sanal makinedeki dosyanin icerigi
+        sunucu.gelen.pop(ad_, None)
+        yazi(f"curl -T {dosya} 10.0.2.2:8000/{ad_}", trq=True)
+        m.tus("ret")
+        for _ in range(40):
+            if ad_ in sunucu.gelen:
+                time.sleep(0.5)
+                return sunucu.gelen[ad_]
+            time.sleep(0.5)
+        kaydet("a-hata")
+        raise RuntimeError("dosya alinamadi: " + dosya)
+
+    spotlight("tarih ve saat")
+    time.sleep(2)
+    tikla(1299, 254)  # saat dilimi: UTC+4
+    time.sleep(2)
+    kaydet("a1-saat")
+    spotlight("paylasma")
+    time.sleep(1)
+    tikla(1276, 294)  # Degistir
+    time.sleep(1)
+    yazi("deneme")
+    time.sleep(0.5)
+    m.tus("ret")
+    time.sleep(2)
+    for i, p in enumerate(("hakkinda", "gizlilik", "klavye")):
+        spotlight(p)
+        time.sleep(1.5)
+        kaydet(f"a2-{p}")
+    spotlight("terminal")
+    bilgi = al("TALA/Onbellek/sistem.tsv", "sistem")
+    print(bilgi)
+    b = dict(s.split("\t", 1) for s in bilgi.splitlines() if "\t" in s)
+    ad_ = al("/etc/hostname", "ad").strip()
+    yaz("bilgisayar adi:", ad_)
+    eksik = [k for k in ("dagitim", "paket", "ekran", "gecit", "dns", "ad", "dilim") if not b.get(k)]
+    if eksik or not b["dagitim"].startswith("Arch Linux"):
+        raise RuntimeError(f"Ayarlar'in bilgileri eksik: {eksik} {b.get('dagitim')}")
+    if b["dilim"] != "Etc/GMT-4" or "deneme" not in ad_:
+        raise RuntimeError(f"ayar sisteme yazilmadi: {b['dilim']} {ad_}")
+    # eski bir paket kurulur, Ayarlar'dan guncellenir
+    yazi("sudo pacman -U --noconfirm https://archive.archlinux.org/packages/n/nano/nano-8.3-1-x86_64.pkg.tar.zst", trq=True)
+    m.tus("ret")
+    for _ in range(12):
+        time.sleep(5)
+        if "downgraded nano" in al("/var/log/pacman.log", "gunluk"):
+            break
+    else:
+        kaydet("a-hata")
+        raise RuntimeError("pacman eski paketi kurmadi")
+    yaz("eski paket kuruldu")
+    once = spotlight("yazilim guncelleme")
+    time.sleep(1)
+    tikla(1274, 459)  # Denetle
+    time.sleep(12)
+    kaydet("a3-denetlendi")
+    tikla(1274, 499)  # Guncelle…
+    bekle("guncelleme onayi", lambda g: mavi(g, 1005, 495), 30)
+    kaydet("a4-onay")
+    m.tus("ret")
+    time.sleep(3)
+    kaydet("a5-kuruluyor")
+    bekle("guncelleme bitti", lambda g: mavi(g, 970, 491), 200)
+    kaydet("a6-bitti")
+    m.tus("esc")
+    time.sleep(1)
+    spotlight("terminal")
+    g_ = al("/var/log/pacman.log", "gunluk2")
+    print("\n".join(g_.splitlines()[-12:]))
+    if "upgraded nano" not in g_:
+        raise RuntimeError("Ayarlar paketi guncellemedi")
+    yaz("Ayarlar paketi guncelledi")
+    # masaustunun kitapligi silinir: bilgisayar kendini kurtarmali
+    yazi("sudo rm /usr/lib/libwlroots-0.20.so", trq=True)
+    m.tus("ret")
+    time.sleep(2)
+    yazi("reboot")
+    m.tus("ret")
+    time.sleep(1.5)
+    m.tus("ret")
+    time.sleep(8)
+    yaz("bozuk sistemle yeniden basladi")
+    kilit2 = bekle("kurtarma acilisi", lambda g: g[0] >= 1024 and len(set(ornek(g))) > 400, 150)
+    m.tus("ret")
+    bekle("masaustu", lambda g: fark(kilit2, g) > 0.02, 40)
+    time.sleep(3)
+    kaydet("a7-kurtarma")
+    m.tus("esc")
+    time.sleep(1)
+    spotlight("terminal")
+    b = dict(s.split("\t", 1) for s in al("TALA/Onbellek/sistem.tsv", "sistem2").splitlines() if "\t" in s)
+    if b.get("temiz") != "1":
+        raise RuntimeError("kurtarma acilisi isaretlenmemis")
+    yaz("bozuk sistem atlandi, masaustu acildi")
+
+
 def ext4_klasorleri(disk):
     """disk goruntusundeki TALA-VERI bolumunde kullanicinin klasorleri"""
     cikti = subprocess.run(["sfdisk", "-J", disk], capture_output=True, text=True).stdout
@@ -795,12 +909,14 @@ try:
     time.sleep(1.2 * m.yavas)
     kaydet("3-terminal")
 
-    if OYUN is not None:
+    if AYAR:
+        ayar_akisi()
+    elif OYUN is not None:
         oyun_akisi()
     elif LINUX is not None:
         linux_akisi()
 
-    if kilit[:2] == (1920, 1080) and fareli and OYUN is None and not (PS2 and not VBOX) and (LINUX is None or VIRTIO or VBOX):
+    if kilit[:2] == (1920, 1080) and fareli and OYUN is None and not AYAR and not (PS2 and not VBOX) and (LINUX is None or VIRTIO or VBOX):
         spotlight("ekranlar")
         kaydet("4-ekranlar")
         tikla(812, 470)  # listenin ilk satiri: en buyuk cozunurluk
@@ -866,6 +982,12 @@ finally:
         m.bitir()
     shutil.rmtree(tmp, ignore_errors=True)
 if hata:
+    if os.path.exists(seri):
+        import re
+        onemli = [s for s in open(seri, errors="replace").read().splitlines()
+                  if re.search(r"fail|error|panick|assert|warn|cannot|denied|bulunamadi|dumped core", s, re.I) and not re.search(r"^#\d|wireplumber|polkitd", s)]
+        print(f"--- onemli satirlar ({len(onemli)})")
+        print("\n".join(s[:300] for s in onemli[:60]))
     for ek in ("seri", "qemu", "vbox"):
         yol = f"{outdir}/{ad}-{ek}.txt"
         if os.path.exists(yol):

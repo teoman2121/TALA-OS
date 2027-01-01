@@ -985,6 +985,7 @@ static struct xkb_keymap *duzen;
 static int hedef;                  /* tuslarin gittigi pencere; 0: TALA */
 static unsigned char istemcide[768]; /* basildigi pencereye gonderilen tuslar: birakilinca da oraya */
 static struct { int kod, sayi; k64 t; struct wlr_keyboard *k; } tekrar;
+static int tekrar_hiz = 30, tekrar_ms = 420;
 static int bas_ctrl, bas_shift, bas_alt, bas_cmd;
 
 static const char US0[] = "\0\0331234567890-=\b\tqwertyuiop[]\r\0asdfghjkl;'`\0\\zxcvbnm,./\0*\0 ";
@@ -1051,7 +1052,7 @@ static void tus(struct wlr_keyboard *k, int kod, bool basili, uint32_t t) {
     talaya(k, kod, 0);
     tekrar.kod = kod;
     tekrar.k = k;
-    tekrar.t = k_us() + 420000;
+    tekrar.t = k_us() + (k64)tekrar_ms * 1000;
 }
 static void tekrar_isle(void) {
     if (!tekrar.kod || k_us() < tekrar.t) return;
@@ -1059,7 +1060,7 @@ static void tekrar_isle(void) {
     if (!tekrar.kod || k_us() < tekrar.t) return;
     if (hedef) { tekrar.kod = 0; return; }
     talaya(tekrar.k, tekrar.kod, 1);
-    tekrar.t = k_us() + 33000;
+    tekrar.t = k_us() + 1000000u / (unsigned)tekrar_hiz;
 }
 OLAY(klavye_tus) {
     Klavye *k = wl_container_of(l, k, key);
@@ -1086,12 +1087,18 @@ static void klavye_ekle(struct wlr_keyboard *w) {
     Klavye *k = calloc(1, sizeof *k);
     k->k = w;
     if (duzen) wlr_keyboard_set_keymap(w, duzen);
-    wlr_keyboard_set_repeat_info(w, 30, 420);
+    wlr_keyboard_set_repeat_info(w, tekrar_hiz, tekrar_ms);
     DINLE(w->events.key, k->key, klavye_tus);
     DINLE(w->events.modifiers, k->mod, klavye_mod);
     DINLE(w->base.events.destroy, k->destroy, klavye_yok);
     wl_list_insert(&klavyeler, &k->link);
     wlr_seat_set_keyboard(koltuk, w);
+}
+void k_tekrar(int hiz, int ms) {
+    Klavye *k;
+    tekrar_hiz = hiz;
+    tekrar_ms = ms;
+    wl_list_for_each(k, &klavyeler, link) wlr_keyboard_set_repeat_info(k->k, hiz, ms);
 }
 void k_duzen(int kb) {
     /* Command (Win) tusu uygulamalarda Ctrl gibi calisir: Mac'teki kisayollar aynen */

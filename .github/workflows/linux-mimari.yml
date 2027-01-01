@@ -38,7 +38,7 @@ jobs:
           ek=gcc
           [ -z "${{ inputs.uclu }}" ] || ek="gcc-$(echo ${{ inputs.uclu }} | tr _ -)"
           apt-get update -qq
-          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends pacman-package-manager libarchive-tools gnupg curl ca-certificates pkg-config libwayland-bin $ek > /tmp/apt.txt 2>&1 ||
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends pacman-package-manager makepkg libarchive-tools gnupg curl ca-certificates pkg-config libwayland-bin $ek > /tmp/apt.txt 2>&1 ||
             { tail -20 /tmp/apt.txt; exit 1; }
           bash ci/arch-kok.sh ${{ inputs.arch }} /arch-kok glibc gcc-libs linux-api-headers wlroots0.20 wayland-protocols xcb-util-wm gdk-pixbuf2 glib2 libdrm
           echo "KOKLU=/arch-kok" >> $GITHUB_ENV
@@ -80,7 +80,7 @@ jobs:
           df -h / | tail -1
           docker run --rm --privileged -e GITHUB_TOKEN=${{ github.token }} -v "$PWD:/w" -w /w ${{ inputs.taban_imaj }} bash -c '
             if command -v apt-get > /dev/null; then
-              apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends pacman-package-manager libarchive-tools squashfs-tools zstd cpio kmod curl ca-certificates python3 gnupg > /dev/null
+              apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends pacman-package-manager makepkg libarchive-tools squashfs-tools zstd cpio kmod curl ca-certificates python3 gnupg > /dev/null
             else
               pacman -Syu --noconfirm --needed squashfs-tools cpio kmod python > /dev/null
             fi
@@ -159,18 +159,22 @@ jobs:
             uyg=/tmp/a.AppImage,/tmp/b.AppImage ;;
           esac
           timeout 2700 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --virtio --linux=$uyg
+      - name: Sistem Ayarlari Arch'i yonetiyor mu
+        if: ${{ !cancelled() && inputs.dagitim == 'arch' && inputs.ad == 'x86_64' }}
+        run: timeout 900 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --virtio --ayar
       - name: Gorev Yoneticisi, pacman, Wine, Proton, Heroic, Steam
-        if: inputs.oyun && inputs.ad == 'x86_64'
+        if: ${{ !cancelled() && inputs.oyun && inputs.ad == 'x86_64' }}
         run: |
           curl -fsSL --retry 4 -o /tmp/oyun.exe https://the.earth.li/~sgtatham/putty/latest/w64/putty.exe
           timeout 1500 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --virtio --oyun=/tmp/oyun.exe
       - name: Bos diske kaydet, yeniden baslat
-        if: inputs.ad == 'x86_64'
+        if: ${{ !cancelled() && inputs.ad == 'x86_64' }}
         run: timeout 300 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --disk
       - name: USB bellekten ac
-        if: inputs.ad == 'x86_64'
+        if: ${{ !cancelled() && inputs.ad == 'x86_64' }}
         run: timeout 300 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --usb --linux=
       - name: Az bellekle ac (hafif kip)
+        if: ${{ !cancelled() }}
         run: timeout 600 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --hafif
       - name: Yalnizca aygit yaziliminin verdigi goruntuyle ac
         if: inputs.ad == 'arm64'

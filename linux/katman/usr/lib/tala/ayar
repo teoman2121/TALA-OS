@@ -1,0 +1,60 @@
+#!/bin/sh
+# Sistem Ayarlari'nin gosterdigi sistem bilgileri; yetki istemez, hicbir seyi degistirmez.
+#   ayar     her satir: anahtar <sekme> deger...
+export LC_ALL=C.UTF-8
+y() { [ -z "$2" ] || printf '%s\t%s\n' "$1" "$2"; }
+ilk() { head -n 1 2>/dev/null; }
+
+y dagitim "$(. /etc/os-release && echo "${PRETTY_NAME:-$NAME}")"
+if [ -d /var/lib/pacman/local ]; then
+  y paketci pacman
+  y paket "$(ls /var/lib/pacman/local | grep -cv '^ALPM_DB_VERSION$')"
+  y degisim "$(date -r /var/lib/pacman/local '+%d.%m.%Y')"
+elif command -v dpkg-query > /dev/null; then
+  y paketci apt
+  y paket "$(dpkg-query -f '.\n' -W | wc -l | tr -d ' ')"
+fi
+[ -e /run/tala/temiz ] && y temiz 1
+[ -e /run/tala/yeniden ] && y yeniden 1
+
+# ekran karti: PCI adi, yoksa surucunun adi
+g=$(lspci -mm -d ::0300 2>/dev/null | ilk | awk -F'" "' '{u = $2; a = $3; sub(/".*/, "", a); print u " " a}')
+if [ -z "$g" ]; then
+  for c in /sys/class/drm/card[0-9]; do [ -e "$c/device/uevent" ] && g=$(sed -n 's/^DRIVER=//p' "$c/device/uevent") && break; done
+fi
+y ekran "$g"
+
+# ag
+for n in /sys/class/net/*; do [ -d "$n/wireless" ] && y wifi "${n##*/}"; done
+y gecit "$(ip -4 route show default 2>/dev/null | awk '{print $3; exit}')"
+y dns "$(awk '/^nameserver/ {s = s (s ? ", " : "") $2} END {print s}' /run/systemd/resolve/resolv.conf 2>/dev/null)"
+y ad "$(cat /proc/sys/kernel/hostname)"
+
+# aygitlar
+for b in /sys/class/bluetooth/hci[0-9]; do [ -e "$b" ] && y bluetooth "${b##*/}"; done
+for p in /sys/class/power_supply/*; do
+  [ "$(cat "$p/type" 2>/dev/null)" = Battery ] && [ "$(cat "$p/scope" 2>/dev/null)" != Device ] || continue
+  printf 'pil\t%s\t%s\n' "$(cat "$p/capacity" 2>/dev/null)" "$(cat "$p/status" 2>/dev/null)"
+done
+cat /sys/class/video4linux/*/name 2>/dev/null | sort -u | while read -r k; do y kamera "$k"; done
+sed -n 's/^N: Name="\(.*[Tt]ouch[Pp]ad.*\)"$/dokunmatik\t\1/p' /proc/bus/input/devices 2>/dev/null
+command -v lpstat > /dev/null && lpstat -e 2>/dev/null | while read -r k; do y yazici "$k"; done
+
+# saat
+y dilim "$(readlink /etc/localtime | sed 's#.*/zoneinfo/##')"
+[ -e /run/systemd/timesync/synchronized ] && y esitlendi 1
+
+# ses aygitlari: cikis|giris <sekme> numara <sekme> secili <sekme> ad
+wpctl status 2>/dev/null | awk '
+  /^Audio/ {a = 1}
+  /^Video/ {a = 0}
+  /Sinks:/ {b = "cikis"; next}
+  /Sources:/ {b = "giris"; next}
+  /(Devices|Filters|Streams):/ {b = ""}
+  a && b != "" && match($0, /[0-9]+\. /) {
+    i = index($0, "*")
+    n = substr($0, RSTART, RLENGTH - 2); ad = substr($0, RSTART + RLENGTH)
+    sub(/ *\[vol:.*$/, "", ad)
+    printf "%s\t%s\t%d\t%s\n", b, n, i > 0 && i < RSTART, ad
+  }'
+exit 0

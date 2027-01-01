@@ -17,4 +17,14 @@ done
 # AVX2'li islemcilerde o komutlarla derlenmis surum
 t=/usr/lib/tala/tala
 [ -x "$t-v3" ] && grep -qw avx2 /proc/cpuinfo && grep -qw bmi2 /proc/cpuinfo && grep -qw fma /proc/cpuinfo && t=$t-v3
+# Masaustu arka arkaya acilamiyorsa (ornegin guncellenen bir paket yuzunden) bilgisayar bir kez, sistem
+# degisiklikleri olmadan yeniden baslar; 12 saniye ayakta kalirsa sayac silinir
+o=/run/tala/oturum
+d=$(cat $o/deneme 2>/dev/null || echo 0)
+echo $((d + 1)) > $o/deneme
+if [ "$d" -ge 6 ] && [ "$(cat /run/tala/saklama 2>/dev/null)" = disk ] && [ ! -e /run/tala/temiz ]; then
+  rm -f $o/deneme
+  sudo -n /usr/lib/tala/yonet sistem-atla && sleep 30
+fi
+(sleep 12; kill -0 $$ 2>/dev/null && rm -f $o/deneme) &
 exec "$t"

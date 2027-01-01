@@ -1,4 +1,4 @@
-# TALA-OS'un tam surumu: Arch Linux tabani (i686: Debian), Firefox, AppImage, magaza; x86_64 ve ARM64'te ayrica Wine/Proton,
+# TALA-OS'un tam surumu: x86_64 ve ARM64'te Arch Linux, digerlerinde Debian tabani; Firefox, AppImage, magaza; x86_64 ve ARM64'te ayrica Wine/Proton,
 # Heroic ve Steam. Her mimari derlenir, ISO yapilir ve sanal makinede denenir. Elle calistirilirken surum verilirse denemeyi gecenler o surume eklenir.
 name: Linux
 on:
@@ -24,6 +24,9 @@ jobs:
           - { deb: amd64, arch: x86_64, ad: x86_64, m: x86_64, kat: x86_64, seri: ttyS0, paket: "clang qemu-system-x86 ovmf", imaj: "archlinux:latest" }
           - { deb: arm64, arch: aarch64, ad: arm64, m: aarch64, kat: ARM64, seri: ttyAMA0, paket: "clang qemu-system-arm qemu-efi-aarch64", os: ubuntu-24.04-arm, iso_os: ubuntu-24.04-arm, taban_imaj: "debian:trixie" }
           - { deb: i386, dagitim: debian, ad: i686, m: i686, kat: i686, seri: ttyS0, paket: "clang qemu-system-x86 ovmf-ia32", uclu: i686-linux-gnu, yol: i386-linux-gnu }
+          - { deb: armhf, dagitim: debian, ad: arm32, m: arm, kat: ARM32, seri: ttyAMA0, paket: "gcc-arm-linux-gnueabihf qemu-system-arm qemu-efi-arm", iso_os: ubuntu-24.04-arm, uclu: arm-linux-gnueabihf }
+          - { deb: riscv64, dagitim: debian, ad: riscv64, m: riscv64, kat: RISC-V, seri: ttyS0, paket: "gcc-riscv64-linux-gnu qemu-system-riscv qemu-efi-riscv64", uclu: riscv64-linux-gnu }
+          - { deb: loong64, dagitim: debian, ad: loongarch64, m: loongarch64, kat: LoongArch, seri: ttyS0, paket: "gcc-loongarch64-linux-gnu qemu-system-misc qemu-efi-loongarch64", uclu: loongarch64-linux-gnu, imaj: "debian:forky", wlroots: "0.20" }
     name: ${{ matrix.ad }}
     uses: ./.github/workflows/linux-mimari.yml
     with:

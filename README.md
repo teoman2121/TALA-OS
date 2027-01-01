@@ -19,6 +19,8 @@ Wine ve Proton hazırdır.
 - **Terminal:** bash, `sudo`, `pacman`, nano… Kurduğunuz uygulamalar Uygulamalar ekranına eklenir
 - Finder, Notlar, Hesap Makinesi, Takvim, Anımsatıcılar, Saat, Fotoğraflar, Önizleme,
   Metin Düzenleyici, Freeform, Satranç, Yapışkan Notlar, Sistem Ayarları
+- **Sistem Ayarları Arch'ı yönetir:** paket güncellemeleri, bilgisayar adı, saat dilimi, ses aygıtları, tuş yineleme;
+  ağ, ekran kartı ve pil bilgisi; sistem değişikliklerini tek düğmeyle sıfırlama
 - Çözünürlük, koyu mod, erişilebilirlik, ekran süresi, parola ve Kilitli Mod
 
 ## Mimariler
@@ -27,13 +29,13 @@ Wine ve Proton hazırdır.
 |---|---|---|---|---|
 | x86_64 | Arch Linux | var | var | var |
 | ARM64 | Arch Linux ARM | Valve'ın ARM64 istemcisi | var | Proton'un içinde |
-| ARM32 | Arch Linux ARM | – | – | – |
-| RISC-V 64 | Arch Linux RISC-V | – | – | – |
-| LoongArch 64 | Arch Linux for Loong64 | – | – | – |
 | i686 (32 bit) | Debian 13 | – | – | – |
+| ARM32 | Debian 13 | – | – | – |
+| RISC-V 64 | Debian 13 | – | – | – |
+| LoongArch 64 | Debian 14 (geliştirme) | – | – | – |
 
-Arch Linux'un kendisi yalnızca x86_64 içindir; diğerleri ayrı topluluk projeleridir. Arch'ın 32 bit x86 sürümündeki
-Firefox 2023'ten kalma olduğu için i686 sürümü Debian tabanlıdır.
+Arch Linux yalnızca x86_64 içindir; ARM64 sürümü ayrı bir topluluk projesi olan Arch Linux ARM'i kullanır. Diğer
+mimariler Debian tabanlıdır: masaüstü aynıdır, `pacman` yerine `apt` bulunur.
 
 **Steam** dosyaları TALA-OS ile dağıtılmaz: simgesine ilk bastığınızda istemci doğrudan Valve'ın sunucusundan kurulur.
 Epic'in Linux sürümü yoktur; Epic hesabınızla **Heroic** üzerinden girersiniz.
@@ -67,7 +69,8 @@ doğrudan UEFI üzerinde çalışır. Bu kipte internet, ses, tarayıcı, mağaz
 İçinde veri ya da bölüm bulunan disklere dokunulmaz.
 
 Disk varsa `pacman` ile kurduklarınız da diskte kalır. Yeni bir TALA-OS sürümüne geçince sistem değişiklikleri kenara
-alınır, dosyalarınız yerinde durur. `sudo`, kilit ekranı parolanızı sorar; parola belirlemediyseniz sormaz.
+alınır, dosyalarınız yerinde durur. Bir güncelleme masaüstünün açılmasını engellerse bilgisayar, sistem değişiklikleri
+olmadan yeniden başlar. `sudo`, kilit ekranı parolanızı sorar; parola belirlemediyseniz sormaz.
 
 ## Nasıl çalışır
 

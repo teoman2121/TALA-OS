@@ -21,7 +21,7 @@ static struct {
     int show_spot, show_cc, show_input, show_date, spot_apps, spot_files, spot_settings, spot_calc, shuffle;
     /* guvenlik, oturum */
     int lockdown, login_mask;
-    int ses; /* ses duzeyi, yuzde (Linux kipi) */
+    int ses, tekrar, gecikme; /* Linux kipi: ses duzeyi (yuzde); tus yineleme hizi ve gecikmesi 0..2 */
     CH user[32], computer[32], lockmsg[64];
     char pass_hash[65], salt[17];
 } cfg;
@@ -37,7 +37,7 @@ static void cfg_defaults(void) {
     cfg.notif_rem = cfg.notif_cal = cfg.notif_clock = cfg.notif_sys = 1;
     cfg.show_spot = cfg.show_cc = cfg.show_input = cfg.show_date = 1;
     cfg.spot_apps = cfg.spot_files = cfg.spot_settings = cfg.spot_calc = 1;
-    cfg.ses = 60;
+    cfg.ses = 60; cfg.tekrar = cfg.gecikme = 1;
     scpy(cfg.user, u"Kullanıcı", 32);
     scpy(cfg.computer, u"TALA", 32);
 }

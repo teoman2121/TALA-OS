@@ -1,7 +1,8 @@
 #!/bin/sh
 # Yonetici isleri (sudo ile): masaustu normal kullanicidir, bu birkac is disinda yetkisi yoktur.
 #   yonet guc kapat|yeniden|bios    yonet takas    yonet disk-ac    yonet disk-ayir <aygit>    yonet diskler
-#   yonet disk-kullan <aygit>    yonet sistem-sifirla
+#   yonet disk-kullan <aygit>    yonet sistem-sifirla    yonet sistem-atla
+#   yonet guncelleme-bak    yonet guncelle    yonet ad <bilgisayar-adi>    yonet dilim <-12..14>
 set -eu
 ETIKET=TALA-VERI
 V=/run/tala/veri
@@ -35,7 +36,8 @@ takas)
   echo "${k}K" > /sys/block/zram0/disksize
   mkswap -q /dev/zram0 && swapon -p 100 /dev/zram0 ;;
 disk-ac) # oturum acilmadan once: kullanicinin klasoru diske baglanir
-  mkdir -p /run/tala
+  mkdir -p /run/tala/oturum
+  chown tala:tala /run/tala/oturum
   echo gecici > /run/tala/saklama
   if mountpoint -q "$V"; then bagla; exit 0; fi
   b=$(blkid -L "$ETIKET" 2>/dev/null || true)
@@ -59,6 +61,35 @@ disk-ayir) # acilis betigi cagirir: ortam yazilabilir bir diskse (USB bellek, ha
   bicimlendir "$n" && echo "$n" ;;
 sistem-sifirla) # pacman ile yapilan degisiklikler bir sonraki acilista silinir; kullanicinin dosyalari kalir
   [ -d "$V/sistem" ] && : > "$V/sistem/SIFIRLA" ;;
+sistem-atla) # masaustu acilamiyor: bir sonraki acilista sistem degisiklikleri kullanilmaz, silinmez de
+  [ -d "$V/sistem" ] && : > "$V/sistem/ATLA" && sync && systemctl reboot ;;
+guncelleme-bak) # yenisi cikan paketler: "ad surum indirme-boyu". Depo listeleri ayri klasore iner, sistem degismez
+  [ -x /usr/bin/pacman ] || exit 3
+  mkdir -p /run/tala/db
+  ln -sfn /var/lib/pacman/local /run/tala/db/local
+  /usr/bin/pacman -Sy --dbpath /run/tala/db --logfile /dev/null > /dev/null || exit 4
+  /usr/bin/pacman -Su --print --print-format '%n %v %s' --noconfirm --dbpath /run/tala/db 2>/dev/null |
+    awk 'NF == 3 && $3 ~ /^[0-9]+$/' ;;
+guncelle) # butun Arch paketleri; cekirdek TALA-OS surumuyle gelir (pacman.conf: IgnorePkg)
+  [ -x /usr/bin/pacman ] || exit 3
+  [ "$(cat /run/tala/saklama 2>/dev/null)" = disk ] || { echo "kalici disk yok" >&2; exit 5; }
+  export LC_ALL=C
+  if [ ! -s /etc/pacman.d/gnupg/trustdb.gpg ]; then pacman-key --init > /dev/null 2>&1; pacman-key --populate > /dev/null 2>&1; fi
+  /usr/bin/pacman -Syu --noconfirm --noprogressbar
+  : > /run/tala/yeniden ;;
+ad)
+  a=${2:-}
+  case $a in '' | *[!a-z0-9-]* | -* | *-) echo "gecersiz ad" >&2; exit 2 ;; esac
+  [ ${#a} -le 63 ] || exit 2
+  echo "$a" > /etc/hostname
+  printf '127.0.0.1 localhost %s\n::1 localhost ip6-localhost ip6-loopback\n' "$a" > /etc/hosts
+  echo "$a" > /proc/sys/kernel/hostname ;;
+dilim) # UTC'den fark, saat; Turkiye'ninki adiyla yazilir
+  n=${2:-}
+  case ${n#-} in [0-9] | 1[0-4]) ;; *) echo "gecersiz saat dilimi" >&2; exit 2 ;; esac
+  case $n in 3) z=Europe/Istanbul ;; 0 | -0) z=Etc/UTC ;; -*) z=Etc/GMT+${n#-} ;; *) z=Etc/GMT-$n ;; esac
+  [ -e "/usr/share/zoneinfo/$z" ] || exit 2
+  ln -sfn "/usr/share/zoneinfo/$z" /etc/localtime ;;
 diskler) # masaustunun onerebilecegi bos diskler: "aygit boyut ad"
   for d in $(lsblk -dnrpo NAME,TYPE | awk '$2 == "disk" {print $1}'); do
     case $d in /dev/zram*|/dev/loop*) continue ;; esac

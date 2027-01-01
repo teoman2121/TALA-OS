@@ -43,7 +43,9 @@ enum { CU_AVATAR, CU_APPEARANCE, CU_ACCENT, CU_WALLGRID, CU_DISPLAY, CU_STORAGE,
 enum {
     B_NAME, B_COMPUTER, B_PASS_SET, B_PASS_REMOVE, B_EMPTY_TRASH, B_DELETE_SHOTS, B_BACKUP, B_RESTORE, B_ERASE,
     B_FIRMWARE, B_RESTART, B_LOCK_MSG, B_TEST_NOTIF, B_LOCKDOWN_ON, B_LOCKDOWN_OFF, B_SAVER_NOW, B_ST_RESET, B_SHUTDOWN, B_SURUMLER, B_HESAP,
-    B_DISK /* ve sonraki numaralar: bos diskler */
+    B_GUNCEL_BAK, B_GUNCELLE, B_SISTEM_SIFIRLA,
+    B_DISK, /* ve sonraki numaralar: bos diskler */
+    B_UYG = B_DISK + 16 /* ve sonraki numaralar: kurulu uygulamalar */
 };
 typedef struct {
     u8 kind, off;
@@ -311,12 +313,14 @@ static void remove_password_cb(int b, const CH *t) {
 #ifdef TALA_LINUX
 static struct { CH aygit[32], ad[64]; u64 boy; } bosdisk[6]; /* kalici saklama icin onerilebilecek bos diskler */
 static int nbosdisk;
+#include "linux/ayar.h"
 #endif
 
 /* ================= bolum icerikleri ================= */
 static void build_pane(SettingsSt *s) {
     nrows = 0;
     CH v[128], a[32];
+    DIS(if (ayar_bolum(s->pane)) return;)
     switch (s->pane) {
     case P_ACCOUNT:
         r_custom(CU_AVATAR);
@@ -353,6 +357,7 @@ static void build_pane(SettingsSt *s) {
         }
         if (!n) r_value(u"Ethernet", u"Bağdaştırıcı yok");
         r_value(u"İnternet", bagli ? u"Bağlı" : u"Bağlı değil");
+        ayar_ag();
         r_note(u"Ağ adresi otomatik alınır (DHCP). Sanal makinede ağ kartının takılı olması yeterlidir.");
         break;
     }
@@ -543,9 +548,13 @@ static void build_pane(SettingsSt *s) {
         if (cfg.lockdown) r_note(u"Kilitli Mod açık: ekran en geç 1 dakikada kilitlenir.");
         break;
     case P_PRIVACY:
+#ifdef TALA_LINUX
+        ayar_gizlilik();
+#else
         r_value(u"Konum Servisleri", u"Donanım yok");
         r_value(u"Kamera", u"Donanım yok");
         r_value(u"Mikrofon", u"Donanım yok");
+#endif
         r_value(u"Analiz ve İyileştirme", u"Veri toplanmaz");
         r_value(u"Disk Şifreleme", u"Kapalı (desteklenmiyor)");
         r_title(u"Güvenlik");
@@ -565,6 +574,8 @@ static void build_pane(SettingsSt *s) {
         r_value(u"Hesap türü", u"Yönetici");
         r_button(u"Kullanıcı adı", u"Adı Değiştir", B_NAME);
         r_link(u"Parola", P_PASSWORD);
+        DIS(r_value(u"Linux kullanıcısı", u"tala");
+            r_value(u"Yönetici yetkisi (sudo)", cfg.pass_hash[0] ? u"Kilit ekranı parolanızla" : u"Parola belirlenmedi, sorulmaz");)
         break;
     case P_ACCOUNTS:
         r_value(u"E-posta, takvim ve kişiler", u"Desteklenmiyor");
@@ -588,7 +599,13 @@ static void build_pane(SettingsSt *s) {
             {u"Uygulamalar", u"F4"}, {u"Masaüstünü göster", u"F11"}, {u"Ekran resmi", u"⌘⇧3 / F12"},
             {u"Ekranı kilitle", u"⌘L"}, {u"Güvenli çizim", u"⌃⌥B"}};
         for (int i = 0; i < 11; i++) r_value(sc[i][0], sc[i][1]);
+#ifdef TALA_LINUX
+        r_title(u"Tuş yineleme");
+        r_popup(u"Yineleme hızı", &cfg.tekrar, O_TEKRAR, V_012, 3);
+        r_popup(u"Yinelemeden önceki gecikme", &cfg.gecikme, O_GECIKME, V_012, 3);
+#else
         r_note(u"Tuş yineleme hızı aygıt yazılımı tarafından belirlenir.");
+#endif
         break;
     }
     case P_MOUSE:
@@ -616,7 +633,7 @@ static void build_pane(SettingsSt *s) {
         fmt(v, 128, u"%d × %d", W, H);
         r_value(u"Ekran", v);
 #ifdef TALA_LINUX
-        r_value(u"Çekirdek", ST->vendor);
+        ayar_hakkinda();
 #else
         r_value(u"Aygıt yazılımı", ST->vendor);
 #endif
@@ -693,14 +710,25 @@ static void build_pane(SettingsSt *s) {
         clock_text(t, 24, now_t, 1);
         fmt(v, 128, u"%d %s %d, %s", now_t.day, MONTHS[(now_t.month + 11) % 12], now_t.year, t);
         r_value(u"Şu an", v);
+#ifdef TALA_LINUX
+        r_value(u"Sistemin saat dilimi", sis.dilim);
+        r_value(u"İnternet saatiyle eşitleme", sis.esitlendi ? u"Eşitlendi" : u"Henüz eşitlenmedi");
+        r_note(u"Seçtiğiniz saat dilimi Arch Linux'a da yazılır; açık uygulamalar yeniden açılınca kullanır.");
+#else
         r_note(u"Saat, aygıt yazılımının gerçek zaman saatinden (UTC) okunur.");
+#endif
         break;
     }
     case P_SHARING:
         r_value(u"Bilgisayar adı", cfg.computer);
         r_button(u"Ad", u"Değiştir", B_COMPUTER);
         r_value(u"Dosya ve ekran paylaşımı", u"Desteklenmiyor");
+#ifdef TALA_LINUX
+        r_value(u"Ağdaki ad", sis.ad);
+        r_note(u"Bilgisayar adı Arch Linux'a da yazılır; ağdaki ad bundan türetilir.");
+#else
         r_note(u"Paylaşım hizmetleri ağ gerektirir. Bilgisayar adı Terminal'de görünür.");
+#endif
         break;
     case P_BACKUP: {
         CH dir[260];
@@ -713,6 +741,13 @@ static void build_pane(SettingsSt *s) {
     case P_RESET:
         r_note(u"Tüm belgeler, resimler, notlar, anımsatıcılar, takvim etkinlikleri, yedekler ve ayarlar kalıcı olarak silinir.");
         r_button(u"Tüm İçeriği ve Ayarları Sil", u"Sil…", B_ERASE);
+#ifdef TALA_LINUX
+        if (sis.pacman) {
+            r_title(u"Arch Linux");
+            if (k_saklama()) r_button(u"pacman ile yapılan değişiklikler", u"Sıfırla…", B_SISTEM_SIFIRLA);
+            r_note(k_saklama() ? u"Yalnızca sistem ilk günkü hâline döner; dosyalarınız ve ayarlarınız kalır." : u"Bu oturum geçici olduğu için sistem değişiklikleri kapatınca kendiliğinden silinir.");
+        }
+#endif
         break;
     case P_STARTUP:
         r_value(u"Başlangıç diski", u"TALA HD");
@@ -1064,7 +1099,13 @@ static void popup_choose(int i) {
 }
 
 static void settings_button(int id) {
-    DIS(if (id >= B_DISK) { disk_sor(id - B_DISK); return; })
+#ifdef TALA_LINUX
+    if (id >= B_UYG) { open_app(id - B_UYG, NULL); return; }
+    if (id >= B_DISK) { disk_sor(id - B_DISK); return; }
+    if (id == B_GUNCEL_BAK) { guncelleme_bak(); return; }
+    if (id == B_GUNCELLE) { guncelleme_sor(); return; }
+    if (id == B_SISTEM_SIFIRLA) { sistem_sifirla_sor(); return; }
+#endif
     switch (id) {
     case B_NAME: alert(IC_USER, u"Kullanıcı Adı", u"Yeni adı yazın.", u"Kaydet", u"Vazgeç", cfg.user, user_name_cb); break;
     case B_COMPUTER: alert(IC_COMPUTER, u"Bilgisayar Adı", u"Yeni adı yazın.", u"Kaydet", u"Vazgeç", cfg.computer, computer_cb); break;

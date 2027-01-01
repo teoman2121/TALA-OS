@@ -242,6 +242,7 @@ void k_unut(int id) { Sahte *t = bul(id); printf("unut %d\n", id); if (t) t->id 
 void k_alan_bildir(int x, int y, int w, int h) { (void)x; (void)y; (void)w; (void)h; }
 void k_klavye(int id) { static int son = -1; if (id != son) printf("klavye %d\n", son = id); }
 void k_duzen(int d) { (void)d; }
+void k_tekrar(int hiz, int ms) { printf("tekrar %d %d\n", hiz, ms); }
 void k_ustunde(int id, int x, int y) { static int son = -1; if (id != son) printf("ustunde %d (%d,%d)\n", son = id, x, y); }
 void k_dugme(int b, int bas) { printf("dugme %d %d\n", b, bas); }
 void k_teker(const KOlay *o, int ters) { printf("teker %g %d\n", o->y, ters); }

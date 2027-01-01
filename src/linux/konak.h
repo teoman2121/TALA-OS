@@ -149,6 +149,7 @@ void k_alan_bildir(int x, int y, int w, int h);     /* menulerin sigacagi alan *
 /* ---- girdi yonlendirme ---- */
 void k_klavye(int id);             /* tuslar bu pencereye gider; 0: TALA'ya */
 void k_duzen(int kb);              /* 0 TR-Q, 1 US, 2 TR-F */
+void k_tekrar(int hiz, int ms);    /* basili tutulan tus: saniyede kac kez, kac ms sonra */
 void k_ustunde(int id, int x, int y); /* imlec bu pencerenin (ya da acilir penceresinin) ustunde; 0: degil */
 void k_dugme(int b, int basili);
 void k_kisayol(int id, int tus, int mod);           /* menuden: Linux girdi kodu ve KM_* */

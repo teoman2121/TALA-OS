@@ -67,6 +67,7 @@ case $aygit:$veri in
 esac
 mount -t tmpfs -o mode=755,size=60% ust /ust
 mkdir -p /ust/u /ust/i /veri
+atla=
 u=/ust/u w=/ust/i
 if [ -n "$veri" ] && mount -t ext4 -o noatime "$veri" /veri && ! grep -qw tala.temiz /proc/cmdline; then
   s=/veri/sistem k=$(cat $l/KIMLIK 2>/dev/null)
@@ -77,13 +78,15 @@ if [ -n "$veri" ] && mount -t ext4 -o noatime "$veri" /veri && ! grep -qw tala.t
     rm -rf $s/i
     echo "$k" > $s/KIMLIK
   fi
-  mkdir -p $s/u $s/i && chmod 755 $s/u && u=$s/u w=$s/i
+  if [ -e $s/ATLA ]; then rm -f $s/ATLA; atla=1 # masaustu acilamamisti: bu acilista degisiklikler kullanilmaz
+  else mkdir -p $s/u $s/i && chmod 755 $s/u && u=$s/u w=$s/i; fi
 fi
 mount -t overlay -o lowerdir=$alt,upperdir=$u,workdir=$w tala /yeni ||
   mount -t overlay -o lowerdir=$alt,upperdir=/ust/u,workdir=/ust/i tala /yeni || dur "kok birlestirilemedi"
 mount -t tmpfs -o mode=755,nosuid,nodev run /yeni/run
 mkdir -p /yeni/run/tala/ortam /yeni/run/tala/k1 /yeni/run/tala/k2 /yeni/run/tala/ust
 echo "$aygit" > /yeni/run/tala/aygit
+[ -z "$atla" ] || : > /yeni/run/tala/temiz
 for d in ortam k1 k2 ust; do mount --move /$d /yeni/run/tala/$d; done
 if [ -d /k3 ]; then mkdir /yeni/run/tala/k3; mount --move /k3 /yeni/run/tala/k3; fi
 if grep -q ' /veri ext4 ' /proc/mounts; then mkdir -p /yeni/run/tala/veri; mount --move /veri /yeni/run/tala/veri; fi
