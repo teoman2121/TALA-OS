@@ -1,4 +1,4 @@
-# gecici: onbellekteki Arch tabaniyla tek bir seyi dener
+# gecici: onbellekteki 32 bit tabanla acilis dongusu
 name: Ayikla
 on:
   push:
@@ -6,41 +6,41 @@ on:
     paths: [".github/workflows/ayikla.yml"]
 permissions: { contents: read, actions: read }
 jobs:
-  glycin:
+  i686:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
-        with: { path: taban, key: taban-arch-amd64-yok, restore-keys: taban-arch-amd64- }
-      - run: sudo apt-get update -qq; sudo NEEDRESTART_MODE=l apt-get install -y -qq qemu-system-x86 xorriso cpio squashfs-tools > /dev/null; sudo chmod 666 /dev/kvm; ls -l taban
+        with: { path: taban, key: taban-debian-i386-yok, restore-keys: taban-debian-i386- }
+      - run: ls -l taban; docker pull -q debian:trixie
       - run: |
-          mkdir -p lx/TALA/LINUX b d
-          mv taban/KOK.SQFS lx/TALA/LINUX/
-          mkdir -p k/etc; cp -R linux/katman/. linux/arch/katman/. k/; chmod 440 k/etc/sudoers.d/tala
+          cat > is.sh <<'SON'
+          apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-x86 ovmf-ia32 ovmf xorriso ipxe-qemu cpio squashfs-tools > /tmp/a.txt 2>&1 || tail /tmp/a.txt
+          grep -m1 'model name' /proc/cpuinfo
+          mkdir -p lx/TALA/LINUX b; mv taban/KOK.SQFS lx/TALA/LINUX/
+          mkdir -p k/etc/modprobe.d; cp -R linux/katman/. k/; chmod 440 k/etc/sudoers.d/tala; echo 'blacklist qemu_fw_cfg' > k/etc/modprobe.d/tala.conf
           mksquashfs k lx/TALA/LINUX/TALA.SQFS -quiet -no-progress -all-root > /dev/null
           install -m755 linux/acilis/init b/init
           { cat taban/INITRD.taban; (cd b && echo init | cpio -o -H newc --quiet | gzip -9); } > i
           xorriso -as mkisofs -quiet -R -o o.iso lx 2> /dev/null
-          cat > d/t.sh <<'SON'
-          cat > /tmp/p.py <<'PY'
-          import ctypes, sys
-          g = ctypes.CDLL("libgdk_pixbuf-2.0.so.0")
-          class E(ctypes.Structure): _fields_ = [("d", ctypes.c_uint), ("c", ctypes.c_int), ("m", ctypes.c_char_p)]
-          g.gdk_pixbuf_new_from_file.restype = ctypes.c_void_p
-          for f in sys.argv[1:]:
-              e = ctypes.POINTER(E)()
-              r = g.gdk_pixbuf_new_from_file(f.encode(), ctypes.byref(e))
-              print("==", f, "TAMAM" if r else "HATA " + e.contents.m.decode(errors="replace"))
-          PY
-          D="/usr/share/icons/hicolor/scalable/apps/steam.svg /usr/share/icons/Adwaita/scalable/status/image-missing.svg"
-          export HOME=/home/tala LANG=tr_TR.UTF-8 XDG_RUNTIME_DIR=/run/user/1000
-          mkdir -p /run/user/1000; chown tala /run/user/1000; chmod 700 /run/user/1000
-          K="setpriv --reuid=1000 --regid=1000 --init-groups"
-          echo "#### yetkisiz"; $K python3 /tmp/p.py $D
-          echo "#### wake_alarm"; $K --inh-caps=+wake_alarm --ambient-caps=+wake_alarm python3 /tmp/p.py $D
-          echo "#### temizlenmis"; $K --inh-caps=+wake_alarm --ambient-caps=+wake_alarm python3 -c 'import ctypes,os,sys; print("prctl", ctypes.CDLL(None).prctl(47, 4, 0, 0, 0)); os.execvp("python3", ["python3", "/tmp/p.py"] + sys.argv[1:])' $D
+          ac() { # $1: ad, $2: makine, $3: ek komut satiri, $4...: ek secenek
+            n=$1 mk=$2 ek=$3; shift 3
+            cp /usr/share/OVMF/OVMF32_VARS_4M.fd v-$n
+            timeout 22 qemu-system-i386 -machine $mk,accel=kvm -cpu max -global driver=cfi.pflash01,property=secure,value=on \
+              -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF32_CODE_4M.secboot.fd -drive if=pflash,format=raw,file=v-$n \
+              -m 2048 -smp 4 -display none -no-reboot -serial file:s-$n -nic user,model=virtio-net-pci -device virtio-gpu-pci -vga none \
+              -device qemu-xhci -device usb-kbd -device usb-tablet -cdrom o.iso -kernel taban/CEKIRDEK -initrd i \
+              -append "console=ttyS0,115200 ignore_loglevel initcall_debug systemd.unit=multi-user.target drm_kms_helper.fbdev_emulation=0 $ek" "$@" > q-$n 2>&1
+            r=$?
+            if [ $r = 124 ]; then echo "$n ACILDI  psmouse: $(grep -c 'psmouse_init' s-$n)"
+            else echo "$n COKTU ($r)  psmouse: $(grep -c 'psmouse_init' s-$n)"; tr -d '\r' < s-$n | grep calling | tail -3 | cut -c1-120; fi
+          }
+          Q=q35,smm=on
+          for t in 1 2; do
+            ac duz-$t $Q efi=noruntime & ac kara-$t $Q 'efi=noruntime modprobe.blacklist=psmouse' & wait
+            ac i8042-$t $Q,i8042=off efi=noruntime & ac noaux-$t $Q 'efi=noruntime i8042.noaux' & wait
+            ac pcspkr-$t $Q 'efi=noruntime modprobe.blacklist=pcspkr' & ac parport-$t $Q 'efi=noruntime modprobe.blacklist=parport_pc,parport' & wait
+          done
           SON
-          sed -i 's/^          //' d/t.sh
-          timeout 100 qemu-system-x86_64 -machine q35,accel=kvm -cpu max -m 3072 -smp 4 -display none -no-reboot -serial stdio -nic user \
-            -kernel taban/CEKIRDEK -initrd i -cdrom o.iso -drive file=fat:d,format=raw,if=virtio,readonly=on \
-            -append "console=ttyS0 loglevel=3 systemd.show_status=0 systemd.unit=kernel-command-line.target \"systemd.run=/bin/sh -c 'mkdir -p /run/d; mount -o ro /dev/vda1 /run/d; sleep 2; sh /run/d/t.sh > /dev/ttyS0 2>&1'\"" | cut -c1-4000
+          sed -i 's/^          //' is.sh
+          docker run --rm --privileged -v "$PWD:/w" -w /w debian:trixie bash is.sh
