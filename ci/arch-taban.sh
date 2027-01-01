@@ -60,7 +60,7 @@ find "$kok/usr" -name '*.pyc' -delete
 find "$kok/usr/lib" "$kok/usr/lib32" -maxdepth 1 -name '*.a' ! -name 'libc_nonshared.a' -delete 2>/dev/null || true
 if [ -d "$kok/usr/lib/firmware" ]; then
   find "$kok/usr/lib/firmware" -maxdepth 3 \( -name 'iwlwifi*' -o -name 'ibt-*' \) -delete
-  rm -rf -- "${kok:?}"/usr/lib/firmware/{rtlwifi,rtw88,rtw89,rtl_bt}
+  rm -rf -- "${kok:?}"/usr/lib/firmware/{rtlwifi,rtw88,rtw89,rtl_bt,brcm,cypress}
 fi
 du -xsm "$kok"/usr/* "$kok"/usr/share/* "$kok"/usr/lib/* 2>/dev/null | sort -rn | awk 'NR <= 24'
 mksquashfs "$kok" "$cikti/KOK.SQFS" -quiet -no-progress -noappend $sikistir -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*'

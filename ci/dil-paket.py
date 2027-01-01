@@ -99,7 +99,7 @@ class Paket:
             for satir in t.split("\n"):
                 p = []
                 for s in satir.split(" "):
-                    b = [x for x in re.split(r"(%[0-9]*[a-z%])", s) if x]
+                    b = [x for x in re.split(r"(%[0-9]*[a-z%]|[A-Za-z][A-Za-z0-9.@:/-]*)", s) if x]  # "وDock": Latin parca ana yazi tipiyle
                     b = [x if latin(x) else self.kod(x, dil, kisa) for x in b]
                     yerel = not latin(s)
                     if dil in RTL and yerel:

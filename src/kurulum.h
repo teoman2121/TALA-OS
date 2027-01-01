@@ -4,7 +4,7 @@ enum { KS_DIL, KS_BOLGE, KS_KULLANICI, KS_HESAP, KS_BITTI };
 enum { KA_DEVAM = 1, KA_GERI, KA_DIL, KA_KLAVYE, KA_TZ, KA_H24, KA_OTO, KA_TARIH, KA_ALAN, KA_MOD, KA_KAYIT };
 enum { NO_HESAP_CIHAZ = 2400, NO_HESAP_GIRIS, NO_HESAP_ARKA, NO_SAAT, NO_HESAP_AL, NO_HESAP_VER, NO_HESAP_SON };
 enum { EA_AD, EA_PAROLA, EA_PAROLA2, EA_EPOSTA, EA_HPAROLA, EA_N };
-static int kur_acik, kur_tek, kur_sayfa, kur_odak = -1, kur_mod = 2, kur_mesgul, kur_ust = -1;
+static int kur_acik, kur_tek, kur_sayfa, kur_odak = -1, kur_mod = 2, kur_mesgul, kur_ust = -1, kur_sonra;
 static CH kur_hata[160], kur_m[EA_N][96], makine_kayitli[4], hesap_eposta[96];
 static Editor kur_ed[EA_N];
 static int kur_tarih[5]; /* gun ay yil saat dakika */
@@ -12,8 +12,12 @@ static Ui kur_ui;
 static Hit kur_h[64];
 #ifdef TALA_LINUX
 #define KUR_HESAP 1
+/* ISO'dan acilan gecici oturum: kayitli makine yok, hesaba girilemez; istek cfg.kurulum'da (2: giris, 3: yeni hesap) saklanir,
+ * dosyalar diske gecip yeniden acilinca hesap sayfasi kendiliginden gelir (hesap_esitle) */
+#define KUR_GECICI (!kur_tek && !k_saklama())
 #else
 #define KUR_HESAP 0
+#define KUR_GECICI 0
 #endif
 
 /* "anahtar=deger" dosyasindan bir satir */
@@ -40,7 +44,7 @@ static void kur_sayfaya(int s) {
     static const int ILK[] = {-1, -1, EA_AD, -1, -1};
     kur_sayfa = s;
     kur_hata[0] = 0;
-    kur_odak = s == KS_HESAP && kur_mod < 2 ? EA_EPOSTA : ILK[s];
+    kur_odak = s == KS_HESAP && kur_mod < 2 && !KUR_GECICI ? EA_EPOSTA : ILK[s];
     kur_goster();
 }
 static void kurulum_ac(int yalniz_hesap) {
@@ -62,7 +66,7 @@ static void kurulum_ac(int yalniz_hesap) {
 static void kur_kapat(void) {
     for (int i = EA_PAROLA; i < EA_N; i++) memset(kur_m[i], 0, sizeof kur_m[i]);
     if (!kur_tek) {
-        cfg.kurulum = 1;
+        cfg.kurulum = kur_sonra ? kur_sonra : 1;
         settings_save();
     }
     kur_acik = 0;
@@ -211,6 +215,13 @@ static void hesap_esitle(u64 t) {
     static u64 son;
     static int okundu;
     if (!okundu) { okundu = 1; hesap_oku(); }
+    if (cfg.kurulum > 1 && !locked && !kur_acik && k_saklama()) { /* gecici oturumda istenen hesap girisi */
+        int yeni = cfg.kurulum - 2;
+        cfg.kurulum = 1;
+        settings_save();
+        if (!hesap_eposta[0]) { lock_screen(1); kurulum_ac(1); kur_mod = yeni; kur_goster(); }
+        return;
+    }
     esit_yokla(t);
     if (locked || !cfg.kurulum || !cfg.kayit || makine_kayitli[0] || !k_saklama() || (son && t - son < 600000000ull)) return;
     son = t;
@@ -253,6 +264,7 @@ static void kur_devam(void) {
         return;
     case KS_HESAP:
 #ifdef TALA_LINUX
+        if (KUR_GECICI) { kur_sonra = kur_mod < 2 ? 2 + kur_mod : 0; kur_sayfaya(KS_BITTI); return; }
         if (kur_mod < 2 && !kur_m[EA_EPOSTA][0]) { scpy(kur_hata, u"Geçerli bir e-posta adresi yazın.", 160); kur_goster(); return; }
         if (kur_mod < 2 && slen(kur_m[EA_HPAROLA]) < 8) { scpy(kur_hata, u"Parola en az 8 karakter olmalı.", 160); kur_goster(); return; }
         if (kur_mod < 2 && ((!cfg.kayit && !makine_kayitli[0]) || !k_saklama())) { /* sunucu yalnizca kayitli makineleri kabul eder */
@@ -292,7 +304,7 @@ static void kur_eylem(int act, int arg) {
         break;
     }
     case KA_ALAN: kur_odak = arg; break;
-    case KA_MOD: kur_mod = arg; kur_hata[0] = 0; kur_odak = arg < 2 ? EA_EPOSTA : -1; break;
+    case KA_MOD: kur_mod = arg; kur_hata[0] = 0; kur_odak = arg < 2 && !KUR_GECICI ? EA_EPOSTA : -1; break;
     case KA_KAYIT: cfg.kayit = !cfg.kayit; break;
     }
     if (act <= KA_OTO) settings_changed();
@@ -387,7 +399,8 @@ static void kur_ciz(void) {
     case KS_HESAP: {
         static const CH *MD[] = {u"Giriş Yap", u"Hesap Oluştur", u"Şimdi Değil"};
         segmented(x, y, iw, 30, MD, 3, kur_mod, 31, KA_MOD);
-        if (kur_mod < 2) {
+        if (kur_mod < 2 && KUR_GECICI) wrap_text(FT(F_R13), u"Dosyalarınız bir diske kaydedilip bilgisayar yeniden başlayınca hesap ekranı kendiliğinden açılır.", iw, x, y + 54, 19, T.text2, 1, 0);
+        else if (kur_mod < 2) {
             kur_alan(x, y + 46, iw, u"E-posta", EA_EPOSTA);
             kur_alan(x, y + 112, iw, u"TALA Hesabı parolası (en az 8 karakter)", EA_HPAROLA);
         } else wrap_text(FT(F_R13), u"Giriş yaparsanız dil ve görünüm gibi tercihleriniz hesabınıza kaydedilir; dosyalarınız eşitlenmez.", iw, x, y + 62 + 19 * wrap_text(FT(F_R13), u"Hesap isteğe bağlıdır; TALA-OS hesap olmadan da eksiksiz çalışır. Daha sonra Sistem Ayarları'ndan giriş yapabilirsiniz.",
@@ -419,7 +432,7 @@ static void kur_ciz(void) {
     else if (kur_hata[0]) text_c(FT(F_R13), W / 2, ay, kur_hata, RGB(0xFF3B30));
     int by = Y + h - 58, son = kur_sayfa == KS_BITTI;
     if (kur_sayfa || kur_tek) button(x, by, 130, 34, kur_tek ? u"Vazgeç" : u"Geri", 0, KA_GERI, 0);
-    button(X + w - 50 - 150, by, 150, 34, son ? u"Başla" : kur_sayfa == KS_HESAP && kur_mod < 2 ? (kur_mod ? u"Hesap Oluştur" : u"Giriş Yap") : u"Devam", 1, KA_DEVAM, 0);
+    button(X + w - 50 - 150, by, 150, 34, son ? u"Başla" : kur_sayfa == KS_HESAP && kur_mod < 2 && !KUR_GECICI ? (kur_mod ? u"Hesap Oluştur" : u"Giriş Yap") : u"Devam", 1, KA_DEVAM, 0);
     int ns = KUR_HESAP ? 5 : 4, s = son ? ns - 1 : kur_sayfa;
     for (int i = 0; i < ns && !kur_tek; i++) circle(W / 2 - (ns - 1) * 8 + i * 16.0f, by + 17.0f, 3.5f, i == s ? T.accent : T.text3);
 }
@@ -452,7 +465,7 @@ static void kur_tus(const Key *k) {
         const int *s = SIRA[kur_sayfa];
         int i = 0, n = 0;
         while (s[n] >= 0) { if (s[n] == kur_odak) i = n; n++; }
-        if (n && !(kur_sayfa == KS_HESAP && kur_mod == 2)) kur_odak = s[(i + (k->shift ? n - 1 : 1)) % n];
+        if (n && !(kur_sayfa == KS_HESAP && (kur_mod == 2 || KUR_GECICI))) kur_odak = s[(i + (k->shift ? n - 1 : 1)) % n];
     } else if (kur_sayfa == KS_DIL && k->scan >= 1 && k->scan <= 4) {
         static const int D[] = {0, -3, 3, 1, -1};
         dil_sec(iclamp(cfg.dil + D[k->scan], 0, NDIL - 1));

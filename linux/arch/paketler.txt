@@ -27,4 +27,6 @@ vulkan-swrast vulkan-virtio
 [x86_64] lib32-libpulse lib32-alsa-plugins lib32-pipewire
 [aarch64] python
 # aygit yazilimi: ekran kartlari ve kablolu ag
-[x86_64] linux-firmware-amdgpu linux-firmware-radeon linux-firmware-intel linux-firmware-nvidia linux-firmware-realtek
+[x86_64] linux-firmware-amdgpu linux-firmware-radeon linux-firmware-intel linux-firmware-nvidia linux-firmware-realtek linux-firmware-broadcom linux-firmware-cirrus
+# dizustu bilgisayarlarin sesi
+[x86_64] sof-firmware alsa-ucm-conf

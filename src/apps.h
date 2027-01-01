@@ -151,7 +151,7 @@ static const struct { const CH *k; int *v; int lo, hi; } KEYS[] = {
     {u"ssettings", &cfg.spot_settings, 0, 1}, {u"scalc", &cfg.spot_calc, 0, 1}, {u"shuffle", &cfg.shuffle, 0, 1440},
     {u"lockdown", &cfg.lockdown, 0, 1}, {u"login", &cfg.login_mask, 0, 0xFFFFF}, {u"ses", &cfg.ses, 0, 100},
     {u"tekrar", &cfg.tekrar, 0, 2}, {u"gecikme", &cfg.gecikme, 0, 2},
-    {u"dil", &cfg.dil, 0, NDIL - 1}, {u"kurulum", &cfg.kurulum, 0, 1}, {u"kayit", &cfg.kayit, 0, 1}, {u"saatoto", &cfg.saat_oto, 0, 1}};
+    {u"dil", &cfg.dil, 0, NDIL - 1}, {u"kurulum", &cfg.kurulum, 0, 3}, {u"kayit", &cfg.kayit, 0, 1}, {u"saatoto", &cfg.saat_oto, 0, 1}};
 #define NKEYS ((int)(sizeof KEYS / sizeof KEYS[0]))
 static u64 save_at;
 static void ascii_of(char *out, const CH *in, int cap) {

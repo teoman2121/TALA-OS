@@ -42,6 +42,11 @@ case $(uname -m) in
   *) bildir "Steam bu işlemci için yok."; exit 1 ;;
 esac
 if [ ! -x "$calistir" ] || [ -d "$g" ]; then
+  bos=$(df -Pk "$HOME" | awk 'NR == 2 {print int($4 / 1048576)}')
+  if [ "${bos:-9}" -lt 4 ]; then # gecici oturumda dosyalar bellektedir
+    bildir "Steam için en az 4 GB boş yer gerekir, şu an $bos GB var. Sistem Ayarları > Genel > Depolama'dan boş bir disk seçip yeniden deneyin."
+    exit 1
+  fi
   mkdir -p "$g"
   "kur_$m" || { bildir "Steam kurulamadı. İnternet bağlantınızı ve boş yerinizi denetleyip yeniden açın."; exit 1; }
   bitti

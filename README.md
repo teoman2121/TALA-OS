@@ -31,13 +31,8 @@ Wine ve Proton hazırdır.
 |---|---|---|---|---|
 | x86_64 | Arch Linux | var | var | var |
 | ARM64 | Arch Linux ARM | Valve'ın ARM64 istemcisi | var | Proton'un içinde |
-| i686 (32 bit) | Debian 13 | – | – | – |
-| ARM32 | Debian 13 | – | – | – |
-| RISC-V 64 | Debian 13 | – | – | – |
-| LoongArch 64 | Debian 14 (geliştirme) | – | – | – |
 
-Arch Linux yalnızca x86_64 içindir; ARM64 sürümü ayrı bir topluluk projesi olan Arch Linux ARM'i kullanır. Diğer
-mimariler Debian tabanlıdır: masaüstü aynıdır, `pacman` yerine `apt` bulunur.
+Arch Linux yalnızca x86_64 içindir; ARM64 sürümü ayrı bir topluluk projesi olan Arch Linux ARM'i kullanır.
 
 **Steam** dosyaları TALA-OS ile dağıtılmaz: simgesine ilk bastığınızda istemci doğrudan Valve'ın sunucusundan kurulur.
 Epic'in Linux sürümü yoktur; Epic hesabınızla **Heroic** üzerinden girersiniz.
@@ -54,7 +49,8 @@ oynanacak hızda çalışmaz. Kopya koruması ve hile önleme yazılımı olan b
 | Disk | – | 20 GB (oyunlar için daha fazla) |
 | Ekran kartı (VirtualBox) | VMSVGA | VMSVGA, 128 MB |
 
-EFI açık, Secure Boot kapalı olmalıdır. 32 bit x86 sürümünde Linux katmanı SSE2 ister.
+Secure Boot kapalı olmalıdır. x86_64 ISO'su 64 bit UEFI, 32 bit UEFI ve eski BIOS ile açılır; hafif kip yalnızca 64 bit
+UEFI'dedir. Gerçek bilgisayarlarda henüz denenmedi. Wi-Fi ve Bluetooth yoktur; internet için kablo gerekir.
 
 Bellek 1 GB'tan azsa ya da açılışta **Esc**'e basarsanız **hafif kip** açılır: aynı masaüstü, Linux olmadan,
 doğrudan UEFI üzerinde çalışır. Bu kipte internet, ses, tarayıcı, mağaza, oyunlar ve AppImage yoktur.
@@ -63,9 +59,8 @@ doğrudan UEFI üzerinde çalışır. Bu kipte internet, ses, tarayıcı, mağaz
 
 | Nereden açıldı | Dosyalar ve ayarlar |
 |---|---|
-| VDI diski (ARM64, x86_64) | diskte kalır |
 | USB belleğe yazılmış ISO | bellekteki boş alanda kalır |
-| CD/ISO, makinede tamamen boş bir disk varsa | sorar; kabul ederseniz o disk biçimlendirilir ve kullanılır |
+| CD/ISO, makinede tamamen boş bir disk varsa (önerilen) | sorar; kabul ederseniz o disk biçimlendirilir ve kullanılır |
 | CD/ISO | bellektedir, kapatınca silinir |
 
 İçinde veri ya da bölüm bulunan disklere dokunulmaz.

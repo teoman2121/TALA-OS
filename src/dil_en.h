@@ -485,6 +485,7 @@ static const struct { u32 h; const CH *s; } DIL_EN[] = {
     {0x8EC50582u, u"Wallpapers"},
     {0x8EEC5B63u, u"Change wallpaper automatically"},
     {0x8F0CED87u, u"AI & Voice Assistant"},
+    {0x8F1C9A3Du, u"Once your files are saved to a disk and the computer restarts, the account screen opens by itself."},
     {0x90A7D4A4u, u"The old resolution returns in %d seconds if you do not confirm."},
     {0x90B9C699u, u"Internet"},
     {0x90C05223u, u"To sign in, this computer must be registered and your files kept on a disk."},

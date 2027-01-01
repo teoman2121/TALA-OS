@@ -653,7 +653,12 @@ OLAY(yeni_x) {
 
 /* ================= cizim: istemci yuzeyleri TALA'nin tamponlarina ================= */
 typedef struct { struct wlr_buffer b; void *veri; size_t adim; } Bellek;
-static void bellek_yok(struct wlr_buffer *b) { free(wl_container_of(b, (Bellek *)0, b)); }
+static void bellek_yok(struct wlr_buffer *b) {
+#if SURUM(0, 19)
+    wlr_buffer_finish(b); /* 0.19'dan beri bunu tamponun sahibi cagirir: yoksa cizici ayni adresteki eski tamponu (eski boyuyla) kullanir */
+#endif
+    free(wl_container_of(b, (Bellek *)0, b));
+}
 static bool bellek_ac(struct wlr_buffer *b, uint32_t bayrak, void **veri, uint32_t *bicim, size_t *adim) {
     Bellek *m = wl_container_of(b, m, b);
     (void)bayrak;

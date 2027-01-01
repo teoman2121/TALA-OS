@@ -131,7 +131,7 @@ jobs:
         run: |
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates curl git python3 cpio squashfs-tools dosfstools mtools xorriso \
-            zstd fdisk qemu-utils ipxe-qemu e2fsprogs python3-pil python3-babel libraqm0 fonts-noto-core fonts-noto-cjk ${{ inputs.paket }} > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
+            zstd fdisk qemu-utils ipxe-qemu e2fsprogs python3-pil python3-babel libraqm0 fonts-noto-core fonts-noto-cjk ${{ inputs.ad == 'x86_64' && 'grub-common grub-pc-bin grub-efi-ia32-bin' || '' }} ${{ inputs.paket }} > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
       - name: ISO
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -144,16 +144,12 @@ jobs:
           DAGITIM=${{ inputs.dagitim }} ARCH=${{ inputs.arch }} KATALOG=katalog/katalog-${{ inputs.kat }}.tsv ci/linux-katman.sh gelen/yapim-${{ inputs.deb }} gelen/taban-${{ inputs.deb }} lx
           ci/derle.sh ${{ inputs.m }} tala.efi
           ci/iso.sh ${{ inputs.m }} tala.efi out/TALA-OS-${{ inputs.ad }}.iso lx
-          case ${{ inputs.ad }} in x86_64|arm64) ci/iso.sh ${{ inputs.m }} tala.efi out/TALA-OS-${{ inputs.ad }}.vdi lx ;; esac
           # deneme surumu: ayni dosyalar, seri kapiya gunluk
           cp -r lx lx-deneme
           echo "console=tty0 console=${{ inputs.seri }},115200 loglevel=4 vt.global_cursor_default=0 systemd.journald.forward_to_console=1 systemd.journald.max_level_console=notice tala.deneme" > lx-deneme/KOMUT.TXT
           ci/iso.sh ${{ inputs.m }} tala.efi deneme.iso lx-deneme
       - uses: actions/upload-artifact@v4
         with: { name: "iso-${{ inputs.ad }}", path: "out/*.iso", compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        if: inputs.ad == 'x86_64' || inputs.ad == 'arm64'
-        with: { name: "vdi-${{ inputs.ad }}", path: "out/*.vdi", compression-level: 0, retention-days: 3 }
       - uses: actions/upload-artifact@v4
         with: { name: "deneme-${{ inputs.ad }}", path: "deneme.iso\nkatalog", compression-level: 0, retention-days: 1 }
   dene: # her deneme ayri makinede, ayni anda
@@ -167,7 +163,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        is: ${{ fromJSON(inputs.ad == 'x86_64' && '["gez","ayar","oyun","disk","usb","hafif"]' || '["gez","hafif"]') }}
+        is: ${{ fromJSON(inputs.ad == 'x86_64' && '["gez","ayar","oyun","disk","usb","hafif","bios","biosusb","efi32","eski","kartsiz","nvme"]' || inputs.ad == 'arm64' && '["gez","disk","hafif","kartsiz","nvme"]' || '["gez","hafif"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -176,7 +172,7 @@ jobs:
         run: |
           apt-get update -qq
           DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates curl git python3 dosfstools mtools xorriso \
-            fdisk qemu-utils ipxe-qemu e2fsprogs python3-pil ${{ inputs.paket }} > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
+            fdisk qemu-utils ipxe-qemu e2fsprogs python3-pil ${{ inputs.ad == 'x86_64' && 'ovmf-ia32' || '' }} ${{ inputs.paket }} > /tmp/apt.txt 2>&1 || { tail -40 /tmp/apt.txt; exit 1; }
       - name: Ac, gez, AppImage ac, magazadan yukle, kapat
         if: matrix.is == 'gez'
         run: |
@@ -197,10 +193,13 @@ jobs:
           timeout 1500 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --virtio --oyun=/tmp/oyun.exe
       - name: Bos diske kaydet, yeniden baslat
         if: matrix.is == 'disk'
-        run: timeout 300 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --disk
+        run: timeout ${{ inputs.ad == 'x86_64' && 300 || 2400 }} python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --disk
       - name: USB bellekten ac
         if: matrix.is == 'usb'
         run: timeout 300 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --usb --linux=
+      - name: Baska donanimla ac
+        if: contains(fromJSON('["bios","biosusb","efi32","eski","kartsiz","nvme"]'), matrix.is)
+        run: timeout ${{ inputs.ad == 'x86_64' && 400 || 2400 }} python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --donanim=${{ matrix.is }}
       - name: Az bellekle ac (hafif kip)
         if: matrix.is == 'hafif'
         run: timeout 600 python3 ci/dene.py ${{ inputs.m }} deneme.iso goruntuler --hafif
@@ -209,7 +208,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          case ${{ matrix.is }} in gez) o=virtio-linux ;; ayar) o=virtio-ayar ;; oyun) o=virtio-oyun ;; *) o=${{ matrix.is }} ;; esac
+          case ${{ matrix.is }} in gez) o=virtio-linux ;; ayar) o=virtio-ayar ;; oyun) o=virtio-oyun ;; bios|biosusb|efi32|eski|kartsiz|nvme) o=donanim-${{ matrix.is }}-linux ;; *) o=${{ matrix.is }} ;; esac
           [ ! -d goruntuler ] || ci/goruntu-gonder.sh goruntuler ekran-linux "${{ inputs.m }}-$o-"
   gecti: # yalnizca butun denemeleri gecen mimari yayinlanir
     needs: dene

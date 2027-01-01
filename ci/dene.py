@@ -14,6 +14,7 @@ Kullanim: dene.py <mimari> <dosya.iso> <goruntu klasoru> [secenekler]
   --ayar     Arch tabanli ISO, kalici diskle: Sistem Ayarlari saat dilimini, bilgisayar adini ve paketleri gercekten
              degistirmeli; sistem bozulursa bilgisayar degisiklikler olmadan acilmali
   --oyun=A.exe  Arch tabanli ISO: Gorev Yoneticisi, pacman, Wine, Proton, Heroic ve Steam denenir
+  --donanim=D  Linux katmanli ISO, baska bir donanimla masaustune kadar: bios | biosusb | efi32 | eski | kartsiz | nvme
   --hafif    Linux katmanli ISO, 768 MB bellekle: hafif kip (Linux'suz masaustu) acilmali
 
 Sira: kilit ekrani gelir -> Enter ile oturum acilir -> Sistem Ayarlari'ndan cozunurluk degistirilir ->
@@ -34,7 +35,8 @@ SEC = sys.argv[4:]
 USB, PS2, VIRTIO, KISA, OLC, DISK, HAFIF, AYAR = ("--" + s in SEC for s in ("usb", "ps2", "virtio", "kisa", "olc", "disk", "hafif", "ayar"))
 VBOX = next((s.split("=")[1] for s in SEC if s.startswith("--vbox=")), None)
 OYUN = next((s.split("=")[1] for s in SEC if s.startswith("--oyun=")), None)
-LINUX = next(([y for y in s.split("=")[1].split(",") if y] for s in SEC if s.startswith("--linux=")), [] if DISK or AYAR or OYUN is not None else None)
+DONANIM = next((s.split("=")[1] for s in SEC if s.startswith("--donanim=")), None)
+LINUX = next(([y for y in s.split("=")[1].split(",") if y] for s in SEC if s.startswith("--linux=")), [] if DISK or AYAR or DONANIM or OYUN is not None else None)
 ad = arch + "".join("-" + s.lstrip("-").replace("=", "-") for s in SEC if s != "--kisa" and not s.startswith(("--linux", "--oyun"))) + ("-oyun" if OYUN is not None else "") + ("-linux" if LINUX is not None else "")
 os.makedirs(outdir, exist_ok=True)
 tmp = tempfile.mkdtemp()
@@ -125,15 +127,18 @@ class Qemu:
         else:
             q += ["-drive", f"if=none,id=ortam,format=raw,readonly=on,file={iso}",
                   "-device", "virtio-scsi-pci", "-device", "scsi-cd,drive=ortam"]
-        if DISK or AYAR:
+        if DISK or AYAR or OYUN is not None:
+            boy = (24 if OYUN is not None else 8) << 30
             self.disk = f"{tmp}/bos.img"
             with open(self.disk, "wb") as f:
-                f.truncate(8 << 30)
-            if AYAR:  # TALA'nin daha once hazirladigi disk
+                f.truncate(boy)
+            if not DISK:  # TALA'nin daha once hazirladigi disk
                 subprocess.run(["sfdisk", "-q", "--label", "gpt", self.disk], check=True, text=True,
                                input='start=2048, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name="TALA-VERI"\n')
-                subprocess.run(["mkfs.ext4", "-q", "-F", "-L", "TALA-VERI", "-E", f"offset={1 << 20}", self.disk, str(((8 << 30) - (2 << 20)) // 1024) + "k"], check=True)
+                subprocess.run(["mkfs.ext4", "-q", "-F", "-L", "TALA-VERI", "-E", f"offset={1 << 20}", self.disk, str((boy - (2 << 20)) // 1024) + "k"], check=True)
             q += ["-drive", f"if=none,id=bos,format=raw,file={self.disk}", "-device", "virtio-blk-pci,drive=bos"]
+        if DONANIM:
+            q = self.donanim(DONANIM, hiz, fw)
         yaz("hizlandirma:", hiz if x86 else "yok (ceviri)")
         self.p = subprocess.Popen(q, stderr=subprocess.STDOUT, stdout=open(self.gunluk, "w"))
         self.olaylar = []
@@ -151,6 +156,40 @@ class Qemu:
         self.f = self.s.makefile("rw")
         self.f.readline()
         self.komut("qmp_capabilities")
+
+    def donanim(self, d, hiz, fw):
+        """gercek bilgisayarlarda rastlanan duzenler; hepsi ayni ISO'yu acmali"""
+        ortak = ["-display", "none", "-no-reboot", "-serial", f"file:{seri}", "-qmp", f"unix:{tmp}/qmp,server=on,wait=off"]
+        usb = ["-device", "qemu-xhci,id=xhci", "-device", "usb-kbd", "-device", "usb-tablet"]
+        cd = ["-drive", f"if=none,id=ortam,format=raw,readonly=on,file={iso}"]
+        bellek = ["-drive", f"if=none,id=ortam,format=raw,file={iso}", "-device", "usb-storage,drive=ortam,removable=on,bootindex=0"]
+        if d in ("biosusb", "nvme") or arch == "aarch64":
+            shutil.copy(iso, f"{tmp}/ortam.iso")
+            os.truncate(f"{tmp}/ortam.iso", (os.path.getsize(iso) + (4 << 30)) // 512 * 512)
+            cd = ["-drive", f"if=none,id=ortam,format=raw,file={tmp}/ortam.iso"]
+            bellek = cd + bellek[2:]
+        nvme = cd + ["-device", "nvme,serial=tala,drive=ortam,bootindex=0"]
+        if arch == "aarch64":
+            q = ["qemu-system-aarch64", "-machine", "virt", "-bios", ilk(f"{fw}/qemu-efi-aarch64/QEMU_EFI.fd"), "-smp", "4", "-m", "3072"]
+            if d == "kartsiz":  # en eski ARMv8 islemci, yalnizca aygit yaziliminin kare tamponu
+                return q + ["-cpu", "cortex-a57", "-device", "ramfb", "-nic", "user,model=e1000e", *usb, *cd, "-device", "usb-storage,drive=ortam", *ortak]
+            return q + ["-cpu", "neoverse-n1", "-device", "virtio-gpu-pci", "-nic", "user,model=virtio-net-pci", *usb, *nvme, *ortak]
+        x = ["qemu-system-x86_64", "-cpu", "qemu64" if d == "eski" else "max"]
+        q35 = ["-machine", f"q35,accel={hiz}"]
+        efi = pflash(ilk(f"{fw}/OVMF/OVMF_CODE_4M.fd"), kopya(f"{fw}/OVMF/OVMF_VARS_4M.fd"))
+        ahci = cd + ["-device", "ide-cd,drive=ortam,bootindex=0"]
+        if d == "bios":  # UEFI yok, IDE CD surucusu, PS/2 klavye
+            return x + ["-machine", f"pc,accel={hiz}", "-m", "3072", "-smp", "2", "-vga", "std", "-nic", "user,model=e1000", "-usb", "-device", "usb-tablet", *ahci, *ortak]
+        if d == "biosusb":
+            return x + q35 + ["-m", "3072", "-smp", "2", "-vga", "vmware", "-nic", "user,model=rtl8139", *usb, *bellek, *ortak]
+        if d == "efi32":
+            return x + ["-machine", f"q35,smm=on,accel={hiz}", "-global", "driver=cfi.pflash01,property=secure,value=on",
+                        *pflash(ilk(f"{fw}/OVMF/OVMF32_CODE_4M.secboot.fd"), kopya(f"{fw}/OVMF/OVMF32_VARS_4M.fd")), "-m", "3072", "-smp", "2", "-vga", "std", "-nic", "user,model=e1000e", *usb, *ahci, *ortak]
+        if d == "eski":  # yalnizca SSE2, tek cekirdek, 2 GB
+            return x + q35 + efi + ["-m", "2048", "-smp", "1", "-vga", "cirrus", "-nic", "user,model=e1000e", *usb, *ahci, *ortak]
+        if d == "kartsiz":
+            return x + q35 + efi + ["-m", "3072", "-smp", "2", "-vga", "none", "-device", "ramfb", "-nic", "user,model=e1000e", *usb, *ahci, *ortak]
+        return x + q35 + efi + ["-m", "3072", "-smp", "4", "-vga", "qxl", "-nic", "user,model=igb", *usb, *nvme, *ortak]
 
     def komut(self, ad_, **arg):
         try:
@@ -519,10 +558,10 @@ def adrese_git(adres):
 
 def teshis(sunucu, ad_):
     """acik Terminal'de ci/teshis.sh calistirilir; yazdiklari gunluge gecer"""
-    yazi("curl -o t.sh 10.0.2.2:8000/teshis.sh", trq=True)
+    yazi("curl -o /tmp/t.sh 10.0.2.2:8000/teshis.sh", trq=True)
     m.tus("ret")
     time.sleep(2 * m.yavas)
-    yazi("sh t.sh 10.0.2.2:8000 " + ad_, trq=True)
+    yazi("sh /tmp/t.sh 10.0.2.2:8000 " + ad_, trq=True)
     m.tus("ret")
     son = time.time() + 30 * m.yavas
     while "teshis-" + ad_ not in sunucu.gelen and time.time() < son:
@@ -555,6 +594,16 @@ def linux_akisi():
             yaz("tarayici", olcum)
             break
         time.sleep(0.5)
+    time.sleep(2 * m.yavas)
+    ilk = m.goruntu()
+    m.tus("ctrl", "alt", "f")  # Pencereyi Buyut; ikincisinde eski boyuna doner
+    bekle("tarayici buyudu", lambda g: fark(ilk, g) > 0.08, 40)
+    time.sleep(2 * m.yavas)
+    kaydet("5-buyuk")
+    m.tus("ctrl", "alt", "f")
+    if not bekle("tarayici eski boyunda", lambda g: fark(ilk, g) < 0.02, 40, sart=False):
+        kaydet("hata")
+        raise RuntimeError("pencere eski boyuna donunce bozuk cizildi")
     for i, dosya in enumerate(adlar):
         if i:
             spotlight("tarayici")
@@ -698,6 +747,12 @@ def oyun_akisi():
             bekle("windows penceresi", lambda g: fark(onceki, g) > 0.06, 240 if proton else 120)
             time.sleep(4)
             kaydet("w3-proton" if proton else "w2-wine")
+            w, h, d = m.goruntu()
+            alt = [d[(y * w + x) * 3:(y * w + x) * 3 + 3] for y in range(560, 700, 3) for x in range(750, 1140, 3)]
+            tek = max(alt.count(r) for r in set(alt)) / len(alt)  # PuTTY'nin alt yarisi: agac ve kutular; bos ya da bozuksa tek renk
+            yaz(f"pencerenin alt yarisinda en yaygin renk: %{tek * 100:.0f}")
+            if tek > 0.96:
+                raise RuntimeError("pencerenin icerigi cizilmedi")
             bitir()
         return f
 
@@ -735,7 +790,7 @@ def oyun_akisi():
         dene("wine", windows(False))
         dene("proton", windows(True))
     dene("heroic", magaza_("heroic", 120, 0.2))
-    dene("steam", magaza_("steam", 420, 0.03))
+    dene("steam", magaza_("steam", 800, 0.03))
     if hatalar:
         raise RuntimeError("calismayanlar: " + ", ".join(hatalar))
 
@@ -779,7 +834,7 @@ def ayar_akisi():
     time.sleep(1)
     kaydet("a2-ses")
     spotlight("destek")
-    time.sleep(8)
+    time.sleep(18)
     kaydet("a2-destek")
     m.tus("meta_l", "w")
     time.sleep(1)
@@ -804,8 +859,15 @@ def ayar_akisi():
     # eski bir paket kurulur, Ayarlar'dan guncellenir
     yazi("sudo pacman -U --noconfirm https://archive.archlinux.org/packages/n/nano/nano-8.3-1-x86_64.pkg.tar.zst", trq=True)
     m.tus("ret")
-    time.sleep(5)
-    if "downgraded nano" not in al("/var/log/pacman.log", "gunluk", 180):  # curl, pacman bitince calisir
+    bos = 0
+    for _ in range(60):  # pacman bitene kadar: o surerken yazilanlarin bir bolumunu yutuyor
+        time.sleep(2)
+        a_ = m.goruntu()
+        time.sleep(1)
+        bos = bos + 1 if fark(a_, m.goruntu()) < 0.0005 else 0
+        if bos == 4:
+            break
+    if "downgraded nano" not in al("/var/log/pacman.log", "gunluk", 60):
         kaydet("a-hata")
         raise RuntimeError("pacman eski paketi kurmadi")
     yaz("eski paket kuruldu")
@@ -966,10 +1028,10 @@ try:
         ayar_akisi()
     elif OYUN is not None:
         oyun_akisi()
-    elif LINUX is not None:
+    elif LINUX is not None and not DONANIM:
         linux_akisi()
 
-    if kilit[:2] == (1920, 1080) and fareli and OYUN is None and not AYAR and not (PS2 and not VBOX) and (LINUX is None or VIRTIO or VBOX):
+    if kilit[:2] == (1920, 1080) and fareli and OYUN is None and not AYAR and not DONANIM and not (PS2 and not VBOX) and (LINUX is None or VIRTIO or VBOX):
         spotlight("ekranlar")
         kaydet("4-ekranlar")
         tikla(812, 470)  # listenin ilk satiri: en buyuk cozunurluk
