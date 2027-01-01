@@ -32,4 +32,28 @@ jobs:
           sed -i 's/^          //' d/t.sh
           timeout 150 qemu-system-x86_64 -machine q35,accel=kvm -cpu max -m 3072 -smp 4 -display none -no-reboot -serial stdio -nic user \
             -kernel k -initrd i -cdrom iso/TALA-OS-x86_64.iso -drive file=fat:d,format=raw,if=virtio,readonly=on \
-            -append "console=ttyS0 loglevel=3 systemd.show_status=0 \"systemd.run=/bin/sh -c 'mkdir -p /run/d; mount -o ro /dev/vda1 /run/d; sleep 3; sh /run/d/t.sh > /dev/ttyS0 2>&1'\"" | tee g.txt | cut -c1-500
+            -append "console=ttyS0 loglevel=3 systemd.show_status=0 systemd.unit=kernel-command-line.target \"systemd.run=/bin/sh -c 'mkdir -p /run/d; mount -o ro /dev/vda1 /run/d; sleep 3; sh /run/d/t.sh > /dev/ttyS0 2>&1'\"" | tee g.txt | cut -c1-500
+  i686:
+    runs-on: ubuntu-24.04
+    container: { image: "debian:trixie", options: --privileged }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: iso-i686, path: iso, run-id: 53118423912, github-token: "${{ github.token }}" }
+      - run: apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends qemu-system-x86 ovmf-ia32 xorriso ipxe-qemu > /tmp/a.txt 2>&1 || tail /tmp/a.txt
+      - shell: bash
+        run: |
+          grep -m1 'model name' /proc/cpuinfo; ls /usr/share/OVMF
+          xorriso -osirrox on -indev iso/TALA-OS-i686.iso -extract /TALA/LINUX/CEKIRDEK k -extract /TALA/LINUX/INITRD i 2> /dev/null
+          ac() { # $1: ad, $2: islemci, $3: ek komut satiri
+            cp /usr/share/OVMF/OVMF32_VARS_4M.fd v-$1
+            timeout 32 qemu-system-i386 -machine q35,smm=on,accel=kvm -cpu $2 -global driver=cfi.pflash01,property=secure,value=on \
+              -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF32_CODE_4M.secboot.fd -drive if=pflash,format=raw,file=v-$1 \
+              -m 2048 -smp 4 -display none -no-reboot -serial file:s-$1 -nic user,model=virtio-net-pci -device virtio-gpu-pci -vga none \
+              -device qemu-xhci -device usb-kbd -device usb-tablet -cdrom iso/TALA-OS-i686.iso -kernel k -initrd i \
+              -append "console=ttyS0,115200 ignore_loglevel initcall_debug efi=noruntime drm_kms_helper.fbdev_emulation=0 $3" > q-$1 2>&1
+            r=$?; [ $r = 124 ] && echo "$1 acildi" || { echo "$1 COKTU ($r)"; tr -d '\r' < s-$1 | grep -vE 'returned 0|probe of' | tail -12 | cut -c1-200; }
+          }
+          for t in 1 2 3 4; do
+            ac max-$t max '' & ac sade-$t max,-svm,-vmx '' & wait
+            ac max-b$t max '' & ac kara-$t max 'modprobe.blacklist=kvm_amd,kvm_intel,iTCO_wdt,i2c_i801' & wait
+          done
