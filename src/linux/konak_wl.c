@@ -1438,6 +1438,7 @@ static void don(int sure) {
     wl_display_flush_clients(gosterim);
     wl_event_loop_dispatch(dongu, sure);
 }
+static void kart_yokla(void);
 void k_uyu(unsigned us) { kart_yokla(); don(kbas != kson ? 0 : (int)(us / 1000)); }
 void k_bekle(unsigned us) {
     k64 son = k_us() + us;
