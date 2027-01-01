@@ -1,4 +1,5 @@
-# Linux katmani: masaustunun Linux surumunu derler, gercek uygulamalarla ekransiz dener; Debian tabaniyla ISO yapip acar
+# Linux katmani: her mimaride masaustunu derler, Debian tabanini kurar, ISO yapar ve sanal makinede dener:
+# acilis, tarayici, AppImage indirme ve acma, uygulama magazasi, kapanis
 name: Linux
 on:
   push:
@@ -10,7 +11,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   derle:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { deb: amd64, os: ubuntu-24.04 }
+          - { deb: arm64, os: ubuntu-24.04-arm }
+    name: derle-${{ matrix.deb }}
+    runs-on: ${{ matrix.os }}
     container: debian:trixie
     steps:
       - uses: actions/checkout@v4
@@ -21,55 +29,76 @@ jobs:
             libxcb-icccm4-dev libxcb-ewmh-dev libgdk-pixbuf-2.0-dev wayland-protocols libwayland-bin > /dev/null
       - run: ci/linux-derle.sh yapim
       - uses: actions/upload-artifact@v4
-        with: { name: yapim-amd64, path: yapim, compression-level: 1, retention-days: 3 }
+        with: { name: "yapim-${{ matrix.deb }}", path: yapim, compression-level: 1, retention-days: 3 }
   taban:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { deb: amd64, os: ubuntu-24.04 }
+          - { deb: arm64, os: ubuntu-24.04-arm }
+    name: taban-${{ matrix.deb }}
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - id: onbellek
         uses: actions/cache@v4
         with:
           path: taban
-          key: taban-amd64-${{ hashFiles('linux/paketler.txt', 'ci/linux-taban.sh') }}
+          key: taban-${{ matrix.deb }}-${{ hashFiles('linux/paketler.txt', 'ci/linux-taban.sh') }}
       - name: Debian tabani
         if: steps.onbellek.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq mmdebstrap debian-archive-keyring squashfs-tools zstd > /dev/null
-          sudo ci/linux-taban.sh amd64 taban
+          sudo ci/linux-taban.sh ${{ matrix.deb }} taban
           sudo chown -R "$USER" taban
       - uses: actions/upload-artifact@v4
-        with: { name: taban-amd64, path: taban, compression-level: 0, retention-days: 3 }
+        with: { name: "taban-${{ matrix.deb }}", path: taban, compression-level: 0, retention-days: 3 }
   iso:
     needs: [derle, taban]
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { deb: amd64, os: ubuntu-24.04, m: x86_64, kat: x86_64, paket: "clang qemu-system-x86 ovmf" }
+          - { deb: arm64, os: ubuntu-24.04-arm, m: aarch64, kat: ARM64, paket: "clang qemu-system-arm qemu-efi-aarch64" }
+    name: iso-${{ matrix.m }}
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { path: gelen }
+        with: { path: gelen, pattern: "*-${{ matrix.deb }}" }
       - name: Araclar
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends clang squashfs-tools dosfstools mtools xorriso zstd qemu-system-x86 qemu-utils ovmf imagemagick > /dev/null
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo NEEDRESTART_MODE=l apt-get install -y -qq --no-install-recommends squashfs-tools dosfstools mtools xorriso zstd qemu-utils ${{ matrix.paket }} > /dev/null
+          [ ! -e /dev/kvm ] || sudo chmod 666 /dev/kvm
       - name: ISO
         run: |
-          chmod +x gelen/yapim-amd64/*
+          chmod +x gelen/yapim-${{ matrix.deb }}/*
           GITHUB_TOKEN=${{ github.token }} python3 magaza/uret.py katalog
-          KATALOG=katalog/katalog-x86_64.tsv ci/linux-katman.sh gelen/yapim-amd64 gelen/taban-amd64 lx
-          echo "console=ttyS0,115200 console=tty0 loglevel=4 vt.global_cursor_default=0 systemd.journald.forward_to_console=1 systemd.show_status=true" > lx/KOMUT.TXT
-          ci/derle.sh x86_64 tala.efi
-          ci/iso.sh x86_64 tala.efi TALA-OS-x86_64.iso lx
-      - name: Ac
+          KATALOG=katalog/katalog-${{ matrix.kat }}.tsv ci/linux-katman.sh gelen/yapim-${{ matrix.deb }} gelen/taban-${{ matrix.deb }} lx
+          seri=$([ ${{ matrix.m }} = x86_64 ] && echo ttyS0 || echo ttyAMA0)
+          echo "console=$seri,115200 console=tty0 loglevel=4 vt.global_cursor_default=0 systemd.journald.forward_to_console=1 systemd.show_status=true" > lx/KOMUT.TXT
+          ci/derle.sh ${{ matrix.m }} tala.efi
+          ci/iso.sh ${{ matrix.m }} tala.efi TALA-OS.iso lx
+      - name: Ac ve dene
         run: |
-          curl -fsSL -o /tmp/a.AppImage https://github.com/keepassxreboot/keepassxc/releases/download/2.7.9/KeePassXC-2.7.9-x86_64.AppImage &
-          curl -fsSL -o /tmp/b.AppImage https://github.com/obsidianmd/obsidian-releases/releases/download/v1.7.7/Obsidian-1.7.7.AppImage & wait
-          timeout 280 python3 ci/dene.py x86_64 TALA-OS-x86_64.iso goruntuler --virtio --linux=/tmp/a.AppImage,/tmp/b.AppImage
-      - name: Goruntuleri gonder
+          adres() { awk -F'\t' -v i="$1" '$1 == i {print $11}' katalog/katalog-${{ matrix.kat }}.tsv; }
+          curl -fsSL -o /tmp/a.AppImage "$(adres keepassxc)" & curl -fsSL -o /tmp/b.AppImage "$(adres obsidian)" & wait
+          timeout 900 python3 ci/dene.py ${{ matrix.m }} TALA-OS.iso goruntuler --virtio --linux=/tmp/a.AppImage,/tmp/b.AppImage
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          [ -d goruntuler ] || exit 0
-          cd goruntuler && git init -q -b ekran-linux && git add -A
+        with: { name: "goruntu-${{ matrix.m }}", path: goruntuler, retention-days: 3, if-no-files-found: ignore }
+  goruntuler:
+    needs: iso
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: g, pattern: "goruntu-*", merge-multiple: true }
+      - run: |
+          cd g && git init -q -b ekran-linux && git add -A
           git -c user.name=CI -c user.email=ci@users.noreply.github.com commit -q -m "ekran goruntuleri ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ekran-linux

@@ -3,7 +3,9 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", "magaza/**", ".github/workflows/pages.yml"]
+  schedule:
+    - cron: "17 4 * * *" # uygulama magazasinin katalogu her gun yenilenir
   workflow_dispatch:
 
 permissions:
@@ -28,6 +30,14 @@ jobs:
           mkdir -p _site/hesap
           cp web/indirme/index.html _site/index.html
           cp web/hesap/index.html _site/hesap/index.html
+      - name: Magaza katalogu
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          # uretilemezse yayindaki katalog korunur
+          python3 magaza/uret.py _site/magaza || for m in x86_64 ARM64 ARM32 i686 RISC-V LoongArch; do
+            curl -fsSL -o "_site/magaza/katalog-$m.tsv" "https://teoman2121.github.io/TALA-OS/magaza/katalog-$m.tsv" || true
+          done
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

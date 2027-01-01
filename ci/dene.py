@@ -84,7 +84,7 @@ class Qemu:
                  "driver=cfi.pflash01,property=secure,value=on"]
             q += pflash(ilk(f"{fw}/OVMF/OVMF32_CODE_4M.secboot.fd"), kopya(f"{fw}/OVMF/OVMF32_VARS_4M.fd"))
         elif arch == "aarch64":
-            q = ["qemu-system-aarch64", "-machine", "virt", "-cpu", "cortex-a57", "-bios",
+            q = ["qemu-system-aarch64", "-machine", "virt", "-cpu", "neoverse-n1" if LINUX is not None else "cortex-a57", "-bios",
                  ilk(f"{fw}/qemu-efi-aarch64/QEMU_EFI.fd")]
         elif arch == "arm":
             q = ["qemu-system-arm", "-machine", "virt,highmem=off", "-cpu", "cortex-a15", "-bios",
