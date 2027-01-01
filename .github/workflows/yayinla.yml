@@ -1,0 +1,27 @@
+# Denenmis bir calismanin ISO'larini surume ekler: yayinlanan dosya, denenen dosyanin ta kendisidir.
+name: Yayinla
+on:
+  workflow_dispatch:
+    inputs:
+      calisma: { description: "Linux is akisinin calisma numarasi", required: true }
+      surum: { description: "Dosyalarin eklenecegi surum (ornek: v3.1); once olusturulmus olmali", required: true }
+permissions:
+  contents: write
+  actions: read
+jobs:
+  yayinla:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SURUM: ${{ inputs.surum }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: iso, pattern: "iso-*", merge-multiple: true, run-id: "${{ inputs.calisma }}", github-token: "${{ github.token }}" }
+      - name: Surume ekle
+        run: |
+          cd iso
+          ls -l
+          sha256sum TALA-OS-*.iso > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$SURUM" TALA-OS-*.iso SHA256SUMS.txt --clobber

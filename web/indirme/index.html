@@ -632,13 +632,6 @@ function surumYaz() {
     boy.textContent = Math.round(d.size / 1048576) + " MB";
     const kutu = document.createElement("div"), kim = document.createElement("small"), hedef = HEDEFLER[hedefNo(d.name)];
     if (hedef) kim.textContent = hedef[1];
-    if (d.yedek) { /* aynı dosya kendi sunucumuzda */
-      const e = document.createElement("a");
-      e.href = new URL(d.yedek, location.href).href;
-      e.textContent = "tala-os.com.tr";
-      e.dir = "ltr";
-      kim.append(" · ", e);
-    }
     kutu.append(a, kim);
     li.append(kutu, boy);
     liste.append(li);
