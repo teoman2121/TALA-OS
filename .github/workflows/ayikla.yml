@@ -13,7 +13,7 @@ jobs:
     steps:
       - run: apt-get update -qq; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends git ca-certificates curl python3-pil python3-babel libraqm0 fonts-noto-core fonts-noto-cjk zstd > /dev/null 2>&1
       - uses: actions/checkout@v4
-      - run: time python3 ci/dil-paket.py assets/ASSETS.BIN dil-paket; du -sh dil-paket; tar -c dil-paket | zstd -19 -T0 | wc -c
+      - run: python3 ci/dil-paket.py assets/ASSETS.BIN dil-paket; du -sh dil-paket; tar -c dil-paket | zstd -19 -T0 | wc -c
       - shell: python3 {0}
         run: |
           import struct, sys, pathlib
