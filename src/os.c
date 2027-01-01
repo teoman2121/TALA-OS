@@ -251,6 +251,14 @@ static void boot_draw(int full) {
     if (w >= 6) rrect(bx, by, w, 6, 3, RGB(0xF2F2F4));
     present_rect(full ? rect_(0, 0, W, H) : rect_(bx - 2, by - 2, 224, 10));
 }
+/* cubugun altinda kisa aciklama */
+static void boot_yazi(const CH *s) {
+    G = &back;
+    clip_reset(G);
+    fill(0, H / 2 + 116, W, 30, RGB(0x000000));
+    text_c(FT(F_R13), W / 2, H / 2 + 120, s, RGB(0x98989D));
+    present_rect(rect_(0, H / 2 + 116, W, 30));
+}
 /* ilerleme cubugunu yumusakca hedefe getirir (gecen sure gercek bekleme icinde) */
 static void boot_to(float target, int ms) {
 #ifdef TALA_LINUX

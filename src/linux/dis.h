@@ -815,6 +815,8 @@ static void dis_esitle(u64 t) {
     mg_yokla(t);
     ayar_esitle(t);
     hesap_esitle(t);
+    static int goruldu;
+    if (!goruldu && !locked) { goruldu = 1; yonet(NO_EKRAN, "ekran", "tamam"); } /* kilit ekrani gecildi: ekran surucusu calisiyor */
     static int son_ses = -1;
     static u64 ses_t;
     if (cfg.ses != son_ses && sis.cikis.n && !locked && t - ses_t > 120000 && !k_calisiyor(NO_ARAC + 1)) {

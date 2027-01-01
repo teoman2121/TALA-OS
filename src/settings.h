@@ -43,7 +43,7 @@ enum { CU_AVATAR, CU_APPEARANCE, CU_ACCENT, CU_WALLGRID, CU_DISPLAY, CU_STORAGE,
 enum {
     B_NAME, B_COMPUTER, B_PASS_SET, B_PASS_REMOVE, B_EMPTY_TRASH, B_DELETE_SHOTS, B_BACKUP, B_RESTORE, B_ERASE,
     B_FIRMWARE, B_RESTART, B_LOCK_MSG, B_TEST_NOTIF, B_LOCKDOWN_ON, B_LOCKDOWN_OFF, B_SAVER_NOW, B_ST_RESET, B_SHUTDOWN, B_SURUMLER, B_HESAP,
-    B_GUNCEL_BAK, B_GUNCELLE, B_SISTEM_SIFIRLA, B_TALA_GIRIS, B_TALA_CIKIS,
+    B_GUNCEL_BAK, B_GUNCELLE, B_SISTEM_SIFIRLA, B_TALA_GIRIS, B_TALA_CIKIS, B_EKRAN, B_NVIDIA,
     B_DISK, /* ve sonraki numaralar: bos diskler */
     B_UYG = B_DISK + 16 /* ve sonraki numaralar: kurulu uygulamalar */
 };
@@ -466,6 +466,15 @@ static void build_pane(SettingsSt *s) {
         break;
     case P_DISPLAYS: {
         r_custom(CU_DISPLAY);
+#ifdef TALA_LINUX
+        if (basit_ekran()) {
+            r_button(u"Basit ekran sürücüsü", u"Kartın Sürücüsünü Dene…", B_EKRAN);
+            r_note(u"Ekran kartınızın sürücüsü masaüstünü açamadığı için bilgisayarın kendi ekran kipi kullanılıyor. Çözünürlük değişmez, oyunlar yavaş çalışır.");
+        } else if (nvidia_kapali()) {
+            r_button(u"NVIDIA sürücüsü", u"Dene…", B_NVIDIA);
+            r_note(u"NVIDIA kartların açık kaynak sürücüsü bazı bilgisayarlarda açılışta takıldığı için kapalıdır. Kapalıyken çözünürlük değişmez, oyunlar yavaş çalışır.");
+        }
+#endif
         r_title(u"Çözünürlük");
         for (int i = 0; i < nvmodes; i++) {
             Row *r = radd(R_CHECK, NULL);
@@ -1130,6 +1139,16 @@ static void settings_button(int id) {
 #ifdef TALA_LINUX
     if (id >= B_UYG) { open_app(id - B_UYG, NULL); return; }
     if (id >= B_DISK) { disk_sor(id - B_DISK); return; }
+    if (id == B_NVIDIA) {
+        alert(IC_SETTINGS, u"NVIDIA sürücüsü denensin mi?", u"Bilgisayar yeniden başlar. Ekran 1 dakika içinde gelmezse bilgisayarı kapatıp açın; TALA-OS sürücüyü kendiliğinden kapatır.",
+              u"Yeniden Başlat", u"Vazgeç", NULL, nvidia_cb);
+        return;
+    }
+    if (id == B_EKRAN) {
+        alert(IC_SETTINGS, u"Ekran kartının sürücüsü denensin mi?", u"Bilgisayar yeniden başlar. Görüntü yine gelmezse TALA-OS bir sonraki açılışta basit ekran sürücüsüne kendiliğinden döner.",
+              u"Yeniden Başlat", u"Vazgeç", NULL, ekran_dogal_cb);
+        return;
+    }
     if (id == B_TALA_GIRIS) { lock_screen(1); kurulum_ac(1); return; }
     if (id == B_TALA_CIKIS) { const char *a[] = {"sudo", "-n", "/usr/lib/tala/yonet", "hesap", "cikis", NULL}; k_baslat(2402, a); return; }
     if (id == B_GUNCEL_BAK) { guncelleme_bak(); return; }

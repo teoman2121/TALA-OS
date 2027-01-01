@@ -7,7 +7,14 @@ export WLR_RENDERER=pixman XCURSOR_THEME=TALA XCURSOR_SIZE=24
 # 3B hizlandirma yoksa OpenGL isteyen uygulamalar yazilim cizicisini kullanir
 [ -e /dev/dri/renderD128 ] || export LIBGL_ALWAYS_SOFTWARE=1
 cd "$HOME" || exit 1
-# ekran kartinin surucusu yuklenip oturum yoneticisine bildirilene kadar bekle (en cok 10 sn)
+# ekran karti surucusunun durumu (src/yukleyici.h): D deneniyor, T calisiyor, B basit surucu; eski BIOS'ta bos
+ek=$(sed -n 's/.*tala\.ekran=\([A-Z]\).*/\1/p' /proc/cmdline)
+basit() { # kartin surucusu masaustunu acamadi: bilgisayar basit ekran surucusuyle yeniden baslar
+  case $ek in D | T | N | V) sudo -n /usr/lib/tala/yonet ekran basit && sleep 60 ;; esac
+}
+# suruculer yuklenirken baslanmasin: kartin surucusu gelince acilistaki gecici ekran kaldirilir
+udevadm settle -t 25 2>/dev/null
+# ekran kartinin oturum yoneticisine bildirilmesini bekle (en cok 10 sn)
 i=0
 while [ $i -lt 100 ]; do
   for k in /dev/dri/card[0-9]; do udevadm info -q property "$k" 2>/dev/null | grep -q '^CURRENT_TAGS=.*:seat:' && break 2; done
@@ -15,9 +22,20 @@ while [ $i -lt 100 ]; do
   sleep 0.1
 done
 if ! ls /dev/dri/card[0-9]* > /dev/null 2>&1; then
-  printf '\n  Bu ekran karti icin Linux surucusu yok. Yeniden baslatip acilista Esc tusuna basin:\n  UEFI bilgisayarlarda hafif kip acilir, eski BIOS bilgisayarlarda "basit ekran surucusu" secenegi cikar.\n' > /dev/tty1
+  basit
+  printf '\n  Bu ekran karti icin Linux surucusu yok. Yeniden baslatip acilista F8 (basit ekran surucusu) ya da Esc (hafif kip) tusuna basin;\n  eski BIOS bilgisayarlarda Esc "basit ekran surucusu" secenegini gosterir.\n' > /dev/tty1
   sleep 60
 fi
+# birden cok ekran karti varsa monitorun bagli oldugu kullanilir; ikisinde de varsa bilgisayarin acildigi kart
+kart=
+for s in /sys/class/drm/card[0-9]*-*/status; do
+  [ "$(cat "$s" 2>/dev/null)" = connected ] || continue
+  c=${s#/sys/class/drm/}
+  c=${c%%-*}
+  [ -n "$kart" ] || kart=$c
+  if [ "$(cat "/sys/class/drm/$c/device/boot_vga" 2>/dev/null)" = 1 ]; then kart=$c; break; fi
+done
+[ -z "$kart" ] || [ ! -e "/dev/dri/$kart" ] || export WLR_DRM_DEVICES="/dev/dri/$kart"
 # AVX2'li islemcilerde o komutlarla derlenmis surum
 t=/usr/lib/tala/tala
 [ -x "$t-v3" ] && grep -qw avx2 /proc/cpuinfo && grep -qw bmi2 /proc/cpuinfo && grep -qw fma /proc/cpuinfo && t=$t-v3
@@ -26,6 +44,7 @@ t=/usr/lib/tala/tala
 o=/run/tala/oturum
 d=$(cat $o/deneme 2>/dev/null || echo 0)
 echo $((d + 1)) > $o/deneme
+if [ "$d" -ge 4 ] && { [ "$ek" = D ] || [ "$ek" = N ]; }; then rm -f $o/deneme; basit; fi
 if [ "$d" -ge 6 ] && [ "$(cat /run/tala/saklama 2>/dev/null)" = disk ] && [ ! -e /run/tala/temiz ]; then
   rm -f $o/deneme
   sudo -n /usr/lib/tala/yonet sistem-atla && sleep 30
