@@ -1,4 +1,4 @@
-# Gecici: dagitilan paketlerin lisans metinleri (gelistirme dali)
+# Gecici: Steam baslaticisinin ozeti (gelistirme dali)
 name: Ayikla
 on:
   push:
@@ -8,17 +8,10 @@ permissions:
   contents: read
 concurrency: { group: ayikla, cancel-in-progress: true }
 jobs:
-  lisans:
+  ozet:
     runs-on: ubuntu-24.04
-    container: archlinux:latest
     steps:
       - run: |
-          printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >> /etc/pacman.conf
-          pacman -Syu --noconfirm > /dev/null 2>&1
-          mkdir -p /tmp/c; chmod 777 /tmp/c
-          pacman -Swdd --noconfirm --cachedir /tmp/c steam 2>&1 | tail -4
-          cd /tmp/c; ls
-          for p in steam-*.zst; do
-            tar -tf $p | grep -iE 'licen|agreement|copyright' || true
-            for f in $(tar -tf $p | grep -iE 'licen|agreement|copyright' | grep -v '/$'); do echo "=== $f"; tar -xOf $p $f | fold -s -w 200 | head -60; done
-          done
+          curl -fsSL -o s.tar.gz https://repo.steampowered.com/steam/archive/stable/steam_1.0.0.87.tar.gz
+          sha256sum s.tar.gz; tar -tzf s.tar.gz | head -60
+          tar -xzf s.tar.gz; cat steam-launcher/COPYING steam-launcher/LICENSE* steam-launcher/debian/copyright 2>/dev/null | head -60
