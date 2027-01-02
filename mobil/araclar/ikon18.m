@@ -178,5 +178,17 @@ int main(int n, char **a) { @autoreleasepool {
         for (int i = 0; i < 3; i++) { NSBezierPath *b = [NSBezierPath bezierPath]; [b moveToPoint:NSMakePoint(-1, -1)];
             for (double x = -1; x <= 101; x += 1) [b lineToPoint:NSMakePoint(x, t[i] + g[i] * (0.65 * sin(x / (15.0 + 4 * i) + 2.2 * i + 0.4) + 0.35 * sin(x / (7.5 + i) - i)))];
             [b lineToPoint:NSMakePoint(101, -1)]; [b closePath]; F(b, r[i]); } });
+    ikon(@"bul", ^{ // gun batiminda kumullarin ustunde bir konum ignesi
+        G([NSBezierPath bezierPathWithRect:NSMakeRect(-1, -1, 102, 102)], K ? 0x22304A : 0x5FC3E4, K ? 0x10131C : 0x3A6FD8);
+        u32 r[] = {K ? 0x2C4A73 : 0x8ED6F2, K ? 0x1F3556 : 0x5AA6EC}; double t[] = {34, 20}, g[] = {7, 6};
+        for (int i = 0; i < 2; i++) { NSBezierPath *b = [NSBezierPath bezierPath]; [b moveToPoint:NSMakePoint(-1, -1)];
+            for (double x = -1; x <= 101; x += 1) [b lineToPoint:NSMakePoint(x, t[i] + g[i] * sin(x / (17.0 + 5 * i) + 1.9 * i + 0.6))];
+            [b lineToPoint:NSMakePoint(101, -1)]; [b closePath]; F(b, r[i]); }
+        NSBezierPath *p = [NSBezierPath bezierPath]; [p moveToPoint:NSMakePoint(50, 22)];
+        [p curveToPoint:NSMakePoint(26, 62) controlPoint1:NSMakePoint(40, 36) controlPoint2:NSMakePoint(26, 47)];
+        [p curveToPoint:NSMakePoint(50, 86) controlPoint1:NSMakePoint(26, 75.3) controlPoint2:NSMakePoint(36.7, 86)];
+        [p curveToPoint:NSMakePoint(74, 62) controlPoint1:NSMakePoint(63.3, 86) controlPoint2:NSMakePoint(74, 75.3)];
+        [p curveToPoint:NSMakePoint(50, 22) controlPoint1:NSMakePoint(74, 47) controlPoint2:NSMakePoint(60, 36)]; [p closePath];
+        G(p, 0xFFB45E, 0xE8573F); F(dai(50, 62, 9.5), 0xFFFFFF); });
     ikon(@"klasor", ^{ klasor(50, 50, 1.38); });
 } return 0; }

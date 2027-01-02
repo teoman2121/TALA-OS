@@ -29,7 +29,7 @@ final class Uygulamalar {
         {"posta", "Mail", UR, "a"}, {"haritalar", "Harita", "Seyahat", "a"}, {"kisiler", "Kişiler", SO, "a"}, {"magaza", "Mağaza", IZ, "a"},
         {"fotograflar", "Fotoğraflar", YA, "p"}, {"takvim", "Takvim", UR, "p"}, {"saat", "Saat", IZ, "p"}, {"notlar", "Notlar", UR, "p"}, {"animsatici", "Anımsatıcılar", UR, "p"},
         {"hava", "Hava Durumu", IZ, "p"}, {"hesap", "Hesap Makinesi", IZ, "p"}, {"dosyalar", "Dosyalar", UR, "p"}, {"pusula", "Pusula", IZ, "p"}, {"cizim", "Çizim", YA, "p"}, {"ayarlar", "Ayarlar", IZ, "p"},
-        {"metin", "Metin Düzenleyici", UR, "p"}, {"satranc", "Satranç", "Oyunlar", "p"}, {"terminal", "Terminal", IZ, "p"}, {"gorev", "Etkinlik Monitörü", IZ, "p"}, {"masa", "Masaüstü", IZ, "a"}, {"destek", "Destek", IZ, "p"}, {"asistan", "Sesli Asistan", IZ, "a"}};
+        {"metin", "Metin Düzenleyici", UR, "p"}, {"satranc", "Satranç", "Oyunlar", "p"}, {"terminal", "Terminal", IZ, "p"}, {"gorev", "Etkinlik Monitörü", IZ, "p"}, {"masa", "Masaüstü", IZ, "a"}, {"destek", "Destek", IZ, "p"}, {"asistan", "Sesli Asistan", IZ, "a"}, {"bul", "Bul", IZ, "p"}};
     static final List<U> liste = new ArrayList<>();
     static final Map<String, U> harita = new HashMap<>();
     private Uygulamalar() {}

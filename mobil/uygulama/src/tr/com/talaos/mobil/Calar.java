@@ -25,7 +25,7 @@ public final class Calar extends Activity {
         l.addView(Ui.ortala(Ui.yazi(this, baslik, 27, Ui.S, 0xCCFFFFFF)), Ui.lp(-1, -2));
         TextView t = Ui.ortala(Ui.yazi(this, no == Alici.SAYAC ? "00:00" : Tarih.saatYalin(Calendar.getInstance()), 92, Ui.L, -1));
         l.addView(t, Ui.lp(-1, -2, 0, 2, 0, 0));
-        if (no == Alici.SAYAC) l.addView(Ui.ortala(Ui.yazi(this, metin, 20, Ui.R, 0x99FFFFFF)));
+        if (no != Alici.ALARM) l.addView(Ui.ortala(Ui.yazi(this, metin, 20, Ui.R, 0x99FFFFFF)));
         l.addView(new View(this), Ui.lp(1, 0, 1));
         if (ertele) l.addView(dugme("Ertele", 0xFFFF9F0A, 0xFF000000, () -> { Alici.durdur(this, no); Alici.ertele(this, baslik, metin); finish(); }), Ui.lp(260, 76, 0, 0, 0, 18));
         l.addView(dugme("Durdur", ertele ? 0xFF2C2C2E : 0xFFFF9F0A, ertele ? -1 : 0xFF000000, () -> { Alici.durdur(this, no); finish(); }), Ui.lp(ertele ? 170 : 260, ertele ? 56 : 76));

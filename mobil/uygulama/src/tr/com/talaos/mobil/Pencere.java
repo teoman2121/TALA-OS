@@ -47,6 +47,7 @@ final class Pencere {
             case "gorev": return new Gorev();
             case "terminal": return new Terminal();
             case "destek": return new Destek();
+            case "bul": return new Bul();
             default: return new Metin(null);
         }
     }

@@ -35,6 +35,8 @@ final class Hesabim extends Ekran {
             not("Dil, görünüm, saat biçimi ve hareket tercihleriniz hesabınıza kaydedilir; masaüstünde aynı hesapla giriş yapınca orada da geçerli olur. Dosyalarınız ve notlarınız eşitlenmez.");
             l.addView(Ui.grup(a, Ui.eylem(a, "Bu Telefonun Tercihlerini Kaydet", Ui.mavi, () -> esitle(true)), Ui.eylem(a, "Hesaptaki Tercihleri Getir", Ui.mavi, () -> esitle(false))));
             l.addView(new View(a), Ui.lp(1, 24));
+            l.addView(Ui.grup(a, Ui.satir(a, "haritaigne", 0xFFE0703C, Dil.c("Bul"), null, Ui.deger(a, Dil.c(Bul.acik() ? "Açık" : "Kapalı")), () -> git(new Bul()))));
+            l.addView(new View(a), Ui.lp(1, 24));
             l.addView(Ui.grup(a, Ui.eylem(a, "Çıkış Yap", Ui.kirmizi, () -> Ui.sor(a, "Çıkış yapılsın mı?", "Tercihleriniz bu telefonda kalır.", "Çıkış Yap", "Vazgeç", true, this::cik))));
             return;
         }
@@ -90,7 +92,12 @@ final class Hesabim extends Ekran {
         if (!e.contains("@")) { Ui.bildir(a, "TALA Hesabı", "Önce e-postanızı yazın."); return; }
         calistir(() -> { Object[] r = istek("recover", new JSONObject().put("email", e), null); return (int) r[0] == 200 ? "" : hata((int) r[0], (JSONObject) r[1]); }, () -> Ui.bildir(a, "TALA Hesabı", "Bu e-postayla bir hesap varsa sıfırlama bağlantısı gönderildi."));
     }
-    private void cik() { Ayar.yerel.edit().remove("hesap_jeton").remove("hesap_ad").remove("hesap_eposta").apply(); ciz(); }
+    private void cik() {
+        if (!Bul.acik()) { cikSon(); return; }
+        Ui.kisa(a, "Bağlanılıyor…");
+        new Thread(() -> { Bul.cikarken(a.getApplicationContext()); a.runOnUiThread(this::cikSon); }).start(); /* Bul açıksa önce konum sunucudan silinir */
+    }
+    private void cikSon() { Ayar.yerel.edit().remove("hesap_jeton").remove("hesap_ad").remove("hesap_eposta").apply(); ciz(); }
     private void esitle(boolean yaz) {
         String[] gelen = {""};
         calistir(() -> {
@@ -122,7 +129,7 @@ final class Hesabim extends Ekran {
         if ((int) r[0] != 200) throw new IOException("" + r[0]);
         return ((JSONObject) r[1]).optString("tercih");
     }
-    private static JSONObject govde() throws JSONException { return new JSONObject().put("kaynak", "os").put("cihaz", Ayar.yerel.getString("cihaz_id", "")).put("gizli", Ayar.yerel.getString("cihaz_gizli", "")); }
+    static JSONObject govde() throws JSONException { return new JSONObject().put("kaynak", "os").put("cihaz", Ayar.yerel.getString("cihaz_id", "")).put("gizli", Ayar.yerel.getString("cihaz_gizli", "")); }
     /** telefonun gizli numarası: ilk girişte bir kez alınır; ekranda ve günlükte gösterilmez */
     private static String cihaz() throws IOException, JSONException {
         if (Ayar.yerel.contains("cihaz_id")) return "";
@@ -143,7 +150,7 @@ final class Hesabim extends Ekran {
         if (e.contains("password length")) return "Parola en az 8 karakter olmalı.";
         return "İşlem yapılamadı. Yeniden deneyin.";
     }
-    private static Object[] istek(String y, JSONObject g, String jeton) throws IOException {
+    static Object[] istek(String y, JSONObject g, String jeton) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(ADRES + y).openConnection();
         try {
             c.setConnectTimeout(12000);
