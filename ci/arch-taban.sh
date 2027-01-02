@@ -48,6 +48,16 @@ trap - EXIT
 ln -sf ../run/systemd/resolve/stub-resolv.conf "$kok/etc/resolv.conf"
 : > "$kok/etc/machine-id"
 
+# ---- sesli asistan: program sistemle gelir, modelleri kullanici kendi penceresinden indirir ----
+rm -f "$kok/etc/resolv.conf"; cp -L /etc/resolv.conf "$kok/etc/resolv.conf"
+mount --rbind /dev "$kok/dev"; mount -t proc proc "$kok/proc"
+trap 'umount -l "$kok/proc" "$kok/dev" 2>/dev/null || true' EXIT
+HEDEF_KOK=$kok MIMARI=$mimari sh asistan/kur.sh
+umount -l "$kok/proc" "$kok/dev"
+trap - EXIT
+ln -sf ../run/systemd/resolve/stub-resolv.conf "$kok/etc/resolv.conf"
+"$kok/opt/tala-asistan/bin/llama-server" --version 2>&1 | head -2 || true
+
 # ---- cekirdek ve acilis arsivi ----
 surum=$(ls "$kok/usr/lib/modules" | sort -V | tail -1)
 cp "$kok/${vmlinuz//@/$surum}" "$cikti/CEKIRDEK"

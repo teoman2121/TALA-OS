@@ -64,6 +64,17 @@ def sistem_metni():
             + f"<|im_start|>system\nBugün {t.day} {AY[t.month - 1]} {t.year} {GUN[t.weekday()]}.<|im_end|>\n")
 
 
+def engel():
+    """bu bilgisayarda calisamayacaksa nedeni"""
+    c = Path("/proc/cpuinfo").read_text()
+    b = int(re.search(r"MemTotal:\s+(\d+)", Path("/proc/meminfo").read_text())[1]) >> 10
+    if not (" avx2" in c and " fma" in c if os.uname().machine == "x86_64" else " asimddp" in c):
+        return "Bu işlemci asistan için yeterli değil: 2013 sonrası (AVX2 destekli) bir Intel ya da AMD işlemci gerekiyor." if os.uname().machine == "x86_64" else "Bu işlemci asistan için yeterli değil: ARMv8.2 ya da üstü gerekiyor."
+    if b < 5500:
+        return f"Yeterli bellek yok: bu bilgisayarda {b / 1024:.1f} GB var, asistan için en az 6 GB gerekiyor."
+    return ""
+
+
 class Kurulum:
     """modelleri indirir; yarim kalan indirme kaldigi yerden surer, ozeti tutmayan dosya silinir"""
     suruyor = False
@@ -77,6 +88,9 @@ class Kurulum:
     @classmethod
     def basla(cls):
         if cls.suruyor or not cls.eksik():
+            return
+        cls.hata = engel()
+        if cls.hata:
             return
         gerek = sum(d[1] for d in cls.eksik()) + (600 << 20)
         VERI.mkdir(parents=True, exist_ok=True)
@@ -413,10 +427,25 @@ motor = None
 def motor_ac():
     """dil modelini yukler"""
     global motor
-    if motor is None and not Kurulum.eksik():
+    if motor is None and not Kurulum.eksik() and not engel():
         motor = subprocess.Popen([str(KOK / "bin/llama-server"), "-m", str(MODEL), "--host", "127.0.0.1", "--port", str(LLM), "-c", "4096", "-np", "1",
                                   "-t", CEKIRDEK, "-lm", "none", "--cache-ram", "0", "-ctk", "q8_0", "-ctv", "q8_0", "--api-key", ANAHTAR],
                                  stdout=subprocess.DEVNULL, stderr=None if os.environ.get("ASISTAN_AYIKLA") else subprocess.DEVNULL)
+        threading.Thread(target=isit, daemon=True).start()
+
+
+def isit():
+    """degismeyen yonergeyi model acilir acilmaz okutur; ilk soru beklemez"""
+    for _ in range(120):
+        time.sleep(1)
+        if hazir():
+            try:
+                i = urllib.request.Request(f"http://127.0.0.1:{LLM}/completion", json.dumps({"prompt": sistem_metni(), "n_predict": 1, "cache_prompt": True}).encode(),
+                                           {"Content-Type": "application/json", "Authorization": "Bearer " + ANAHTAR})
+                urllib.request.urlopen(i, timeout=180).read()
+            except OSError:
+                pass
+            return
 
 
 def kapat(*_):

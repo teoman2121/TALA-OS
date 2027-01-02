@@ -9,6 +9,7 @@ export WLR_RENDERER=pixman XCURSOR_THEME=TALA XCURSOR_SIZE=24
 cd "$HOME" || exit 1
 # ekran karti surucusunun durumu (src/yukleyici.h): D deneniyor, T calisiyor, B basit surucu; eski BIOS'ta bos
 ek=$(sed -n 's/.*tala\.ekran=\([A-Z]\).*/\1/p' /proc/cmdline)
+echo "ekran kipi: $(grep -o 'tala\.ekran=[A-Z]*\|nomodeset' /proc/cmdline | tr '\n' ' ')" # ci/dene.py okur
 basit() { # kartin surucusu masaustunu acamadi: bilgisayar basit ekran surucusuyle yeniden baslar
   case $ek in D | T | N | V) sudo -n /usr/lib/tala/yonet ekran basit && sleep 60 ;; esac
 }
