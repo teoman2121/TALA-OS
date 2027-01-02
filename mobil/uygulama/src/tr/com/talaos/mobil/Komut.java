@@ -184,7 +184,7 @@ final class Komut {
                 case "sayac_kur": { double d = g.optDouble("dakika", 0); long sn = Math.round(d * 60); return bul(a, (sn >= 3600 ? sn / 3600 + " saat " : "") + (sn % 3600 >= 60 ? sn % 3600 / 60 + " dakika " : "") + (sn % 60 > 0 ? sn % 60 + " saniye " : "") + "sayaç kur"); }
                 case "sayac_durdur": return bul(a, "sayacı durdur");
                 case "alarm_kur": return bul(a, g.optString("saat") + " alarm kur");
-                case "animsat": { String z = g.optString("saat"), n = g.optString("is"); return bul(a, (z.matches("\\d{1,2}[:.]\\d\\d") ? "saat " + z + " " : "") + n + " hatırlat"); }
+                case "animsat": { String z = g.optString("saat"), n = g.optString("is"); return bul(a, (z.matches("\\d{1,2}[:.]\\d\\d") ? "hatırlat: saat " + z + " " : "hatırlat: ") + n); }
                 case "not_al": return bul(a, "not al " + g.optString("metin"));
                 case "uygulama_ac": { Komut k = bul(a, esad(g.optString("ad")) + " aç"); return k != null ? k : new Komut(g.optString("ad") + " bu telefonda yüklü değil.", null, null); }
                 case "fener": return bul(a, g.optString("durum").equals("kapat") ? "el fenerini kapat" : "el fenerini aç");
@@ -193,7 +193,7 @@ final class Komut {
                 case "hava_durumu": return bul(a, "hava durumu nasıl");
                 case "saat_tarih": return bul(a, g.optString("hangisi").equals("tarih") ? "günlerden ne" : "saat kaç");
                 case "internette_ara": return bul(a, "internette " + g.optString("sorgu") + " ara");
-                case "hesapla": { Double x = hesapla(g.optString("islem")); if (x == null) return new Komut("Bu işlemi hesaplayamadım.", null, null); String y = new java.text.DecimalFormat("#,##0.######", new java.text.DecimalFormatSymbols(TR)).format(x); return new Komut("Sonuç " + y + ".", null, null); }
+                case "hesapla": { Double x = hesapla(g.optString("islem")); if (x == null) return new Komut("Bu işlemi hesaplayamadım.", null, null); String y = new java.text.DecimalFormat("#,##0.######", new java.text.DecimalFormatSymbols(TR)).format(x); String g1 = g.optString("islem").replace("**", "^").replaceAll("\\s*([*x×])\\s*", " × ").replaceAll("\\s*/\\s*", " ÷ "); return new Komut(g1 + " = " + y, y, null); } /* işlem de görünür: yanlış duyduysa anlaşılır */
                 default: return null;
             }
         } catch (org.json.JSONException | RuntimeException e) { return null; }

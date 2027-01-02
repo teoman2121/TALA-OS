@@ -18,7 +18,7 @@ import java.util.concurrent.*;
  */
 public final class Motor extends Service {
     static final int MERHABA = 1, DINLE = 2, BITIR = 3, SOR = 4, SOYLE = 5, SUS = 6, BIRLESTIR = 7;
-    static final int SEVIYE = 12, DUYDU = 13, CUMLE = 14, KONUSUYOR = 15, BITTI = 16, HATA = 17, KURULDU = 18, KOMUT = 19;
+    static final int SEVIYE = 12, DUYDU = 13, CUMLE = 14, KONUSUYOR = 15, BITTI = 16, HATA = 17, KURULDU = 18, KOMUT = 19, HAZIRLIK = 20;
     static final String BEYIN = "Qwen3-4B-Q4_K_M.gguf", KULAK = "ggml-small-q5_1.bin";
     static final long BEYIN_BOY = 2497280256L, KULAK_BOY = 190085487L;
     static final String BEYIN_OZET = "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5", KULAK_OZET = "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb";
@@ -45,7 +45,7 @@ public final class Motor extends Service {
             case SOR: t = ++tur; is.execute(() -> sor(t, b.getString("s"))); break;
             case SOYLE: t = ++tur; agizIs.execute(() -> { soyle(t, b.getString("s")); if (t == tur) yolla(BITTI, 0, null); }); break;
             case SUS: tur++; bitir = true; break;
-            case BIRLESTIR: is.execute(() -> birlestir(m.arg1 == 1)); break;
+            case BIRLESTIR: { boolean by = m.arg1 == 1; is.execute(() -> birlestir(by)); break; } /* ileti dönünce sıfırlanır: değeri şimdi alınır */
             default: break;
         }
         return true;
@@ -64,7 +64,13 @@ public final class Motor extends Service {
     private void kulakYukle() { if (kulak == 0 && kulakVar(this)) kulak = Ses.kulakAc(new File(klasor(this), KULAK).getPath()); }
     private void beyinYukle() { if (beyin == 0 && beyinVar(this)) beyin = Beyin.ac(new File(klasor(this), BEYIN).getPath(), IS, genis());
         /* yönerge bir kez hesaplanır ve saklanır; sonraki açılışlarda dosyadan gelir */
-        if (beyin != 0 && !isindi) { isindi = true; Beyin.isit(beyin, yonerge().getBytes(StandardCharsets.UTF_8), new File(getCacheDir(), "asistan-yonerge-" + Integer.toHexString(yonerge().hashCode()) + ".bin").getPath()); }
+        if (beyin != 0 && !isindi) {
+            isindi = true;
+            File h = new File(getCacheDir(), "asistan-yonerge-" + Integer.toHexString(yonerge().hashCode()) + ".bin");
+            if (!h.exists()) yolla(HAZIRLIK, 1, null);
+            Beyin.isit(beyin, yonerge().getBytes(StandardCharsets.UTF_8), h.getPath());
+            yolla(HAZIRLIK, 0, null);
+        }
     }
     private boolean isindi;
     private boolean genis() { android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo(); getSystemService(android.app.ActivityManager.class).getMemoryInfo(m); return m.totalMem > 7_000_000_000L && m.availMem > 3_600_000_000L; }
@@ -135,18 +141,18 @@ public final class Motor extends Service {
         int k = Beyin.sor(beyin, m.toString().getBytes(StandardCharsets.UTF_8), 280, p -> {
             if (t != tur) return false;
             o.write(p, 0, p.length);
-            String s = o.toString().replaceAll("[*_#`]", "");
-            if (s.trim().startsWith("<") || s.trim().isEmpty()) return !s.contains("</tool_call>"); /* iş isteniyor: aracın tamamı beklenir */
+            String ham = o.toString(), s = ham.replaceAll("[*_#`]", "");
+            if (ham.trim().startsWith("<") || ham.contains("<tool_call>") || ham.trim().isEmpty()) return !ham.contains("</tool_call>"); /* iş isteniyor: aracın tamamı beklenir */
             for (int b; (b = cumleSonu(s, okunan[0])) > 0; okunan[0] = b) cumle(t, s.substring(okunan[0], b), tum);
             return true;
         });
         if (t != tur) return;
         if (k == -1 && !gecmis.isEmpty()) { gecmis.clear(); sor(t, soru); return; } /* konuşma uzadı: baştan */
         if (k < 0) { gecmis.clear(); yolla(HATA, 0, "Yanıt üretilemedi. Yeniden deneyin."); return; }
-        String s = o.toString().replaceAll("[*_#`]", "");
-        int arac = s.indexOf("<tool_call>");
+        String ham = o.toString(), s = ham.replaceAll("[*_#`]", "");
+        int arac = ham.indexOf("<tool_call>"); /* araç adlarında alt çizgi var: ham metinden okunur */
         if (arac >= 0) {
-            String y = s.substring(arac + 11).replace("</tool_call>", "").trim();
+            String y = ham.substring(arac + 11).replace("</tool_call>", "").trim();
             gecmis.add(new String[]{"user", soru});
             gecmis.add(new String[]{"assistant", "<tool_call>\n" + y + "\n</tool_call>"});
             yolla(KOMUT, 0, y);

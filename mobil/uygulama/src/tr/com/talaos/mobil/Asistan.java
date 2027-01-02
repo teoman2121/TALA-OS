@@ -144,9 +144,10 @@ public final class Asistan extends Activity {
     }
 
     /* ---- konuşma akışı ---- */
+    private boolean hazirlik; /* model yönergeyi ilk kez okuyor */
     private void mod(int m) {
         mod = m;
-        durum.setText(m == DINLE ? "Dinliyorum" : m == DUSUN ? "Düşünüyorum" : m == BOS && Motor.kulakVar(this) && uygun(this) ? "Konuşmak için dalgaya dokunun" : "");
+        durum.setText(m == DINLE ? "Dinliyorum" : m == DUSUN ? hazirlik ? "İlk kullanım için hazırlanıyor, birkaç dakika sürebilir" : "Düşünüyorum" : m == BOS && Motor.kulakVar(this) && uygun(this) ? "Konuşmak için dalgaya dokunun" : "");
         dalga.seviye(m == DUSUN ? 0.2f : 0.06f);
         getWindow().getDecorView().setKeepScreenOn(m != BOS);
     }
@@ -178,6 +179,7 @@ public final class Asistan extends Activity {
             case Motor.CUMLE: if (mod == DUSUN && yanit.length() > 0) yanit.setText(""); yanit.setText(yanit.length() == 0 ? s : yanit.getText() + " " + s); break;
             case Motor.KONUSUYOR: if (a == 1) mod(KONUS); break;
             case Motor.BITTI: mod(BOS); break;
+            case Motor.HAZIRLIK: hazirlik = a == 1; if (mod == DUSUN) mod(DUSUN); break;
             case Motor.HATA: mod(BOS); goster(null, s); break;
             case Motor.KURULDU: el.removeCallbacksAndMessages(null); kuruluyor = false; if (a == 0) { goster(null, "İndirilen dosya bozuk çıktı. Yeniden deneyin."); } else { yolla(Motor.MERHABA, null, 0); goster("", s.equals("beyin") ? "Yapay zekâ hazır. Ne istediğinizi doğal biçimde söyleyebilirsiniz." : "Artık sizi duyabiliyorum."); } kurulum(); break;
             default: break;
@@ -238,18 +240,30 @@ public final class Asistan extends Activity {
     private void kotaSor(boolean b, TextView d, TextView i) { d.setText("Wi-Fi yok ya da kotalı (mobil veri, hotspot). " + Dosya.boy(b ? Motor.BEYIN_BOY : Motor.KULAK_BOY) + " kotanızdan düşer."); i.setText(YINE); }
     private static String anahtar(boolean b) { return b ? "asistan_beyin" : "asistan_kulak"; }
     private long[] nolar(boolean b) { String[] s = Ayar.yerel.getString(anahtar(b), "0,0").split(","); return new long[]{Long.parseLong(s[0]), Long.parseLong(s[1])}; }
-    private void iptal(boolean b) { DownloadManager m = getSystemService(DownloadManager.class); for (long n : nolar(b)) if (n != 0) m.remove(n); Ayar.yerel.edit().remove(anahtar(b)).apply(); }
+    private void iptal(boolean b) { DownloadManager m = getSystemService(DownloadManager.class); Indir.durdur(b ? 1 : 0); for (long n : nolar(b)) if (n > 0) m.remove(n); Ayar.yerel.edit().remove(anahtar(b)).apply(); }
     private long iste(String adres, String ad, String baslik, boolean kota) {
         new File(Motor.klasor(this), ad).delete();
         return getSystemService(DownloadManager.class).enqueue(new DownloadManager.Request(Uri.parse(adres)).setTitle(baslik).setAllowedOverMetered(kota).setAllowedOverRoaming(false).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE).setDestinationInExternalFilesDir(this, "asistan", ad));
     }
+    private File[] parcalar(boolean b) { File k = Motor.klasor(this); return b ? new File[]{new File(k, Motor.BEYIN + ".parca1"), new File(k, Motor.BEYIN + ".parca2")} : new File[]{new File(k, Motor.KULAK + ".indi")}; }
+    private static long[] boylar(boolean b) { return b ? new long[]{1992294400L, Motor.BEYIN_BOY - 1992294400L} : new long[]{Motor.KULAK_BOY}; }
+    /** daha önce inmiş parçalar duruyorsa yeniden indirilmez; özeti tutmazsa motor siler */
+    private boolean tamMi(boolean b) { File[] f = parcalar(b); long[] l = boylar(b); for (int i = 0; i < f.length; i++) if (f[i].length() != l[i]) return false; return true; }
+    private void kur(boolean b, TextView d, TextView i) { kuruluyor = true; Ayar.yerel.edit().remove(anahtar(b)).apply(); d.setText("Denetleniyor…"); i.setVisibility(View.GONE); yolla(Motor.BIRLESTIR, null, b ? 1 : 0); }
+    private Indir kendi(boolean b) {
+        boolean kota = Ayar.yerel.getBoolean(anahtar(b) + "_kota", false);
+        return b ? Indir.al(this, 1, new String[]{GH + Motor.BEYIN + ".parca1", GH + Motor.BEYIN + ".parca2"}, parcalar(b), boylar(b), kota)
+            : Indir.al(this, 0, new String[]{HF + Motor.KULAK}, parcalar(b), boylar(b), kota);
+    }
     private void indir(boolean b, TextView d, TextView i, boolean kota) {
+        boolean yer = Motor.klasor(this).getUsableSpace() > 700_000_000L; /* ikinci parça birincinin sonuna eklenir */
+        if (yer && tamMi(b)) { kur(b, d, i); return; }
         long gerek = b ? Motor.BEYIN_BOY + 1_000_000_000L : Motor.KULAK_BOY + 200_000_000L;
         if (Motor.klasor(this).getUsableSpace() < gerek) { d.setText("Yeterli yer yok: " + Dosya.boy(gerek) + " boş alan gerekiyor."); return; }
         try {
             long x = b ? iste(GH + Motor.BEYIN + ".parca1", Motor.BEYIN + ".parca1", "TALA-OS yapay zekâ (1/2)", kota) : iste(HF + Motor.KULAK, Motor.KULAK + ".indi", "TALA-OS konuşma tanıma", kota), y = b ? iste(GH + Motor.BEYIN + ".parca2", Motor.BEYIN + ".parca2", "TALA-OS yapay zekâ (2/2)", kota) : 0;
             Ayar.yerel.edit().putString(anahtar(b), x + "," + y).putBoolean(anahtar(b) + "_kota", kota).apply();
-        } catch (RuntimeException e) { d.setText("İndirme başlatılamadı."); return; }
+        } catch (RuntimeException e) { Ayar.yerel.edit().putString(anahtar(b), "-1,0").putBoolean(anahtar(b) + "_kota", kota).apply(); } /* indirme hizmeti kapalı: uygulama kendisi indirir */
         izle(b, d, i);
     }
     private void izle(boolean b, TextView d, TextView i) {
@@ -262,7 +276,8 @@ public final class Asistan extends Activity {
             long inen = 0;
             int biten = 0, hata = 0, kac = n[1] == 0 ? 1 : 2;
             boolean bekliyor = false;
-            try (Cursor c = getSystemService(DownloadManager.class).query(new DownloadManager.Query().setFilterById(kac == 1 ? new long[]{n[0]} : n))) {
+            if (n[0] == -1) { Indir k = kendi(b); inen = k.inen(); if (k.bitti) biten = kac; else if (k.hata) hata = 1; }
+            else try (Cursor c = getSystemService(DownloadManager.class).query(new DownloadManager.Query().setFilterById(kac == 1 ? new long[]{n[0]} : n))) {
                 if (c == null || c.getCount() < kac) hata = 1;
                 while (c != null && c.moveToNext()) {
                     inen += Math.max(0, c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)));
@@ -271,14 +286,22 @@ public final class Asistan extends Activity {
                 }
             }
             if (hata > 0) { iptal(b); d.setText("İndirilemedi. Yeniden deneyin."); i.setText("İndir"); return; }
-            if (biten == kac) { kuruluyor = true; Ayar.yerel.edit().remove(anahtar(b)).apply(); d.setText("Denetleniyor…"); i.setVisibility(View.GONE); yolla(Motor.BIRLESTIR, null, b ? 1 : 0); return; }
+            if (biten == kac) { kur(b, d, i); return; }
             if (inen != son[0]) { son[0] = inen; son[1] = SystemClock.uptimeMillis(); }
             String oran = "%" + inen * 100 / top + " · " + Dosya.boy(inen) + " / " + Dosya.boy(top);
             i.setText("Durdur");
             if (!bekliyor && SystemClock.uptimeMillis() - son[1] < 3000) d.setText(oran);
             else if (getSystemService(ConnectivityManager.class).getActiveNetwork() == null) d.setText("İnternet bağlantısı bekleniyor · " + oran);
             else if (kotali() && !Ayar.yerel.getBoolean(anahtar(b) + "_kota", false)) { if (inen == 0) kotaSor(b, d, i); else d.setText("Wi-Fi bekleniyor · " + oran); }
-            else d.setText("Bağlanılıyor… · " + oran);
+            else {
+                d.setText("Bağlanılıyor… · " + oran);
+                if (n[0] > 0 && inen == 0 && SystemClock.uptimeMillis() - son[1] > 7000) { /* Android'in indirme hizmeti başlamadı */
+                    iptal(b);
+                    for (File f : parcalar(b)) f.delete(); /* o hizmet dosyayı baştan tam boyda ayırır, sürdürülemez */
+                    Ayar.yerel.edit().putString(anahtar(b), "-1,0").apply();
+                    son[1] = SystemClock.uptimeMillis();
+                }
+            }
             el.postDelayed(this, 700);
         } });
     }
