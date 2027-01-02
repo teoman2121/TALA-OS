@@ -1,6 +1,6 @@
-# TALA-OS Mobil 1.8
+# TALA-OS Mobil 1.8.1
 
-Android telefonlar için ana ekran, kilitli ekran, Denetim Merkezi ve uygulamalar. Hazır APK'ler [mobil-v1.8](https://github.com/teoman2121/TALA-OS/releases/tag/mobil-v1.8) sürümündedir.
+Android telefonlar için ana ekran, kilitli ekran, Denetim Merkezi ve uygulamalar. Hazır APK'ler [mobil-v1.8.1](https://github.com/teoman2121/TALA-OS/releases/tag/mobil-v1.8.1) sürümündedir.
 
 | Klasör | İçerik |
 |---|---|

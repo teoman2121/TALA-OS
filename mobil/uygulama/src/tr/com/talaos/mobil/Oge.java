@@ -136,6 +136,25 @@ final class Oge extends View implements Kaynak {
         float pay = n * 0.135f, m = n * 0.212f, ara = n * 0.047f;
         for (int i = 0; i < 9; i++) if (mini[i] != null) { float x = pay + i % 3 * (m + ara), yy = pay + i / 3 * (m + ara); yer.set(x, yy, x + m, yy + m); c.drawBitmap(mini[i], null, yer, P); }
     }
+    private Bitmap saatHam, saat;
+    private long saatAni;
+    private final Paint saatP = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private Bitmap saatResmi() {
+        int n = Math.round(boy), kip = Ikonlar.kip(), ton = Ikonlar.ton();
+        long an = (System.currentTimeMillis() / 1000) * 31 + kip * 7L + ton;
+        if (saat != null && saat.getWidth() == n && an == saatAni) return saat;
+        if (saat == null || saat.getWidth() != n) {
+            saatHam = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
+            saat = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
+        }
+        saatAni = an;
+        saatHam.eraseColor(0);
+        Ikonlar.saatCiz(new Canvas(saatHam), n, kip, ton, true);
+        saatP.setShader(new BitmapShader(saatHam, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        saat.eraseColor(0);
+        new Canvas(saat).drawPath(Kose.yol(new Path(), 0, 0, n, n, n * Kose.IKON), saatP);
+        return saat;
+    }
     private void ikonCiz(Canvas c) {
         if (mini != null || klasorlenme > 0) {
             P.setColor(Ui.koyu ? 0x80404046 : 0x66F2F2F7);
@@ -151,7 +170,7 @@ final class Oge extends View implements Kaynak {
         float s = 1 - 0.62f * klasorlenme;
         c.save();
         c.scale(s, s, boy * 0.5f, boy * 0.5f);
-        if (u != null && u.kimlik.equals("saat") && c.isHardwareAccelerated()) { c.clipPath(kose); Ikonlar.saatCiz(c, boy, Ikonlar.kip(), Ikonlar.ton(), true); }
+        if (u != null && u.kimlik.equals("saat") && c.isHardwareAccelerated()) { yer.set(0, 0, boy, boy); c.drawBitmap(saatResmi(), null, yer, P); }
         else if (r != null) { yer.set(0, 0, boy, boy); c.drawBitmap(r.kesik, null, yer, P); }
         c.restore();
     }

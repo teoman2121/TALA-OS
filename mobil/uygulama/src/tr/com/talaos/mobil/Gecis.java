@@ -37,12 +37,15 @@ final class Gecis {
         ImageView arka = new ImageView(ev), ik = new ImageView(ev);
         arka.setImageBitmap(Duvar.resim);
         ik.setImageBitmap(ikonlar);
-        for (ImageView v : new ImageView[]{arka, ik}) { v.setScaleType(ImageView.ScaleType.FIT_XY); k.addView(v, new FrameLayout.LayoutParams(-1, -1)); }
+        k.addView(arka, new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout ikKat = Bulanik.Kat.ekle(k);
+        ikKat.addView(ik, new FrameLayout.LayoutParams(-1, -1));
+        for (ImageView v : new ImageView[]{arka, ik}) v.setScaleType(ImageView.ScaleType.FIT_XY);
         Kart kart = new Kart(W, H, yer, kose, resim, renk, q -> {
             float s = 1 - 0.12f * q;
             ik.setScaleX(s); ik.setScaleY(s);
             arka.setScaleX(1 + 0.1f * q); arka.setScaleY(1 + 0.1f * q);
-            Bulanik.yap(ik, q * Ui.dpf(12));
+            Bulanik.yap(ikKat, q * Ui.dpf(12));
         });
         k.addView(kart, new FrameLayout.LayoutParams(-1, -1));
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.OPAQUE);

@@ -22,6 +22,7 @@ final class Sahne extends FrameLayout {
     private Runnable bitince;
     private final RectF ik = new RectF();
     private float ikKose, kirpH, kirpR, bx, by;
+    private boolean kucuk;
     private final Path yol = new Path();
 
     Sahne(Ev ev) {
@@ -32,7 +33,7 @@ final class Sahne extends FrameLayout {
         kap.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) {
                 int h = Math.max(1, Math.round(kirpH));
-                if (Build.VERSION.SDK_INT >= 33) o.setPath(Kose.yol(yol, 0, 0, v.getWidth(), kirpH, kirpR)); else o.setRoundRect(0, 0, v.getWidth(), h, kirpR);
+                if (Build.VERSION.SDK_INT >= 33 && kucuk) o.setPath(Kose.yol(yol, 0, 0, v.getWidth(), kirpH, kirpR)); else o.setRoundRect(0, 0, v.getWidth(), h, kirpR);
             }
         });
         ikon = new IkonKat();
@@ -79,6 +80,7 @@ final class Sahne extends FrameLayout {
         kap.setTranslationY(cy - h / 2);
         float q = Ui.sinir((w - ik.width()) / Math.max(1, W - ik.width()), 0, 1);
         kirpH = h / s;
+        kucuk = q < 0.2f;
         kirpR = Ui.ara(ikKose, ekranKose(), Ui.sinir(q * 1.25f, 0, 1)) / s;
         kap.invalidateOutline();
         float al = ortadan ? 0 : Ui.sinir(1 - (q - 0.05f) / 0.33f, 0, 1);
