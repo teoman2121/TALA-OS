@@ -11,7 +11,8 @@ KOK = Path(__file__).resolve().parent
 KODLAR = ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "ru", "uk", "el", "ar", "fa", "hi", "zh", "ja", "ko",
           "id", "vi", "az"]
 MESAJ = ["net", "unconfirmed", "bad", "exists", "closed", "rate", "fail", "sent", "reset", "changed", "invite",
-         "confirmed", "expired", "out", "hello", "copy", "copied", "nocopy", "release"]
+         "confirmed", "expired", "out", "hello", "copy", "copied", "nocopy", "release",
+         "kodyanlis", "kodeski", "posta", "yenikod"]
 BOSLUK = {"en": "Space", "de": "Leertaste", "fr": "Espace", "es": "Espacio", "it": "Spazio", "pt": "Espaço",
           "nl": "Spatie", "pl": "Spacja", "ru": "Пробел", "uk": "Пробіл", "el": "Διάστημα", "ar": "مسافة",
           "fa": "فاصله", "hi": "स्पेस", "zh": "空格", "ja": "スペース", "ko": "Space", "id": "Spasi",

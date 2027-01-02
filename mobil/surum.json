@@ -1,0 +1,18 @@
+{
+ "surum": "2.1",
+ "kod": 210000,
+ "not": {
+  "tr": "Ana ekran ilk sayfaya atlamıyor. Bul doğru konumu gösteriyor ve anında ses çalıyor. Asistan kapanınca bellekten çıkıyor. Girişe e-posta kodu eklendi.",
+  "en": "The home screen no longer jumps to the first page. Find shows the right place and rings at once. The assistant leaves memory when closed. Sign-in now uses an email code."
+ },
+ "apk": {
+  "adres": "https://github.com/teoman2121/TALA-OS/releases/download/mobil-v2.1/TALA-OS-Mobil.apk",
+  "boy": 110329547,
+  "sha256": "0661bb5d457b129989209df1654eb3e5a89f2f2062da3e13718147e0696e9d27"
+ },
+ "hafif": {
+  "adres": "https://github.com/teoman2121/TALA-OS/releases/download/mobil-v2.1/TALA-OS-Mobil-Hafif.apk",
+  "boy": 110329547,
+  "sha256": "ef09978112b79bb7bcba893ba575df6d156df200b1fe37c934a7973124f3badc"
+ }
+}
