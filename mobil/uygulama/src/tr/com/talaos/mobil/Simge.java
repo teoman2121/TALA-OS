@@ -15,6 +15,8 @@ final class Simge extends Drawable {
     private final int boy;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final boolean silen;
+    private static final PorterDuffXfermode SIL = new PorterDuffXfermode(PorterDuff.Mode.CLEAR);
+    private final RectF yer = new RectF();
 
     static void hazirla(Context c) {
         for (String d : new String[]{"simgeler.txt", "simgeler-mobil.txt"}) try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open(d)))) {
@@ -74,12 +76,13 @@ final class Simge extends Drawable {
     @Override public void draw(Canvas c) {
         Rect b = getBounds();
         float s = Math.min(b.width(), b.height()) / 24f;
-        int n = silen ? c.saveLayer(new RectF(b), null) : c.save();
+        yer.set(b);
+        int n = silen ? c.saveLayer(yer, null) : c.save();
         c.translate(b.centerX() - 12 * s, b.centerY() - 12 * s);
         c.scale(s, s);
         for (Kat k : kat) {
             p.setStyle(k.cizgi ? Paint.Style.STROKE : Paint.Style.FILL);
-            p.setXfermode(k.sil ? new PorterDuffXfermode(PorterDuff.Mode.CLEAR) : null);
+            p.setXfermode(k.sil ? SIL : null);
             c.drawPath(k.yol, p);
         }
         c.restoreToCount(n);

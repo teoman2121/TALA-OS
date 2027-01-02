@@ -76,8 +76,8 @@ public final class Ev extends Taban {
         kok = new Kok();
         kok.setBackgroundColor(0xFF000000);
         kok.setClipChildren(false);
-        altKat = kat(kok);
-        evKat = kat(altKat);
+        altKat = Bulanik.Kat.ekle(kok);
+        evKat = Bulanik.Kat.ekle(altKat);
         arka = new ImageView(this);
         arkaCam = new ImageView(this);
         for (ImageView v : new ImageView[]{arka, arkaCam}) { v.setScaleType(ImageView.ScaleType.FIT_XY); v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); evKat.addView(v, new FrameLayout.LayoutParams(-1, -1)); }
@@ -439,7 +439,7 @@ public final class Ev extends Taban {
     }
     private boolean cizgiKoyu;
     void klasorDerinlik(float e) { klasorQ = e; evBulanik(); }
-    private void evBulanik() { Bulanik.yap(evKat, Math.max(pencereQ * Ui.dpf(12), klasorQ * Ui.dpf(20))); golge.setAlpha(Math.max(Math.max(pencereQ * 0.24f, klasorQ * 0.16f), sayfaQ * 0.14f)); }
+    private void evBulanik() { float b = Math.max(pencereQ * Ui.dpf(12), klasorQ * Ui.dpf(20)); Bulanik.yap(evKat, b); golge.setAlpha(Math.max(Math.max(pencereQ * 0.24f, klasorQ * 0.16f), sayfaQ * 0.14f)); }
     /** uygulama ekranı tam kapladı: alttaki ana ekran çizilmez */
     void kapladi(boolean v) { evKat.setVisibility(v ? View.INVISIBLE : View.VISIBLE); klasorKat.setVisibility(v ? View.INVISIBLE : View.VISIBLE); }
     void pencereKapandi() { cubuklar(false); for (View v : sayfalar.gor.values()) if (v instanceof Arac) v.invalidate(); }
@@ -452,6 +452,7 @@ public final class Ev extends Taban {
         float sag = duzende ? 0 : Ui.sinir(x - (n - 1), 0, 1), sol = Ui.sinir(-x, 0, 1), u = Math.max(sag, sol), W = kok.getWidth();
         for (View v : new View[]{dock, hap}) { v.setTranslationX((sol - sag) * W); v.setVisibility(u > 0.995f ? View.INVISIBLE : View.VISIBLE); }
         arkaCam.setAlpha(u);
+        arka.setVisibility(u >= 1 && Duvar.cam != null ? View.INVISIBLE : View.VISIBLE); /* üstü tümüyle örtülü */
         sayfaQ = u;
         evBulanik();
         hap.konum(x, n);
@@ -624,6 +625,7 @@ public final class Ev extends Taban {
     /** Dock'un üstündeki hap: dururken "Ara", sayfa kayarken sayfa noktaları */
     private final class Hap extends View {
         private final Paint q = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Simge buyutec = new Simge("search", 12, -1);
         private float x, nokta;
         private int n = 1;
         private final Yay g = new Yay(0.35f, 1, 0, v -> { nokta = v; invalidate(); });
@@ -649,7 +651,7 @@ public final class Ev extends Taban {
                     q.setAlpha(a);
                     String s = Dil.c("Ara");
                     float tw = q.measureText(s), sol = (w - tw - Ui.dpf(16)) / 2;
-                    Simge m = new Simge("search", 12, -1);
+                    Simge m = buyutec;
                     m.setAlpha(a);
                     m.setBounds((int) sol, (int) (h / 2 - Ui.dpf(6)), (int) (sol + Ui.dpf(12)), (int) (h / 2 + Ui.dpf(6)));
                     m.draw(c);
