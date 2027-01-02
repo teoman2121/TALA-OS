@@ -1210,7 +1210,7 @@ static void settings_button(int id) {
 #ifdef TALA_LINUX
     case B_ASISTAN: {
         int a = kurulu_bul(u"sesli-asistan.desktop");
-        if (a >= 0) open_app(a);
+        if (a >= 0) open_app(a, NULL);
         else alert(IC_SETTINGS, u"Sesli Asistan", u"Sesli Asistan bu sistemde kurulu değil.", u"Tamam", NULL, NULL, NULL);
         break;
     }
