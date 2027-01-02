@@ -287,6 +287,7 @@ public final class Ev extends Taban {
         super.onStart();
         boolean d = durdu;
         durdu = false;
+        if (d) { donusAn = android.os.SystemClock.uptimeMillis(); sahteDonus = sahne != null && sahne.sahteMi(); }
         if (Kilit.acildi) { Kilit.acildi = false; if (!sahne.acik()) giris(); }
         if (sahne == null || !sahne.sahteMi() || !d) return;
         /* Android uygulamasından dönülüyor: izin varsa örtüde, yoksa pencerenin içinde ikonuna küçülür */
@@ -326,10 +327,14 @@ public final class Ev extends Taban {
         if (denetim.acik()) denetim.hazirlan();
         if (sahne.p != null && sahne.tam()) sahne.p.goster();
         Bul.belki(this);
+        el.postDelayed(() -> Guncelle.belki(this), 2500);
         Hava.tazele(this, () -> { for (View v : sayfalar.gor.values()) v.invalidate(); });
         /* uygulama hiç öne gelmediyse (iletişim kutusu gibi açıldıysa) kart geri kapanır */
         el.postDelayed(() -> { if (!durdu && hasWindowFocus() && sahne.sahteMi() && sahne.tam()) sahne.kapat(null); }, 900);
     }
+    /** ana ekranda açık hiçbir şey yok: soru sorulabilir */
+    boolean bosta() { return !durdu && hasWindowFocus() && !Ayar.ilk() && !sahne.acik() && acikPanel() == null && !katVar() && klasor == null && !duzende; }
+    @Override public void onTrimMemory(int n) { super.onTrimMemory(n); if (n >= TRIM_MEMORY_UI_HIDDEN) Ikonlar.bosalt(n >= TRIM_MEMORY_BACKGROUND ? 0 : 12 << 20); }
     @Override protected void onPause() { super.onPause(); if (sahne.p != null && sahne.tam()) sahne.p.gizle(); }
     @Override protected void onStop() { super.onStop(); durdu = true; if (sahne.sahteMi()) goruntuCek(); if (menu != null) { menu.kapat(null); menu = null; } if (spot.acik()) spot.konumSifirla(); if (denetim.acik()) denetim.konumSifirla(); if (bildirim.acik()) bildirim.konumSifirla(); }
     @Override protected void onDestroy() {
@@ -346,16 +351,19 @@ public final class Ev extends Taban {
         super.onNewIntent(i);
         setIntent(i);
         if (i.getData() != null) { uriAc(i); return; }
-        if (!durdu) anaEkran();
+        if (!durdu) anaEkran(android.os.SystemClock.uptimeMillis() - donusAn < 800);
     }
-    /** ana ekran tuşu: en üstteki şeyi kapatır, uygulamayı ikonuna döndürür, ilk sayfaya gider */
-    void anaEkran() {
+    private long donusAn;
+    private boolean sahteDonus;
+    /** ana ekran tuşu: en üstteki şeyi kapatır, uygulamayı ikonuna döndürür, zaten ana ekrandaysa ilk sayfaya gider. donus: başka uygulamadan gelindi, açıldığı sayfada kalınır */
+    void anaEkran(boolean donus) {
+        if (donus && sahteDonus) return;
         boolean kat = katVar();
         for (int n = 0; n < 6 && katVar(); n++) if (!katGeri()) break;
         Panel p = acikPanel();
         if (p != null) p.kapat();
         if (sahne.acik()) { if (!sahne.sahteMi()) sahne.kapat(null); return; }
-        if (kat || p != null) return;
+        if (kat || p != null || donus) return;
         if (klasor != null) { klasorKapat(); return; }
         if (duzende) { duzen(false); return; }
         if (kitaplik.listede()) kitaplik.listeAc(false);

@@ -12,7 +12,7 @@ import java.net.URL;
 
 /** Android'in indirme hizmeti başlamazsa dosyaları uygulama kendisi indirir; yarım kalan dosya kaldığı yerden sürer. */
 final class Indir extends Thread {
-    private static final Indir[] IS = new Indir[2];
+    private static final Indir[] IS = new Indir[3]; /* konuşma tanıma, yapay zekâ, TALA-OS güncellemesi */
     private final Context c;
     private final String[] adres;
     private final File[] dosya;
@@ -34,6 +34,7 @@ final class Indir extends Thread {
         i.dur = true;
         IS[no] = null;
     }
+    boolean durdu() { return dur; }
     long inen() { long t = 0; for (int i = 0; i < dosya.length; i++) t += Math.min(boy[i], dosya[i].length()); return t; }
 
     private boolean uygun() { ConnectivityManager m = c.getSystemService(ConnectivityManager.class); return m.getActiveNetwork() != null && (kota || !m.isActiveNetworkMetered()); }

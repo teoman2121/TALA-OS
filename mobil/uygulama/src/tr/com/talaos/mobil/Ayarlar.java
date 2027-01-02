@@ -36,7 +36,7 @@ final class Ayarlar extends Ekran {
     private Ayarlar(String s) { this.s = s; }
     private static String[] sayfaBul(String k) { for (String[] x : SAYFALAR) if (x[0].equals(k)) return x; return null; }
     @Override String ad() { String[] x = sayfaBul(s); return Dil.c(x == null ? "Ayarlar" : x[1]); }
-    @Override void basla(String alt, Intent i) { if (sayfaBul(alt) != null) git(new Ayarlar(alt), false); else if (alt.equals("gorunum")) git(new Ayarlar("ekran"), false); }
+    @Override void basla(String alt, Intent i) { if (sayfaBul(alt) != null) git(new Ayarlar(alt), false); else if (alt.equals("gorunum")) git(new Ayarlar("ekran"), false); else if (alt.equals("guncelle")) git(new Guncelle(), false); }
     @Override View kur() {
         LinearLayout k = sayfa();
         if (s.isEmpty()) k.addView(new Ui.Arama(a, "Ara", Ui.yazi, Ui.yazi2, Ui.alan, x -> { q = x.trim(); doldur(); }), Ui.lp(-1, 36, 0, 0, 0, 18));
@@ -137,7 +137,7 @@ final class Ayarlar extends Ekran {
 
     /* ---- sayfalar ---- */
     private void genel() {
-        grup(git_s("hakkinda"), dis("Yazılım Güncelleme", "android.settings.SYSTEM_UPDATE_SETTINGS"));
+        grup(git_s("hakkinda"), Ui.satir(a, null, 0, Dil.c("Yazılım Güncelleme"), null, Guncelle.yeni(a) == null ? null : Ui.deger(a, Dil.c("Yeni sürüm var")), () -> git(new Guncelle())));
         grup(dis("Telefon Depolaması", Settings.ACTION_INTERNAL_STORAGE_SETTINGS), dis("Varsayılan Uygulamalar", Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
         grup(git_s("tarih"), dis("Klavye", Settings.ACTION_INPUT_METHOD_SETTINGS), git_s("dil"));
         grup(Ui.eylem(a, "Ana Ekran Düzenini Sıfırla", Ui.mavi, () -> Ui.sor(a, "Düzen sıfırlansın mı?", "Ana ekran ve Dock ilk hâline döner. Uygulamalarınız silinmez.", "Sıfırla", "Vazgeç", true, () -> { Ayar.yerel.edit().remove("duzen18").apply(); if (a instanceof Ev) ((Ev) a).duzenSifirla(); Ui.kisa(a, "Düzen sıfırlandı"); })));

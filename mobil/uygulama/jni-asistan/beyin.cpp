@@ -79,7 +79,7 @@ extern "C" JNIEXPORT jboolean JNICALL Java_tr_com_talaos_mobil_Beyin_isit(JNIEnv
     b->bellek.assign(t.begin(), t.begin() + k);
     if (k == t.size()) return true;
     while (b->bellek.size() < t.size() && !dur) {
-        size_t i = b->bellek.size(), n = std::min<size_t>(128, t.size() - i);
+        size_t i = b->bellek.size(), n = std::min<size_t>(32, t.size() - i); /* kucuk adim: asistan kapaninca en cok bir saniyede durur */
         if (llama_decode(b->c, llama_batch_get_one(t.data() + i, (int)n))) { llama_memory_clear(bl, true); b->bellek.clear(); return false; }
         b->bellek.insert(b->bellek.end(), t.begin() + i, t.begin() + i + n);
     }

@@ -41,13 +41,18 @@ final class Gecis {
         FrameLayout ikKat = Bulanik.Kat.ekle(k);
         ikKat.addView(ik, new FrameLayout.LayoutParams(-1, -1));
         for (ImageView v : new ImageView[]{arka, ik}) v.setScaleType(ImageView.ScaleType.FIT_XY);
+        View ust = new View(ev) { @Override protected void onDraw(Canvas c) { ev.durum.draw(c); } }; /* saat, pil ve ada: örtü kalkınca birden belirmesin */
+        ust.setAlpha(0);
         Kart kart = new Kart(W, H, yer, kose, resim, renk, q -> {
             float s = 1 - 0.12f * q;
             ik.setScaleX(s); ik.setScaleY(s);
             arka.setScaleX(1 + 0.1f * q); arka.setScaleY(1 + 0.1f * q);
             Bulanik.yap(ikKat, q * Ui.dpf(12));
+            ust.setAlpha(Ui.sinir((0.7f - q) / 0.5f, 0, 1)); /* uygulamanın kendi çubuğu çekilirken gelir */
+            ust.invalidate();
         });
         k.addView(kart, new FrameLayout.LayoutParams(-1, -1));
+        k.addView(ust, new FrameLayout.LayoutParams(-1, ev.durum.getHeight()));
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.OPAQUE);
         p.width = W;
         p.height = H;
