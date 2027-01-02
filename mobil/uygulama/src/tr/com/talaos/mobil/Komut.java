@@ -189,7 +189,7 @@ final class Komut {
                 case "uygulama_ac": { Komut k = bul(a, esad(g.optString("ad")) + " aç"); return k != null ? k : new Komut(g.optString("ad") + " bu telefonda yüklü değil.", null, null); }
                 case "fener": return bul(a, g.optString("durum").equals("kapat") ? "el fenerini kapat" : "el fenerini aç");
                 case "ses_duzeyi": return bul(a, "sesi " + (g.optString("yon").equals("azalt") ? "kıs" : g.optString("yon").equals("kapat") ? "kapat" : "yükselt"));
-                case "muzik": { String i = g.optString("islem"); return bul(a, i.equals("durdur") ? "müziği durdur" : i.equals("sonraki") ? "sonraki şarkı" : i.equals("onceki") ? "önceki şarkı" : "müziği çal"); }
+                case "muzik": { String i = g.optString("islem"); if (i.equals("artir") || i.equals("azalt")) return bul(a, i.equals("artir") ? "sesi yükselt" : "sesi kıs"); return bul(a, i.equals("durdur") ? "müziği durdur" : i.equals("sonraki") ? "sonraki şarkı" : i.equals("onceki") ? "önceki şarkı" : "müziği çal"); }
                 case "hava_durumu": return bul(a, "hava durumu nasıl");
                 case "saat_tarih": return bul(a, g.optString("hangisi").equals("tarih") ? "günlerden ne" : "saat kaç");
                 case "internette_ara": return bul(a, "internette " + g.optString("sorgu") + " ara");

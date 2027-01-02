@@ -43,7 +43,7 @@ enum { CU_AVATAR, CU_APPEARANCE, CU_ACCENT, CU_WALLGRID, CU_DISPLAY, CU_STORAGE,
 enum {
     B_NAME, B_COMPUTER, B_PASS_SET, B_PASS_REMOVE, B_EMPTY_TRASH, B_DELETE_SHOTS, B_BACKUP, B_RESTORE, B_ERASE,
     B_FIRMWARE, B_RESTART, B_LOCK_MSG, B_TEST_NOTIF, B_LOCKDOWN_ON, B_LOCKDOWN_OFF, B_SAVER_NOW, B_ST_RESET, B_SHUTDOWN, B_SURUMLER, B_HESAP,
-    B_GUNCEL_BAK, B_GUNCELLE, B_SISTEM_SIFIRLA, B_TALA_GIRIS, B_TALA_CIKIS, B_EKRAN, B_NVIDIA,
+    B_GUNCEL_BAK, B_GUNCELLE, B_SISTEM_SIFIRLA, B_TALA_GIRIS, B_TALA_CIKIS, B_EKRAN, B_NVIDIA, B_ASISTAN,
     B_DISK, /* ve sonraki numaralar: bos diskler */
     B_UYG = B_DISK + 16 /* ve sonraki numaralar: kurulu uygulamalar */
 };
@@ -436,8 +436,13 @@ static void build_pane(SettingsSt *s) {
         r_custom(CU_ACCENT);
         break;
     case P_SIRI:
-        r_value(u"Sesli asistan", u"Yok");
-        r_note(u"TALA-OS'ta yapay zekâ özellikleri ve sesli asistan yoktur.");
+#ifdef TALA_LINUX
+        r_button(u"Sesli Asistan", u"Aç", B_ASISTAN);
+        r_note(u"Türkçe konuşarak ya da yazarak soru sorun, uygulama açtırın. Her şey bu bilgisayarda çalışır; sesiniz ve sorularınız internete gönderilmez.");
+        r_note(u"İlk açılışta 2,8 GB'lık modelleri indirmeniz istenir. En az 6 GB bellek gerekir. Yanıtlar yanlış olabilir; önemli bilgileri doğrulayın.");
+#else
+        r_value(u"Sesli asistan", u"Hafif kipte yok");
+#endif
         break;
     case P_CC:
         r_title(u"Menü Çubuğunda Göster");
@@ -1202,6 +1207,14 @@ static void settings_button(int id) {
     case B_LOCKDOWN_OFF:
         alert(IC_CAUTION, u"Kilitli Mod kapatılsın mı?", u"Bilgisayar yeniden başlar.", u"Kapat", u"Vazgeç", NULL, lockdown_off_cb);
         break;
+#ifdef TALA_LINUX
+    case B_ASISTAN: {
+        int a = kurulu_bul(u"sesli-asistan.desktop");
+        if (a >= 0) open_app(a);
+        else alert(IC_SETTINGS, u"Sesli Asistan", u"Sesli Asistan bu sistemde kurulu değil.", u"Tamam", NULL, NULL, NULL);
+        break;
+    }
+#endif
     case B_SAVER_NOW: saver_start(); break;
     case B_ST_RESET: memset(st_sec, 0, sizeof st_sec); break;
     case B_SURUMLER: tarayici_ac(u"https://tala-os.com.tr/#indir"); break;

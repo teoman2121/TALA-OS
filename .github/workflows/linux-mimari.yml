@@ -73,7 +73,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: taban
-          key: taban-${{ inputs.dagitim }}-${{ inputs.deb }}-${{ inputs.dagitim == 'arch' && hashFiles('linux/arch/paketler.txt', 'ci/arch-taban.sh', 'ci/arch-ortak.sh', 'ci/initrd.sh', format('linux/arch/{0}.sh', inputs.arch)) || hashFiles('linux/paketler.txt', 'ci/linux-taban.sh', 'ci/initrd.sh', format('linux/taban/{0}.sh', inputs.deb)) }}
+          key: taban-${{ inputs.dagitim }}-${{ inputs.deb }}-${{ inputs.dagitim == 'arch' && hashFiles('linux/arch/paketler.txt', 'asistan/*', 'ci/arch-taban.sh', 'ci/arch-ortak.sh', 'ci/initrd.sh', format('linux/arch/{0}.sh', inputs.arch)) || hashFiles('linux/paketler.txt', 'ci/linux-taban.sh', 'ci/initrd.sh', format('linux/taban/{0}.sh', inputs.deb)) }}
       - name: Arch tabani
         if: steps.onbellek.outputs.cache-hit != 'true' && inputs.dagitim == 'arch'
         run: |

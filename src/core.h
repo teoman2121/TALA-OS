@@ -206,6 +206,9 @@ static void dis_draw(Win *w, int wd, int h);
 static void dis_menus(Win *w, Menu *file, Menu *edit, Menu *view);
 static int dis_command(Win *w, int cmd);
 static int uyg_bul(const CH *dosya);
+#ifdef TALA_LINUX
+static int kurulu_bul(const CH *kimlik);
+#endif
 static void magaza_open(Win *w, const CH *arg);
 static void gorev_open(Win *w, const CH *arg);
 static void gorev_draw(Win *w, int wd, int h);
@@ -230,7 +233,7 @@ static int dis_ustte;      /* imlec su an bir Linux penceresinde: bicimini uygul
 #endif
 static int usb_line(int i, CH *out, int cap);
 
-#define TALA_VERSION_ u"3.1.1"
+#define TALA_VERSION_ u"3.2"
 
 /* ---- tarih ve saat ---- */
 static TIME now_t;

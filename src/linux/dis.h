@@ -161,6 +161,11 @@ static int uyg_bul(const CH *dosya) { /* \Uygulamalar'daki dosya adindan */
     return -1;
 }
 
+static int kurulu_bul(const CH *kimlik) { /* pacman ile ya da sistemle gelen uygulama: .desktop kimliginden */
+    for (int i = 0; i < NDUY; i++)
+        if (duy[i].anahtar && duy[i].kurulu && seq(duy[i].dosya, kimlik)) return APP_COUNT + i;
+    return -1;
+}
 static void uyg_yolu(int app, CH *out, int cap) { path_join(out, cap, UYG_DIR, duy[app - APP_COUNT].dosya); }
 
 static void bekle_ac(int app) { /* ilk penceresi gelene kadar Dock simgesi ziplar */

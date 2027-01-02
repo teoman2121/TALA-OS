@@ -25,7 +25,8 @@ vulkan-swrast vulkan-virtio
 [x86_64] lib32-libxinerama lib32-libxss lib32-nss lib32-systemd lib32-vulkan-icd-loader
 [x86_64] lib32-mesa lib32-vulkan-swrast lib32-vulkan-virtio lib32-vulkan-radeon lib32-vulkan-intel lib32-vulkan-nouveau
 [x86_64] lib32-libpulse lib32-alsa-plugins lib32-pipewire
-[aarch64] python
+# sesli asistan (asistan/kur.sh, ci/arch-taban.sh) ve ARM64'te umu
+python
 # aygit yazilimi: ekran kartlari ve kablolu ag
 [x86_64] linux-firmware-amdgpu linux-firmware-radeon linux-firmware-intel linux-firmware-nvidia linux-firmware-realtek linux-firmware-broadcom linux-firmware-cirrus
 # dizustu bilgisayarlarin sesi

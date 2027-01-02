@@ -108,7 +108,7 @@ jobs:
           V=https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx
           curl -fsSLO $V && curl -fsSLO $V.json
           echo "Türkiye'nin başkenti neresidir?" | /opt/tala-asistan/ortam/bin/python -m piper_tts -m tr_TR-dfki-medium.onnx -f ham.wav
-          sudo apt-get install -y -q ffmpeg > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -q ffmpeg > /dev/null
           ffmpeg -loglevel error -y -i ham.wav -af "adelay=600,apad=pad_dur=20" -ar 48000 -ac 1 ekran/soru.wav
           python3 -m venv u && u/bin/pip install -q playwright && u/bin/playwright install --with-deps chromium firefox > /dev/null
           u/bin/python asistan/dene/arayuz.py "$PWD/ekran/soru.wav" "$PWD/ekran"
