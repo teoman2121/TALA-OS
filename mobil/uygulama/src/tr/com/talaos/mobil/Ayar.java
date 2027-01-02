@@ -46,7 +46,8 @@ final class Ayar {
         okunan = dosya().lastModified();
     }
     static boolean acik(String k, boolean yok) { return yerel.getBoolean(k, yok); }
-    static void acik(String k, Boolean v) { yerel.edit().putBoolean(k, v).apply(); }
+    /** adı bilerek farklı: acik(k, boolean) okur, aynı adla yazmak sessizce okumaya dönüşüyordu */
+    static void acikYaz(String k, boolean v) { yerel.edit().putBoolean(k, v).apply(); }
 
     static boolean koyu() {
         if (sayi("autodark", 0) == 1) { int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY); return h >= 19 || h < 7; }

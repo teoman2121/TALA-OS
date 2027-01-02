@@ -116,10 +116,11 @@ final class Duzenleme {
     private static void ozellestir(Ev ev) {
         LinearLayout l = Ui.dikey(ev);
         Ui.ic(l, 20, 4, 20, 30);
-        l.addView(new Ui.Parcali(ev, new String[]{"Küçük", "Büyük"}, Ayar.acik("ikon_buyuk", false) ? 1 : 0, i -> { Ayar.acik("ikon_buyuk", i == 1); ev.gorunumDegisti(); }), Ui.lp(-1, 32, 0, 2, 0, 20));
+        l.addView(new Ui.Parcali(ev, new String[]{"Küçük", "Büyük"}, Ayar.acik("ikon_buyuk", false) ? 1 : 0, i -> { Ayar.acikYaz("ikon_buyuk", i == 1); ev.gorunumDegisti(); }), Ui.lp(-1, 32, 0, 2, 0, 20));
         LinearLayout d = Ui.yatay(ev), ton = Ui.dikey(ev);
         String[] ad = {"Otomatik", "Koyu", "Açık", "Renklendirilmiş"};
         Runnable[] ciz = new Runnable[1];
+        ImageView[] sonuncu = new ImageView[1];
         ciz[0] = () -> {
             d.removeAllViews();
             int sec = Ayar.yerel.getInt("ikon_kip", 0);
@@ -128,6 +129,7 @@ final class Duzenleme {
                 LinearLayout o = Ui.dikey(ev);
                 o.setGravity(Gravity.CENTER_HORIZONTAL);
                 ImageView r = new ImageView(ev);
+                if (i == 3) sonuncu[0] = r;
                 int kip = i == 0 ? (Ui.koyu ? 1 : 0) : i == 1 ? 1 : i == 2 ? 0 : 2;
                 r.setImageBitmap(Ikonlar.ornek(ev, "animsatici", kip));
                 o.addView(r, Ui.lp(56, 56));
@@ -142,9 +144,19 @@ final class Duzenleme {
         l.addView(d);
         float[] h = new float[3];
         Color.colorToHSV(Ikonlar.ton(), h);
-        Runnable kaydet = () -> { Ayar.yerel.edit().putInt("ikon_ton", Color.HSVToColor(h)).apply(); ev.gorunumDegisti(); ciz[0].run(); };
-        ton.addView(new Ui.Kaydirici(ev, h[0] / 360, Ui.mavi, (v, b) -> { h[0] = v * 359; if (b) kaydet.run(); }), Ui.lp(-1, 44, 0, 14, 0, 0));
-        ton.addView(new Ui.Kaydirici(ev, h[1], Ui.gri, (v, b) -> { h[1] = v; if (b) kaydet.run(); }), Ui.lp(-1, 44));
+        Ui.Kaydirici[] k = new Ui.Kaydirici[2];
+        /* parmak kayarken ikonlar, örnek ve çubuklar o rengi alır; kalkınca kaydedilir */
+        Ui.Kayan renk = (v, b) -> {
+            int t = Color.HSVToColor(h);
+            for (Ui.Kaydirici x : k) x.renk(t);
+            if (b) { Ayar.yerel.edit().putInt("ikon_ton", t).apply(); ev.tonBitti(); ciz[0].run(); return; }
+            ev.tonCanli(t);
+            if (sonuncu[0] != null) sonuncu[0].setImageBitmap(Ikonlar.ornek(ev, "animsatici", 2));
+        };
+        k[0] = new Ui.Kaydirici(ev, h[0] / 360, Ikonlar.ton(), (v, b) -> { h[0] = v * 359; renk.oldu(v, b); });
+        k[1] = new Ui.Kaydirici(ev, h[1], Ikonlar.ton(), (v, b) -> { h[1] = v; renk.oldu(v, b); });
+        ton.addView(k[0], Ui.lp(-1, 44, 0, 14, 0, 0));
+        ton.addView(k[1], Ui.lp(-1, 44));
         l.addView(ton);
         new Yaprak(ev, null, "Özelleştir", null, "Bitti", null, l, 0.46f).ac();
     }

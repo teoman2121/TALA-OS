@@ -20,7 +20,10 @@ final class Ikonlar {
 
     /** 0 açık, 1 koyu, 2 renklendirilmiş. Ayar: 0 Otomatik, 1 Koyu, 2 Açık, 3 Renklendirilmiş */
     static int kip() { switch (Ayar.yerel.getInt("ikon_kip", 0)) { case 1: return 1; case 2: return 0; case 3: return 2; default: return Ui.koyu ? 1 : 0; } }
-    static int ton() { return Ayar.yerel.getInt("ikon_ton", 0xFF8E9BFF); }
+    /** renk kaydırılırken geçerli olan ton; 0: kayıtlı olan */
+    static volatile int canli;
+    static final Map<String, Bitmap> tabanlar = new ConcurrentHashMap<>();
+    static int ton() { return canli != 0 ? canli : Ayar.yerel.getInt("ikon_ton", 0xFF8E9BFF); }
     private static String anahtar(Uygulamalar.U u) {
         int k = kip();
         return u.kimlik + "|" + k + (k == 2 ? Integer.toHexString(ton()) : "") + (u.kimlik.equals("takvim") ? Calendar.getInstance().get(Calendar.DAY_OF_YEAR) + "|" + Dil.no : "");
@@ -39,6 +42,26 @@ final class Ikonlar {
             R s = n;
             if (s != null) ana.post(() -> g.geldi(s));
         });
+    }
+    /** görünen ikonları küçük boyda hızlıca boyar; asıl boyu parmak kalkınca üretilir */
+    static void canliBoya(Context c, List<Oge> l, int t, Runnable bitince) {
+        Context uc = c.getApplicationContext();
+        java.util.concurrent.atomic.AtomicInteger n = new java.util.concurrent.atomic.AtomicInteger(1);
+        Runnable bir = () -> { if (n.decrementAndGet() == 0) ana.post(bitince); };
+        for (Oge g : l) {
+            Uygulamalar.U u = g.uyg();
+            if (u == null) continue;
+            n.incrementAndGet();
+            is.execute(() -> {
+                try {
+                    boolean kendi = u.kimlik.equals("saat") || u.kimlik.equals("takvim");
+                    Bitmap b = kendi ? yerli(uc, u.kimlik, 2, t) : tabanlar.computeIfAbsent(u.kimlik, k -> { Bitmap x = u.yerli ? yerli(uc, u.kimlik, 2, 0) : android(uc, u, 2, 0); return x == null ? null : Bitmap.createScaledBitmap(x, N / 2, N / 2, true); });
+                    R r = b == null ? null : new R(kendi ? b : boya(b, t));
+                    if (r != null) ana.post(() -> { if (canli != 0) g.canli(r); });
+                } finally { bir.run(); }
+            });
+        }
+        bir.run();
     }
     /** hemen gereken yerler için (menü, arama) */
     static Bitmap simdi(Context c, String kimlik) { Uygulamalar.U u = Uygulamalar.harita.get(kimlik); if (u == null) return null; R r = hazir(u); if (r == null) { Bitmap b = u.yerli ? yerli(c, kimlik, kip(), ton()) : android(c, u, kip(), ton()); if (b == null) return null; bellek.put(anahtar(u), r = new R(b)); } return r.kesik; }
@@ -69,6 +92,7 @@ final class Ikonlar {
     }
     /** koyu ikonun aydınlık yerlerini tek renge boyar */
     private static Bitmap boya(Bitmap b, int ton) {
+        if (ton == 0) return b; /* boyanmamış hâli isteniyor */
         int w = b.getWidth(), h = b.getHeight();
         int[] px = new int[w * h];
         b.getPixels(px, 0, w, 0, 0, w, h);

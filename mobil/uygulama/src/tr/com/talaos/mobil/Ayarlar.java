@@ -24,6 +24,7 @@ final class Ayarlar extends Ekran {
         {"duvar", "Duvar Kâğıdı", "wall", "FF32ADE6", "Ana ekranınızın ve kilitli ekranınızın görünümünü seçin."},
         {"ekran", "Ekran ve Parlaklık", "display", "FF007AFF", null},
         {"ana", "Ana Ekran ve Uygulama Arşivi", "apps", "FF3A5BE0", "İkonların boyunu, görünümünü ve yeni uygulamaların nereye ekleneceğini seçin."},
+        {"cam", "Sıvı Cam", "drop", "FF32ADE6", "Buzlu cam yerine arkasını net gösteren, kenarları ışığı kıran cam kullanın. Ne kadar bulanık, kırık ve parlak olacağını siz ayarlayın."},
         {"kilit", "Kilitli Ekran", "lock", "FF34C759", "Ekran açılınca saat ve bildirimlerle birlikte görünür. Telefonunuzun PIN, parola ya da parmak izi kilidi aynen çalışmaya devam eder."},
         {"bildirim", "Bildirimler", "bell", "FFFF3B30", "Bildirimlerin nasıl görüneceğini seçin. Bildirimler telefonunuzdan çıkmaz ve kaydedilmez."},
         {"ses", "Sesler ve Dokunuşlar", "speaker", "FFFF2D55", null},
@@ -56,6 +57,7 @@ final class Ayarlar extends Ekran {
             case "duvar": duvar(); break;
             case "ekran": ekran(); break;
             case "ana": ana(); break;
+            case "cam": cam(); break;
             case "kilit": kilit(); break;
             case "bildirim": bildirim(); break;
             case "ses": ses(); break;
@@ -289,13 +291,13 @@ final class Ayarlar extends Ekran {
     }
     private void ana() {
         bas("İkonlar");
-        grup(secim("Küçük", !Ayar.acik("ikon_buyuk", false), () -> { Ayar.acik("ikon_buyuk", false); a.gorunumDegisti(); doldur(); }), secim("Büyük", Ayar.acik("ikon_buyuk", false), () -> { Ayar.acik("ikon_buyuk", true); a.gorunumDegisti(); doldur(); }));
+        grup(secim("Küçük", !Ayar.acik("ikon_buyuk", false), () -> { Ayar.acikYaz("ikon_buyuk", false); a.gorunumDegisti(); doldur(); }), secim("Büyük", Ayar.acik("ikon_buyuk", false), () -> { Ayar.acikYaz("ikon_buyuk", true); a.gorunumDegisti(); doldur(); }));
         bas("Yeni İndirilen Uygulamalar");
         boolean e = Ayar.acik("yeni_ekle", true);
-        grup(secim("Ana Ekrana Ekle", e, () -> { Ayar.acik("yeni_ekle", true); doldur(); }), secim("Yalnızca Uygulama Arşivi", !e, () -> { Ayar.acik("yeni_ekle", false); doldur(); }));
+        grup(secim("Ana Ekrana Ekle", e, () -> { Ayar.acikYaz("yeni_ekle", true); doldur(); }), secim("Yalnızca Uygulama Arşivi", !e, () -> { Ayar.acikYaz("yeni_ekle", false); doldur(); }));
         bas("Ekran");
-        grup(Ui.anahtarli(a, null, 0, "Dinamik Ada", null, Ayar.acik("ada", true), v -> { Ayar.acik("ada", v); l.postDelayed(a::gorunumDegisti, 260); }),
-            Ui.anahtarli(a, null, 0, "Android’in Gezinme Çubuğunu Gizle", null, Ayar.acik("tam_ekran", true), v -> { Ayar.acik("tam_ekran", v); l.postDelayed(a::gorunumDegisti, 260); }));
+        grup(Ui.anahtarli(a, null, 0, "Dinamik Ada", null, Ayar.acik("ada", true), v -> { Ayar.acikYaz("ada", v); l.postDelayed(a::gorunumDegisti, 260); }),
+            Ui.anahtarli(a, null, 0, "Android’in Gezinme Çubuğunu Gizle", null, Ayar.acik("tam_ekran", true), v -> { Ayar.acikYaz("tam_ekran", v); l.postDelayed(a::gorunumDegisti, 260); }));
         not("Çubuk gizliyken uygulamalardan çıkmak için ekranın altındaki çizgiyi yukarı kaydırın.");
         bas("Geçişler");
         grup(Ui.satir(a, null, 0, Dil.c("Kesintisiz Geçişler"), null, Ui.deger(a, Dil.c(Gecis.izin(a) ? "Açık" : "Kapalı")), () -> a.ac(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + a.getPackageName())))));
@@ -303,8 +305,49 @@ final class Ayarlar extends Ekran {
         boolean ana = Ev.anaMi(a);
         grup(Ui.satir(a, null, 0, Dil.c("Varsayılan Ana Ekran"), null, Ui.deger(a, ana ? "TALA-OS" : Dil.c("Başka")), ana ? () -> android(Settings.ACTION_HOME_SETTINGS) : this::anaYap));
     }
+    private LinearLayout surgu(String ad, float ilk, Ui.Kayan k) {
+        LinearLayout o = Ui.dikey(a), u = Ui.yatay(a);
+        Ui.ic(o, 16, 10, 16, 2);
+        TextView d = Ui.yazi(a, "%" + Math.round(ilk * 100), 17, Ui.R, Ui.yazi2);
+        u.addView(Ui.yazi(a, Dil.c(ad), 17, Ui.R, Ui.yazi), Ui.lp(0, -2, 1));
+        u.addView(d);
+        o.addView(u, Ui.lp(-1, -2));
+        Ui.Kaydirici s = new Ui.Kaydirici(a, ilk, Ui.mavi, (v, b) -> { d.setText("%" + Math.round(v * 100)); k.oldu(v, b); });
+        s.setContentDescription(Dil.c(ad));
+        o.addView(s, Ui.lp(-1, 44));
+        return o;
+    }
+    private void cam() {
+        FrameLayout f = new FrameLayout(a);
+        f.setBackground(Ui.kutu(Ui.kart, 14));
+        f.setClipToOutline(true);
+        SiviCam.Ornek o = new SiviCam.Ornek(a);
+        f.addView(o);
+        l.addView(f, Ui.lp(-1, -2));
+        bosluk();
+        not("Camı parmağınızla gezdirin.");
+        grup(Ui.anahtarli(a, null, 0, "Sıvı Cam", null, SiviCam.acik, v -> { SiviCam.acik = v; SiviCam.kaydet(); o.invalidate(); l.postDelayed(() -> { a.gorunumDegisti(); doldur(); }, 260); }));
+        not("Dock, arama düğmesi, klasörler, Uygulama Arşivi, Denetim Merkezi ve Bildirim Merkezi’nde kullanılır.");
+        if (SiviCam.acik) {
+            Runnable son = () -> { SiviCam.kaydet(); if (a instanceof Ev) ((Ev) a).camDegisti(); };
+            grup(surgu("Bulanıklık", SiviCam.bul, (v, b) -> { SiviCam.bul = v; o.invalidate(); if (b) son.run(); }), surgu("Kırılma", SiviCam.kir, (v, b) -> { SiviCam.kir = v; o.invalidate(); if (b) son.run(); }),
+                surgu("Parlaklık", SiviCam.par, (v, b) -> { SiviCam.par = v; o.invalidate(); if (b) son.run(); }));
+            not("Bulanıklık sıfırken camın arkası tamamen net görünür.");
+            grup(Ui.eylem(a, "Varsayılana Dön", Ui.mavi, () -> { SiviCam.bul = 0; SiviCam.kir = SiviCam.par = 0.6f; son.run(); doldur(); }));
+        }
+        grup(git_("kilit"));
+    }
     private void kilit() {
-        grup(Ui.anahtarli(a, null, 0, "Kilitli Ekran", null, Ayar.acik("kilit", true), v -> Ayar.acik("kilit", v)));
+        LinearLayout z = Ui.kart(a);
+        z.setGravity(Gravity.CENTER_HORIZONTAL);
+        Ui.ic(z, 20, 20, 20, 20);
+        z.addView(SiviCam.kilitOrnek(a, Tarih.saatYalin(Calendar.getInstance()), Tarih.uzun(Calendar.getInstance())), Ui.lp(210, 330));
+        l.addView(z, Ui.lp(-1, -2));
+        bosluk();
+        bas("Sıvı Cam");
+        grup(Ui.anahtarli(a, null, 0, "Cam Saat", null, Ayar.acik("kilit_cam_saat", false), v -> { Ayar.acikYaz("kilit_cam_saat", v); l.postDelayed(this::doldur, 260); }),
+            Ui.anahtarli(a, null, 0, "Cam Düğmeler ve Bildirimler", null, Ayar.acik("kilit_cam", false), v -> { Ayar.acikYaz("kilit_cam", v); l.postDelayed(this::doldur, 260); }), git_("cam"));
+        grup(Ui.anahtarli(a, null, 0, "Kilitli Ekran", null, Ayar.acik("kilit", true), v -> Ayar.acikYaz("kilit", v)));
         grup(Ui.satir(a, null, 0, Dil.c("Kilitli Ekran İletisi"), null, Ui.deger(a, Ayar.metin("lockmsg", Dil.c("Yok"))), () -> Ui.girdi(a, "Kilitli Ekran İletisi", "İleti", Ayar.metin("lockmsg", ""), "Kaydet", t -> { Ayar.yaz("lockmsg", t.length() > 63 ? t.substring(0, 63) : t); doldur(); })),
             Ayar.metin("lockmsg", "").isEmpty() ? null : Ui.eylem(a, "İletiyi Kaldır", Ui.kirmizi, () -> { Ayar.yaz("lockmsg", ""); doldur(); }));
         grup(dis("Ekran Kilidi ve Parola", Settings.ACTION_SECURITY_SETTINGS));

@@ -79,6 +79,8 @@ final class Oge extends View implements Kaynak {
     }
     void ata(Duzen.Y o) { y = o; if (o.t == 'k') klasor(o); else { Uygulamalar.U a = Uygulamalar.harita.get(o.k); if (a != null) uygulama(a); } }
     void yenile() { if (y != null) ata(y); else if (u != null) uygulama(u); }
+    Uygulamalar.U uyg() { return u; }
+    void canli(Ikonlar.R g) { r = g; invalidate(); }
     boolean klasorMu() { return mini != null; }
     Bitmap kesik() { return r == null ? null : r.kesik; }
 
@@ -157,12 +159,13 @@ final class Oge extends View implements Kaynak {
     }
     private void ikonCiz(Canvas c) {
         if (mini != null || klasorlenme > 0) {
-            P.setColor(Ui.koyu ? 0x80404046 : 0x66F2F2F7);
+            P.setColor(SiviCam.acik ? 0x1CFFFFFF : Ui.koyu ? 0x80404046 : 0x66F2F2F7);
             c.save();
             float s = mini != null ? 1 + 0.12f * klasorlenme : 0.85f + 0.3f * klasorlenme;
             c.scale(s, s, boy / 2, boy / 2);
             c.drawPath(kose, P);
             P.setColor(-1);
+            if (SiviCam.acik) SiviCam.kenar(c, kose, boy, boy, 255);
             if (mini != null) klasorCiz(c, boy);
             c.restore();
             if (mini != null) return;

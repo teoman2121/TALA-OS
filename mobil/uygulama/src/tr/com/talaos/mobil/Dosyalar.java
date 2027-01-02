@@ -31,7 +31,7 @@ final class Dosyalar extends Ekran {
             int s = Ayar.yerel.getInt("dosya_sira", 0);
             if (copte()) { Menu.ac(a, sagda, new Menu.S("Tümünü Sil", "trash", this::bosalt).sil()); return; }
             Menu.ac(a, sagda, new Menu.S("Yeni Klasör", "folder", this::yeniKlasor), new Menu.S("Telefondan Dosya Al", "download", this::al), pano != null && pano.exists() ? new Menu.S("Yapıştır", "clipboard", this::yapistir) : null,
-                new Menu.S("Simgeler", "grid", () -> { Ayar.acik("dosya_liste", false); doldur(); }).secili(!liste).bolum(), new Menu.S("Liste", "list", () -> { Ayar.acik("dosya_liste", true); doldur(); }).secili(liste),
+                new Menu.S("Simgeler", "grid", () -> { Ayar.acikYaz("dosya_liste", false); doldur(); }).secili(!liste).bolum(), new Menu.S("Liste", "list", () -> { Ayar.acikYaz("dosya_liste", true); doldur(); }).secili(liste),
                 sira("Ad", 0, s).bolum(), sira("Tarih", 1, s), sira("Boyut", 2, s));
         });
         LinearLayout l = sayfa();
