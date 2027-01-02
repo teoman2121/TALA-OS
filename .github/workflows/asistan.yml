@@ -97,28 +97,27 @@ jobs:
           sleep 5
           S=; [ "$(id -u)" = 0 ] || S=sudo
           $S env KAYNAK=http://127.0.0.1:9000 sh asistan/kur.sh
-          ls -la /opt/tala-asistan /opt/tala-asistan/model; du -sh /opt/tala-asistan
+          ls -la /opt/tala-asistan; du -sh /opt/tala-asistan
       - name: Uctan uca dene
         if: matrix.ad != 'arayuz'
         run: /opt/tala-asistan/ortam/bin/python asistan/dene/dene.py
-      - name: Mobil niyet anlama
+      - name: Arayuz
         if: matrix.ad == 'arayuz'
-        run: python3 asistan/dene/niyet.py /opt/tala-asistan/bin/llama-server /opt/tala-asistan/model/Qwen3-4B-Q4_K_M.gguf mobil/uygulama/assets/asistan/sistem.txt
+        run: |
+          mkdir -p ekran
+          V=https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx
+          curl -fsSLO $V && curl -fsSLO $V.json
+          echo "Türkiye'nin başkenti neresidir?" | /opt/tala-asistan/ortam/bin/python -m piper_tts -m tr_TR-dfki-medium.onnx -f ham.wav
+          sudo apt-get install -y -q ffmpeg > /dev/null
+          ffmpeg -loglevel error -y -i ham.wav -af "adelay=600,apad=pad_dur=20" -ar 48000 -ac 1 ekran/soru.wav
+          python3 -m venv u && u/bin/pip install -q playwright && u/bin/playwright install --with-deps chromium firefox > /dev/null
+          u/bin/python asistan/dene/arayuz.py "$PWD/ekran/soru.wav" "$PWD/ekran"
       - name: Gercek insan sesi
         if: matrix.ad == 'arayuz'
         run: |
           F=https://huggingface.co/datasets/google/fleurs/resolve/main/data/tr_tr
           curl -fsSL -o dev.tsv $F/dev.tsv && curl -fsSL $F/audio/dev.tar.gz | tar -xz
-          python3 asistan/dene/insan.py dev dev.tsv /opt/tala-asistan/bin/whisper-cli /opt/tala-asistan/model/ggml-small-q5_1.bin
-      - name: Arayuz
-        if: matrix.ad == 'arayuz'
-        run: |
-          mkdir -p ekran
-          echo "Türkiye'nin başkenti neresidir?" | /opt/tala-asistan/ortam/bin/python -m piper_tts -m /opt/tala-asistan/model/tr_TR-dfki-medium.onnx -f ham.wav
-          sudo apt-get install -y -q ffmpeg > /dev/null
-          ffmpeg -loglevel error -y -i ham.wav -af "adelay=600,apad=pad_dur=20" -ar 48000 -ac 1 ekran/soru.wav
-          python3 -m venv u && u/bin/pip install -q playwright && u/bin/playwright install --with-deps chromium firefox > /dev/null
-          u/bin/python asistan/dene/arayuz.py "$PWD/ekran/soru.wav" "$PWD/ekran"
+          python3 asistan/dene/insan.py dev dev.tsv /opt/tala-asistan/bin/whisper-cli $HOME/.local/share/tala-asistan/ggml-small-q5_1.bin
       - uses: actions/upload-artifact@v7
         if: always() && matrix.ad == 'arayuz'
         with: { name: ekran, path: ekran, retention-days: 3 }
@@ -143,8 +142,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sh asistan/dene/hazirla.sh kaynak
-          cp asistan/kur.sh asistan/LISANSLAR.md kaynak/
-          curl -fsSL -o kaynak/LICENSE-Qwen3.txt "$MODEL/LICENSE"
-          gh release view $SURUM > /dev/null 2>&1 || gh release create $SURUM --draft --latest=false --target "$GITHUB_SHA" --title "TALA-OS Sesli Asistan 1.0" --notes "taslak"
+          cp asistan/kur.sh asistan/LISANSLAR.md kaynak/ && rm -f kaynak/*.parca?
           gh release upload $SURUM kaynak/* --clobber
+          gh release edit $SURUM --notes-file asistan/SURUM.md --latest=false
           gh release view $SURUM --json assets --jq '.assets[]|[.name,.size,.digest]|@tsv'

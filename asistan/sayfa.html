@@ -17,6 +17,13 @@ main{flex:1;overflow-y:auto;padding:24px 20px}
 .bos{text-align:center;color:var(--muted);margin:12vh auto 0;max-width:420px}
 .bos h1{color:var(--text);font-size:26px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
 .bos p{margin:0}
+.kur{max-width:440px;margin:9vh auto 0;text-align:center}
+.kur h1{font-size:26px;font-weight:600;letter-spacing:-.01em;margin:0 0 10px}
+.kur p{margin:0 0 16px;color:var(--muted)}
+.kur .kucuk{font-size:12px;margin:18px 0 0}
+.kur button{font:inherit;font-weight:600;color:#2a1420;background:#f3a765;border:0;border-radius:980px;padding:11px 30px;cursor:pointer}
+.kur button:disabled{opacity:.5;cursor:default}
+progress{width:100%;height:8px;margin:0 0 12px;accent-color:#dd6a4d}
 .m{max-width:82%;padding:10px 14px;border-radius:18px;overflow-wrap:anywhere}
 .ben{align-self:flex-end;background:var(--accent);color:var(--on)}
 .o{align-self:flex-start;background:var(--card)}
@@ -40,6 +47,14 @@ input::placeholder{color:#d8d0e4}
 <body>
 <main id="kay">
   <div class="bos" id="bos"><h1>Sesli Asistan</h1><p>Mikrofona basıp konuşun. Susunca yanıt verir.</p></div>
+  <div class="kur" id="kur" hidden>
+    <h1>Asistanı kuralım</h1>
+    <p>Asistan tamamen bu bilgisayarda çalışır; sesiniz ve sorularınız internete gönderilmez. Bunun için modelleri bir kez indirmeniz gerekiyor.</p>
+    <progress id="ilerleme" max="100" value="0" hidden></progress>
+    <p id="kur-durum" role="status">İndirme boyutu 2,8 GB. En az 6 GB bellek gerekir.</p>
+    <button id="indir">İndir</button>
+    <p class="kucuk">Qwen3-4B (Apache 2.0), Whisper (MIT), dfki Türkçe sesi (ticari olmayan kullanım, CC BY-NC-SA 4.0)</p>
+  </div>
   <div class="liste" id="liste" aria-live="polite"></div>
 </main>
 <footer>
@@ -83,6 +98,20 @@ function balon(sinif, metin) {
 async function bak() {
   try {
     const y = await (await fetch("/durum")).json();
+    const kur = y.eksik > 0;
+    $("kur").hidden = !kur;
+    if (kur) {
+      $("bos").hidden = true;
+      $("indir").hidden = y.indiriliyor;
+      $("ilerleme").hidden = !y.indiriliyor;
+      const gb = n => (n / 1e9).toLocaleString("tr", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      if (y.indiriliyor) { $("ilerleme").value = 100 * y.inen / y.toplam; $("kur-durum").textContent = `${gb(y.inen)} / ${gb(y.toplam)} GB. Pencere açık kalsın.`; }
+      else if (y.hata) { $("kur-durum").textContent = y.hata; $("indir").textContent = "Yeniden dene"; }
+      durum("bos", "");
+      setTimeout(bak, 1000);
+      return;
+    }
+    if (!$("liste").children.length) $("bos").hidden = false;
     if (y.hazir !== hazir) { hazir = y.hazir; durum(mod === "bos" ? "bos" : mod); }
   } catch (e) { hazir = false; durum("bos", "Asistan kapandı. Uygulamalar'dan yeniden açın."); }
   setTimeout(bak, hazir ? 15000 : 1000);
@@ -177,6 +206,7 @@ async function dinle() {
     setTimeout(olc, 30);
   })();
 }
+$("indir").onclick = () => { $("indir").hidden = true; $("kur-durum").textContent = "Başlıyor…"; fetch("/indir", { method: "POST" }); };
 $("mik").onclick = () => { if (mod === "dinle") kayit && kayit.bitir(); else if (mod === "konus") { sustur(); if (bitti) durum("bos"); } else dinle(); };
 $("form").onsubmit = e => { e.preventDefault(); const s = $("yazi").value.trim(); if (!s || !hazir || mod === "dusun" || mod === "dinle") return; $("yazi").value = ""; sor("/yazi", s); };
 $("sil").onclick = async () => { if (mod === "dusun" || mod === "dinle") return; sustur(); await fetch("/temizle", { method: "POST" }).catch(() => {}); $("liste").replaceChildren(); $("bos").hidden = false; durum("bos"); };

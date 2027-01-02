@@ -39,7 +39,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_tr_com_talaos_mobil_Beyin_ac(JNIEnv *e, 
     e->ReleaseStringUTFChars(yol, y);
     if (!b->m) { birak(b); return 0; }
     llama_context_params cp = llama_context_default_params();
-    cp.n_ctx = 2048;
+    cp.n_ctx = 4096;
     cp.n_batch = cp.n_ubatch = 256;
     cp.n_threads = cp.n_threads_batch = is;
     cp.type_k = cp.type_v = GGML_TYPE_Q8_0;
