@@ -171,5 +171,12 @@ int main(int n, char **a) { @autoreleasepool {
     ikon(@"metin", ^{ zem(0xFFFFFF, 0xF1F2F5); for (int i = 0; i < 4; i++) F(rr(20, 74 - i * 14, i == 3 ? 28 : 58, 4.4, 2.2), K ? 0x6A6A70 : 0xC8C8CD); dondur(66, 36, 45, 1, ^{ G(rr(-5.5, -22, 11, 42, 3), 0xFFB340, 0xFF9500); double t[] = {-5.5, -22, 5.5, -22, 0, -32}; F(cok(t, 3, 0.8), 0x4A4A4E); F(rr(-5.5, 14, 11, 8, 3), 0xFF6B7A); }); });
     ikon(@"satranc", ^{ G([NSBezierPath bezierPathWithRect:NSMakeRect(-1, -1, 102, 102)], K ? 0x313133 : 0xEBD5B0, K ? 0x141415 : 0xD9BC8C); for (int i = 0; i < 2; i++) F([NSBezierPath bezierPathWithRect:NSMakeRect(i ? 50 : -1, i ? -1 : 50, 51, 51)], K ? 0x3E352C : 0xA97B50);
         u32 c = K ? 0xF0E4D2 : 0x2B2320; double g[] = {33, 30, 67, 30, 60, 58, 40, 58}; F(rr(27, 20, 46, 11, 4), c); F(cok(g, 4, 3), c); F(rr(33, 55, 34, 7, 3), c); F(dai(50, 72, 12.5), c); });
+    ikon(@"asistan", ^{ // gun batimi dalgalari: sesin dalgasi, TALA'nin kumullari
+        G([NSBezierPath bezierPathWithRect:NSMakeRect(-1, -1, 102, 102)], K ? 0x3A2A52 : 0xFFD9A0, K ? 0x141018 : 0xF08A5B);
+        F(dai(66, 70, 11), K ? 0xF3A765 : 0xFFF6E4);
+        u32 r[] = {K ? 0x94406A : 0xDD6A4D, K ? 0x6A3566 : 0x94406A, K ? 0x3F2858 : 0x4A2A63}; double t[] = {56, 40, 23}, g[] = {13, 11, 8};
+        for (int i = 0; i < 3; i++) { NSBezierPath *b = [NSBezierPath bezierPath]; [b moveToPoint:NSMakePoint(-1, -1)];
+            for (double x = -1; x <= 101; x += 1) [b lineToPoint:NSMakePoint(x, t[i] + g[i] * (0.65 * sin(x / (15.0 + 4 * i) + 2.2 * i + 0.4) + 0.35 * sin(x / (7.5 + i) - i)))];
+            [b lineToPoint:NSMakePoint(101, -1)]; [b closePath]; F(b, r[i]); } });
     ikon(@"klasor", ^{ klasor(50, 50, 1.38); });
 } return 0; }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="asistan">TALA Sesli Asistan</string>
     <string name="notlar">TALA Notlar</string>
     <style name="Tala" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#FF10131C</item>
@@ -14,6 +15,11 @@
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>
     <style name="Beyaz" parent="Tala"><item name="android:windowBackground">#FFF2F2F7</item></style>
+    <style name="Asistan" parent="Tala">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorAccent">#FFF3A765</item>
+    </style>
     <style name="Masa" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <item name="android:windowBackground">#FF000000</item>
     </style>

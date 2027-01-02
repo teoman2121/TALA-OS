@@ -25,13 +25,16 @@ void birak(Beyin *b) {
     delete b;
 }
 }
-extern "C" JNIEXPORT jlong JNICALL Java_tr_com_talaos_mobil_Beyin_ac(JNIEnv *e, jclass, jstring yol, jint is) {
+extern "C" JNIEXPORT jlong JNICALL Java_tr_com_talaos_mobil_Beyin_ac(JNIEnv *e, jclass, jstring yol, jint is, jboolean genis) {
     static bool hazir = false;
     if (!hazir) { llama_log_set([](ggml_log_level, const char *, void *) {}, nullptr); llama_backend_init(); hazir = true; }
     const char *y = e->GetStringUTFChars(yol, nullptr);
     Beyin *b = new Beyin;
     llama_model_params mp = llama_model_default_params();
     mp.n_gpu_layers = 0;
+    /* genis bellekte agirliklar islemciye gore yeniden dizilir (hizli); dar bellekte dosyadan okunur, sistem gerekince geri alabilir */
+    mp.load_mode = genis ? LLAMA_LOAD_MODE_NONE : LLAMA_LOAD_MODE_MMAP;
+    mp.use_extra_bufts = genis;
     b->m = llama_model_load_from_file(y, mp);
     e->ReleaseStringUTFChars(yol, y);
     if (!b->m) { birak(b); return 0; }
@@ -46,7 +49,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_tr_com_talaos_mobil_Beyin_ac(JNIEnv *e, 
     b->s = llama_sampler_chain_init(llama_sampler_chain_default_params());
     llama_sampler_chain_add(b->s, llama_sampler_init_top_k(20));
     llama_sampler_chain_add(b->s, llama_sampler_init_top_p(0.9f, 1));
-    llama_sampler_chain_add(b->s, llama_sampler_init_temp(0.6f));
+    llama_sampler_chain_add(b->s, llama_sampler_init_temp(0.3f));
     llama_sampler_chain_add(b->s, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
     return (jlong)b;
 }

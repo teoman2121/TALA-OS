@@ -70,6 +70,9 @@ jobs:
           curl -fsSL -o ort.aar https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/$ORT/onnxruntime-android-$ORT.aar
           mkdir ort && unzip -q ort.aar -d ort && ls ort ort/headers ort/jni/${{ matrix.mimari }}
           bash mobil/uygulama/jni-asistan/derle.sh "$N" ${{ matrix.mimari }} "$PWD/l" "$PWD/w" "$PWD/ort" "$PWD/cikti" "${{ matrix.ek }}"
+          cp asistan/LISANSLAR.md cikti/ && cp ort/LICENSE* cikti/LICENSE.onnxruntime 2> /dev/null || curl -fsSL -o cikti/LICENSE.onnxruntime https://raw.githubusercontent.com/microsoft/onnxruntime/v$ORT/LICENSE
+          curl -fsSL -o cikti/tr_TR-dfki-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/tr/tr_TR/dfki/medium/tr_TR-dfki-medium.onnx
+          echo "2a1eeca0c95bbd0b941544c78f2e70403c12498f6f19a6b61c3f95aa2fed8e25  cikti/tr_TR-dfki-medium.onnx" | sha256sum -c
           ls -l cikti/*
       - uses: actions/upload-artifact@v7
         with: { name: "yerel-${{ matrix.mimari }}", path: cikti, retention-days: 3 }

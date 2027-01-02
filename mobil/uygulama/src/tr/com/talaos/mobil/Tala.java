@@ -8,7 +8,7 @@ import android.net.Uri;
 import android.os.Build;
 
 public final class Tala extends Application {
-    static final String SURUM = "1.8.1";
+    static final String SURUM = "1.9";
     @Override public void onCreate() {
         super.onCreate();
         Dosya.hazirla(this);
@@ -17,7 +17,7 @@ public final class Tala extends Application {
         Dil.uygula(this);
         Ui.tema();
         Simge.hazirla(this);
-        if (Build.VERSION.SDK_INT >= 28 && getProcessName().endsWith(":masa")) return;
+        if (Build.VERSION.SDK_INT >= 28 && !getProcessName().equals(getPackageName())) return;
         Uygulamalar.yenile(this);
         kanallar(this);
     }

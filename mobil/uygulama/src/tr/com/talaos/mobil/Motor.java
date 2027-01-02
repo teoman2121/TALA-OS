@@ -18,7 +18,7 @@ import java.util.concurrent.*;
  */
 public final class Motor extends Service {
     static final int MERHABA = 1, DINLE = 2, BITIR = 3, SOR = 4, SOYLE = 5, SUS = 6, BIRLESTIR = 7;
-    static final int SEVIYE = 12, DUYDU = 13, CUMLE = 14, KONUSUYOR = 15, BITTI = 16, HATA = 17, KURULDU = 18;
+    static final int SEVIYE = 12, DUYDU = 13, CUMLE = 14, KONUSUYOR = 15, BITTI = 16, HATA = 17, KURULDU = 18, KOMUT = 19;
     static final String BEYIN = "Qwen3-4B-Q4_K_M.gguf", KULAK = "ggml-small-q5_1.bin";
     static final long BEYIN_BOY = 2497280256L, KULAK_BOY = 190085487L;
     static final String BEYIN_OZET = "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5", KULAK_OZET = "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb";
@@ -62,7 +62,8 @@ public final class Motor extends Service {
     @Override public void onDestroy() { super.onDestroy(); android.os.Process.killProcess(android.os.Process.myPid()); }
 
     private void kulakYukle() { if (kulak == 0 && kulakVar(this)) kulak = Ses.kulakAc(new File(klasor(this), KULAK).getPath()); }
-    private void beyinYukle() { if (beyin == 0 && beyinVar(this)) beyin = Beyin.ac(new File(klasor(this), BEYIN).getPath(), IS); }
+    private void beyinYukle() { if (beyin == 0 && beyinVar(this)) beyin = Beyin.ac(new File(klasor(this), BEYIN).getPath(), IS, genis()); }
+    private boolean genis() { android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo(); getSystemService(android.app.ActivityManager.class).getMemoryInfo(m); return m.totalMem > 7_000_000_000L && m.availMem > 3_600_000_000L; }
     private void agizYukle() {
         if (agiz != 0) return;
         try (AssetFileDescriptor f = getAssets().openFd("ses/tr_TR-dfki-medium.onnx")) { agiz = Ses.agizAc(f.getParcelFileDescriptor().getFd(), f.getStartOffset(), f.getLength(), 2); } catch (IOException ignored) { }
@@ -108,12 +109,10 @@ public final class Motor extends Service {
     }
 
     /* ---- yanıt ---- */
-    private static String sistem() {
-        Calendar c = Calendar.getInstance();
-        Locale l = new Locale("tr");
-        return "Sen TALA-OS Sesli Asistan'sın; TALA-OS Mobil yüklü bir Android telefonda çalışıyorsun. Yanıtların sesli okunur: her zaman Türkçe, en çok üç kısa cümleyle, liste, başlık, emoji ve biçimlendirme kullanmadan yanıt ver. "
-            + "Bilmediğin şeyi uydurma; bilmediğini söyle. İnternete bağlı değilsin; güncel haber ve fiyat bilemezsin. Telefonda bir iş yaptığını söyleme; uygulama açma, sayaç, alarm, not ve anımsatıcı isteklerini program kendisi yapar. "
-            + "Hangi yapay zekâ modeli olduğun sorulursa Qwen ekibinin açık kaynaklı Qwen3-4B modeliyle çalıştığını söyle. Bugün " + new java.text.SimpleDateFormat("d MMMM yyyy EEEE", l).format(c.getTime()) + ".";
+    private String sistem; /* assets/asistan/sistem.txt: modelin niyeti nasıl anlayacağı orada yazar */
+    private String sistem() {
+        if (sistem == null) try (InputStream i = getAssets().open("asistan/sistem.txt")) { sistem = new String(Dosya.hepsi(i), StandardCharsets.UTF_8).trim(); } catch (IOException e) { sistem = ""; }
+        return sistem + "\nBugün " + new java.text.SimpleDateFormat("d MMMM yyyy EEEE", new Locale("tr")).format(new Date()) + ".";
     }
     private void sor(int t, String soru) {
         if (t != tur) return;
@@ -129,12 +128,20 @@ public final class Motor extends Service {
             if (t != tur) return false;
             o.write(p, 0, p.length);
             String s = o.toString().replaceAll("[*_#`]", "");
+            if (s.startsWith("KOMUT") || "KOMUT".startsWith(s)) return !s.contains("\n"); /* iş isteniyor: tek satır beklenir */
             for (int b; (b = cumleSonu(s, okunan[0])) > 0; okunan[0] = b) cumle(t, s.substring(okunan[0], b), tum);
             return true;
         });
         if (t != tur) return;
-        if (k == -1 || k == -2) { gecmis.clear(); yolla(HATA, 0, "Yanıt üretilemedi. Yeniden deneyin."); return; }
+        if (k < 0) { gecmis.clear(); yolla(HATA, 0, "Yanıt üretilemedi. Yeniden deneyin."); return; }
         String s = o.toString().replaceAll("[*_#`]", "");
+        if (s.startsWith("KOMUT")) {
+            String y = s.split("\n")[0];
+            gecmis.add(new String[]{"user", soru});
+            gecmis.add(new String[]{"assistant", y});
+            yolla(KOMUT, 0, y.substring(y.indexOf(':') + 1).trim());
+            return;
+        }
         if (okunan[0] < s.length()) cumle(t, s.substring(okunan[0]), tum);
         gecmis.add(new String[]{"user", soru});
         gecmis.add(new String[]{"assistant", tum.toString().trim()});
@@ -143,7 +150,7 @@ public final class Motor extends Service {
     }
     private void cumle(int t, String s, StringBuilder tum) {
         String c = s.trim();
-        if (c.isEmpty()) return;
+        if (c.isEmpty() || tum.indexOf(c) >= 0) return; /* model kendini tekrarlarsa bir kez söylenir */
         tum.append(c).append(' ');
         yolla(CUMLE, 0, c);
         agizIs.execute(() -> soyle(t, c));

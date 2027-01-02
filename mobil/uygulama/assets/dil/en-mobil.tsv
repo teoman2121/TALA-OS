@@ -523,3 +523,7 @@ yalnızca okunur	read only
 Geçişler	Transitions
 Kesintisiz Geçişler	Seamless Transitions
 Android uygulamalarından çıkarken pencerenin ikonuna geri dönmesi için “Diğer uygulamaların üzerinde göster” izni gerekir. İzin yalnızca bu geçişte ve ekran kapanınca Kilitli Ekran’ı açmakta kullanılır.	The “Display over other apps” permission is needed for windows to return to their icons when you leave an Android app. It is used only for this transition and to open the Lock Screen when the screen turns off.
+Sesli Asistan	Voice Assistant
+Giriş yapın	Sign in
+Hesabım Var	I Have an Account
+Parolamı Unuttum	Forgot Password
