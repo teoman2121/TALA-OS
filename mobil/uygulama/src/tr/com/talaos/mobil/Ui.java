@@ -320,8 +320,9 @@ final class Ui {
     static final class Kaydirici extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Kayan k;
-        private final int renk;
+        private int renk;
         private float t, ix, it;
+        void renk(int r) { renk = r; invalidate(); }
         Kaydirici(Context c, float ilk, int renk, Kayan k) { super(c); t = ilk; this.k = k; this.renk = renk; }
         @Override protected void onMeasure(int w, int h) { setMeasuredDimension(MeasureSpec.getSize(w), dp(44)); }
         @Override protected void onDraw(Canvas c) {

@@ -86,7 +86,7 @@ final class Denetim extends Panel {
         g.removeAllViews();
         boolean q = Build.VERSION.SDK_INT >= 29, wifi = genel("wifi_on") != 0, bt = genel("bluetooth_on") != 0, ucak = genel("airplane_mode_on") != 0, veri = mobilVeri() && !ucak;
         LinearLayout b = Ui.dikey(ev);
-        b.setBackground(new Kose.Zemin(CAM, 35));
+        b.setBackground(SiviCam.zemin(new Kose.Zemin(CAM, 35), 35));
         Ui.ic(b, 9, 9, 9, 9);
         View[][] s = {{yuvar("ucak", "Uçak Modu", ucak, TURUNCU, -1, () -> ayar(Settings.ACTION_AIRPLANE_MODE_SETTINGS), false), yuvar("antenna", "Hücresel Veri", veri, YESIL, -1, () -> ayar(q ? Settings.Panel.ACTION_INTERNET_CONNECTIVITY : Settings.ACTION_DATA_ROAMING_SETTINGS), false)},
             {yuvar("wifi", "Wi-Fi", wifi, MAVI, -1, () -> ayar(q ? Settings.Panel.ACTION_WIFI : Settings.ACTION_WIFI_SETTINGS), false), yuvar("bluetooth", "Bluetooth", bt, MAVI, -1, () -> ayar(Settings.ACTION_BLUETOOTH_SETTINGS), false)}};
@@ -109,7 +109,7 @@ final class Denetim extends Panel {
         NotificationManager n = ev.getSystemService(NotificationManager.class);
         boolean dnd = n.getCurrentInterruptionFilter() > NotificationManager.INTERRUPTION_FILTER_ALL;
         LinearLayout o = Ui.yatay(ev);
-        o.setBackground(Ui.kutu(dnd ? 0xF2FFFFFF : CAM, 60));
+        o.setBackground(dnd ? Ui.kutu(0xF2FFFFFF, 60) : SiviCam.zemin(Ui.kutu(CAM, 60), 60));
         Ui.ic(o, 11, 0, 12, 0);
         ImageView i = Ui.simge(ev, "moon", 21, -1);
         i.setBackground(Ui.kutu(dnd ? 0xFF5E5CE6 : 0x40FFFFFF, 30));
@@ -164,7 +164,7 @@ final class Denetim extends Panel {
     }
     private ImageView yuvar(String simge, String ad, boolean acik, int renk, int isaret, Runnable r, boolean cam) {
         ImageView i = Ui.simge(ev, simge, 27, acik ? isaret : -1);
-        i.setBackground(Ui.kutu(acik ? renk : cam ? CAM : 0x40FFFFFF, 80));
+        i.setBackground(!acik && cam ? SiviCam.zemin(Ui.kutu(CAM, 80), 80) : Ui.kutu(acik ? renk : 0x40FFFFFF, 80));
         i.setContentDescription(Dil.c(ad) + ", " + Dil.c(acik ? "Açık" : "Kapalı"));
         i.setAccessibilityDelegate(new Ui.DugmeErisim());
         i.setOnClickListener(v -> { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); r.run(); });
@@ -213,7 +213,7 @@ final class Denetim extends Panel {
         MediaMetadata m = c == null ? null : c.getMetadata();
         boolean cal = ev.getSystemService(AudioManager.class).isMusicActive();
         LinearLayout o = Ui.dikey(ev);
-        o.setBackground(new Kose.Zemin(CAM, 35));
+        o.setBackground(SiviCam.zemin(new Kose.Zemin(CAM, 35), 35));
         Ui.ic(o, 17, 17, 17, 9);
         String ad = m == null ? null : m.getString(MediaMetadata.METADATA_KEY_TITLE), kim = m == null ? null : m.getString(MediaMetadata.METADATA_KEY_ARTIST);
         Bitmap kapak = m == null ? null : m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
@@ -246,8 +246,7 @@ final class Denetim extends Panel {
             float w = getWidth(), h = getHeight();
             c.save();
             c.clipPath(Kose.yol(yol, 0, 0, w, h, Ui.dpf(33)));
-            p.setColor(CAM);
-            c.drawRect(0, 0, w, h, p);
+            if (SiviCam.acik) SiviCam.dolgu(c, yol, w, h, p, 255); else { p.setColor(CAM); c.drawRect(0, 0, w, h, p); }
             int b = Ui.dp(27), sx = (int) (w - b) / 2, sy = (int) h - Ui.dp(20) - b;
             for (Simge x : new Simge[]{ak, ko}) { /* dolgunun altında kalan kısım gri görünür */
                 if (x == ko) { c.clipRect(0, h * (1 - t), w, h); p.setColor(0xF7FFFFFF); c.drawRect(0, 0, w, h, p); }

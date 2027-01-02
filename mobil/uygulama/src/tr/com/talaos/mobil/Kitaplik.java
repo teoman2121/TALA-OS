@@ -142,7 +142,7 @@ final class Kitaplik extends FrameLayout {
         LinearLayout o = Ui.dikey(ev);
         Ui.ic(o, 9, 0, 9, 0);
         FrameLayout k = new FrameLayout(ev) { @Override protected void onMeasure(int w, int h) { super.onMeasure(w, MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(w), MeasureSpec.EXACTLY)); } };
-        k.setBackground(new Kose.Zemin(Ui.koyu ? 0x52606068 : 0x40F2F2F7, 25));
+        k.setBackground(SiviCam.zemin(new Kose.Zemin(Ui.koyu ? 0x52606068 : 0x40F2F2F7, 25), 25));
         Ui.ic(k, 8, 8, 8, 8);
         LinearLayout ic = Ui.dikey(ev);
         boolean dort = ad.equals("Öneriler") || u.size() <= 4;

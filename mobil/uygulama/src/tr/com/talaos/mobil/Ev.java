@@ -62,6 +62,7 @@ public final class Ev extends Taban {
         if (Build.VERSION.SDK_INT >= 28) { WindowManager.LayoutParams p = w.getAttributes(); p.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30 ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; w.setAttributes(p); }
         ekranKose = Ui.dpf(40);
         IKON = Ayar.acik("ikon_buyuk", false) ? 68 : 60;
+        SiviCam.oku();
         cubuk = new Cubuk(getWindow());
         kur();
         setContentView(kok);
@@ -184,7 +185,7 @@ public final class Ev extends Taban {
         hucreH = Math.min((alt - ust) / sat, Ui.dpf(103));
         izgaraUst = ust + (alt - ust - hucreH * sat) / 2;
         if (duzen.l.isEmpty() && duzen.dock.isEmpty() || duzen.sat != sat) duzen.yukle(sat);
-        if (!Ayar.acik("asistan_ikon", false)) { Ayar.acik("asistan_ikon", true); if (!duzen.var("asistan")) { duzen.ekle(new Duzen.Y('u', "asistan"), 0); duzen.kaydet(); } } /* 1.9: ana ekrandaki ilk boş yere */
+        if (!Ayar.acik("asistan_ikon", false)) { Ayar.acikYaz("asistan_ikon", true); if (!duzen.var("asistan")) { duzen.ekle(new Duzen.Y('u', "asistan"), 0); duzen.kaydet(); } } /* 1.9: ana ekrandaki ilk boş yere */
         sayfalar.yerlestir(false);
         dock.yerlestir(false);
         duvar();
@@ -244,13 +245,26 @@ public final class Ev extends Taban {
     void duzenSifirla() { duzen.yukle(duzen.sat); duzenDegisti(); }
     void duzenDegisti() { duzen.kaydet(); sayfalar.yerlestir(true); dock.yerlestir(true); }
     private void yenile() { sayfalar.yenile(); dock.yenile(); bugun.doldur(); kitaplik.doldur(); }
-    private String gorunumAnahtari() { return Ayar.koyu() + "|" + Ayar.sayi("dil", -1) + "|" + Duvar.no() + Duvar.kendiMi() + Duvar.kendi().lastModified() + "|" + Ayar.sayi("h24", 1) + Ayar.sayi("weekstart", 0) + "|" + Ayar.yerel.getInt("ikon_kip", 0) + Ayar.yerel.getInt("ikon_ton", 0) + Ayar.acik("ikon_buyuk", false) + Ayar.acik("ada", true) + Ayar.acik("tam_ekran", true); }
+    private String gorunumAnahtari() { return Ayar.koyu() + "|" + Ayar.sayi("dil", -1) + "|" + Duvar.no() + Duvar.kendiMi() + Duvar.kendi().lastModified() + "|" + Ayar.sayi("h24", 1) + Ayar.sayi("weekstart", 0) + "|" + Ayar.yerel.getInt("ikon_kip", 0) + Ayar.yerel.getInt("ikon_ton", 0) + Ayar.acik("ikon_buyuk", false) + Ayar.acik("ada", true) + Ayar.acik("tam_ekran", true) + SiviCam.anahtar(); }
+    /** cam ayarı kaydırılırken: yalnızca camlar yeniden çizilir */
+    void camDegisti() { gorunum = gorunumAnahtari(); for (View v : new View[]{dock, hap, bitti, duzenle}) v.invalidate(); }
+    private boolean tonIs;
+    /** renk kaydırılırken görünen ikonlar hemen boyanır; biri bitmeden gelen renklerin yalnızca sonuncusu işlenir */
+    void tonCanli(int renk) { Ikonlar.canli = renk; if (!tonIs) { tonIs = true; tonAdim(); } }
+    private void tonAdim() {
+        int t = Ikonlar.canli;
+        List<Oge> l = new ArrayList<>(dock.gor.values());
+        for (Map.Entry<Duzen.Y, View> e : sayfalar.gor.entrySet()) if (e.getKey().s == sayfalar.sayfa && e.getValue() instanceof Oge) l.add((Oge) e.getValue());
+        Ikonlar.canliBoya(this, l, t, () -> { if (Ikonlar.canli != 0 && Ikonlar.canli != t) tonAdim(); else tonIs = false; });
+    }
+    void tonBitti() { Ikonlar.canli = 0; Ikonlar.tabanlar.clear(); gorunum = gorunumAnahtari(); yenile(); }
     /** dil, görünüm, duvar kâğıdı ya da ikon ayarı değişti */
     @Override void gorunumDegisti() {
         int d = Dil.no;
         gorunum = gorunumAnahtari();
         Tala.yenile(this);
         IKON = Ayar.acik("ikon_buyuk", false) ? 68 : 60;
+        SiviCam.oku();
         if (d != Dil.no) Uygulamalar.yenile(this);
         for (Duzen.Y o : new ArrayList<>(sayfalar.gor.keySet())) sayfalar.removeView(sayfalar.gor.remove(o));
         for (Duzen.Y o : new ArrayList<>(dock.gor.keySet())) dock.removeView(dock.gor.remove(o));

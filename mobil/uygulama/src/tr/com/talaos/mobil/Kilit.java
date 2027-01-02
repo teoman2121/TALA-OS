@@ -18,6 +18,8 @@ public final class Kilit extends Taban {
     private LinearLayout ic, alt;
     private LinearLayout liste;
     private TextView saat, tarih, ipucu;
+    private SiviCam.CamSaat camSaat;
+    private ImageView duvar;
     private View cizgi;
     private Durum durum;
     private float iy, ilk;
@@ -48,9 +50,10 @@ public final class Kilit extends Taban {
         kok = new FrameLayout(this) { @Override public boolean onTouchEvent(MotionEvent e) { return hareket(e); } };
         kok.setBackgroundColor(0xFF10131C);
         ImageView d = new ImageView(this);
+        duvar = d;
         d.setScaleType(ImageView.ScaleType.FIT_XY);
         kok.addView(d, new FrameLayout.LayoutParams(-1, -1));
-        kok.addOnLayoutChangeListener((v, l, t, r, a, ol, ot, or, ob) -> { if (r - l != or - ol || a - t != ob - ot) Duvar.hazirla(r - l, a - t, () -> d.setImageBitmap(Duvar.resim)); });
+        kok.addOnLayoutChangeListener((v, l, t, r, a, ol, ot, or, ob) -> { if (r - l != or - ol || a - t != ob - ot) Duvar.hazirla(r - l, a - t, () -> { d.setImageBitmap(Duvar.resim); SiviCam.tazele(kok); }); });
         ic = Ui.dikey(this);
         ic.setGravity(Gravity.CENTER_HORIZONTAL);
         tarih = Ui.ortala(Ui.yazi(this, "", 21, Ui.S, 0xF2FFFFFF));
@@ -58,6 +61,8 @@ public final class Kilit extends Taban {
         saat.setMaxLines(1);
         ic.addView(tarih, Ui.lp(-1, -2, 0, 14, 0, 0));
         ic.addView(saat, Ui.lp(-1, -2, 0, -10, 0, 0));
+        camSaat = new SiviCam.CamSaat(this, d, 96);
+        ic.addView(camSaat, Ui.lp(-1, -2, 0, -10, 0, 0));
         ic.addView(new View(this), Ui.lp(1, 0, 1));
         liste = Ui.dikey(this);
         ic.addView(liste, Ui.lp(-1, -2, 12, 0, 12, 128));
@@ -121,6 +126,12 @@ public final class Kilit extends Taban {
     private void yenile() {
         Calendar c = Calendar.getInstance();
         saat.setText(Tarih.saatYalin(c));
+        SiviCam.oku();
+        boolean cs = Ayar.acik("kilit_cam_saat", false), cam = Ayar.acik("kilit_cam", false);
+        camSaat.yaz(Tarih.saatYalin(c));
+        camSaat.setVisibility(cs ? View.VISIBLE : View.GONE);
+        saat.setVisibility(cs ? View.GONE : View.VISIBLE);
+        for (int i = yanik ? 2 : 0; i < 3; i += 2) { View v = alt.getChildAt(i); v.setBackground(cam ? new SiviCam.Yuz(v, duvar, 25) : Ui.kutu(0x59101014, 30)); }
         tarih.setText(Tarih.uzun(c));
         durum.invalidate();
         /* bildirimlerin içeriği kilitliyken gösterilmez (iOS'un varsayılanı): yalnızca hangi uygulamadan geldiği */
@@ -130,7 +141,7 @@ public final class Kilit extends Taban {
             if (n++ == 4) break;
             PackageManager m = getPackageManager();
             LinearLayout o = Ui.yatay(this);
-            o.setBackground(new Kose.Zemin(Ui.koyu ? 0xB82A2A2D : 0xC7F4F4F7, 23));
+            o.setBackground(cam ? new SiviCam.Yuz(o, duvar, 23) : new Kose.Zemin(Ui.koyu ? 0xB82A2A2D : 0xC7F4F4F7, 23));
             Ui.ic(o, 12, 12, 14, 12);
             ImageView i = new ImageView(this);
             CharSequence ad;
@@ -138,9 +149,9 @@ public final class Kilit extends Taban {
             for (Uygulamalar.U u : Uygulamalar.liste) if (k.equals(u.paket)) { Ikonlar.iste(this, u, r -> i.setImageBitmap(r.kesik)); break; }
             o.addView(i, Ui.lp(38, 38, 0, 0, 11, 0));
             LinearLayout t = Ui.dikey(this);
-            t.addView(Ui.tek(Ui.yazi(this, ad, 15, Ui.S, Ui.koyu ? -1 : 0xFF000000)));
+            t.addView(Ui.tek(Ui.yazi(this, ad, 15, Ui.S, Ui.koyu || cam ? -1 : 0xFF000000)));
             int a = Math.max(1, Bildirimler.say(k));
-            t.addView(Ui.yazi(this, a == 1 ? Dil.c("Bildirim") : Dil.f("%d Bildirim", a), 15, Ui.R, Ui.koyu ? 0xCCFFFFFF : 0xCC000000), Ui.lp(-2, -2, 0, 2, 0, 0));
+            t.addView(Ui.yazi(this, a == 1 ? Dil.c("Bildirim") : Dil.f("%d Bildirim", a), 15, Ui.R, Ui.koyu || cam ? 0xCCFFFFFF : 0xCC000000), Ui.lp(-2, -2, 0, 2, 0, 0));
             o.addView(t, Ui.lp(0, -2, 1));
             liste.addView(o, 0, Ui.lp(-1, -2, 0, 8, 0, 0));
         }
@@ -171,6 +182,8 @@ public final class Kilit extends Taban {
         ipucu.setTranslationY(-x * h * 0.9f);
         float a = Ui.sinir(1 - x * 2.2f, 0, 1);
         for (View v : new View[]{ic, alt, ipucu}) v.setAlpha(a);
+        SiviCam.tazele(ic);
+        SiviCam.tazele(alt);
     }
     private boolean hareket(MotionEvent e) {
         if (cikiyor) return true;

@@ -18,32 +18,43 @@ final class Bildirim extends Panel {
     private final ScrollView kay;
     private final Set<String> acikYigin = new HashSet<>();
     private final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private float kose;
     Bildirim(Ev ev) {
         super(ev, 0.45f, 1f);
         setWillNotDraw(false);
+        /* inerken alt köşeler ekranın köşeleri gibi yuvarlaktır; üsttekiler görünmez */
+        setOutlineProvider(new ViewOutlineProvider() { @Override public void getOutline(View v, Outline o) { int r = Math.round(kose); o.setRoundRect(0, -r, v.getWidth(), v.getHeight(), kose); } });
         l = Ui.dikey(ev);
         kay = new ScrollView(ev);
         kay.setVerticalScrollBarEnabled(false);
         kay.setClipToPadding(false);
         kay.addView(l);
+        kay.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (SiviCam.acik || Ayar.acik("kilit_cam_saat", false)) SiviCam.tazele(l); }); /* cam, altından geçen yeri gösterir */
         ic.addView(kay, new LayoutParams(-1, -1));
     }
     void paylar() { kay.setPadding(0, ev.ustPay + Ui.dp(10), 0, ev.altPay + Ui.dp(40)); Ui.ic(l, 12, 0, 12, 0); }
     @Override boolean kapanabilir() { return !kayar(kay, 1); }
-    @Override void ciz(float t) { setTranslationY((Math.min(t, 1) - 1) * Math.max(1, ev.boyH())); ev.ortuRenk(t > 0.5f); }
+    @Override void ciz(float t) {
+        setTranslationY((Math.min(t, 1) - 1) * Math.max(1, ev.boyH()));
+        float k = ev.ekranKose * Ui.sinir((1 - t) * 14, 0, 1); /* son anda düzleşir: açıkken ekranı tam kaplar */
+        if (k != kose) { kose = k; setClipToOutline(k > 0); invalidateOutline(); }
+        ev.ortuRenk(t > 0.5f);
+    }
     @Override protected void onDraw(Canvas c) { if (Duvar.resim != null) c.drawBitmap(Duvar.resim, null, new Rect(0, 0, getWidth(), getHeight()), p); else c.drawColor(0xFF1B1740); c.drawColor(0x1F000000); }
-    private LinearLayout kart() { LinearLayout k = Ui.yatay(ev); k.setGravity(Gravity.TOP); k.setBackground(new Kose.Zemin(Ui.koyu ? 0xB82A2A2D : 0xC7F4F4F7, 23)); Ui.ic(k, 12, 12, 14, 13); return k; }
-    private int yaz1() { return Ui.koyu ? 0xFFFFFFFF : 0xFF000000; }
-    private int yaz2() { return Ui.koyu ? 0x99EBEBF5 : 0x993C3C43; }
+    private LinearLayout kart() { LinearLayout k = Ui.yatay(ev); k.setGravity(Gravity.TOP); k.setBackground(yuzey(k, Ui.koyu ? 0xB82A2A2D : 0xC7F4F4F7, 23)); Ui.ic(k, 12, 12, 14, 13); return k; }
+    private android.graphics.drawable.Drawable yuzey(View v, int renk, float r) { return SiviCam.acik ? new SiviCam.Yuz(v, this, r) : new Kose.Zemin(renk, r); }
+    private int yaz1() { return Ui.koyu || SiviCam.acik ? 0xFFFFFFFF : 0xFF000000; }
+    private int yaz2() { return SiviCam.acik ? 0xD9FFFFFF : Ui.koyu ? 0x99EBEBF5 : 0x993C3C43; }
     @Override void hazirlan() {
         paylar();
         l.removeAllViews();
         Calendar c = Calendar.getInstance();
         l.addView(Ui.ortala(Ui.yazi(ev, Tarih.uzun(c), 21, Ui.S, 0xF2FFFFFF)), Ui.lp(-1, -2, 0, 14, 0, 0));
-        l.addView(Ui.ortala(Ui.yazi(ev, Tarih.saatYalin(c), 96, Ui.S, 0xF7FFFFFF)), Ui.lp(-1, -2, 0, -10, 0, 22));
+        if (Ayar.acik("kilit_cam_saat", false)) { SiviCam.CamSaat z = new SiviCam.CamSaat(ev, this, 96); z.yaz(Tarih.saatYalin(c)); l.addView(z, Ui.lp(-1, -2, 0, -10, 0, 22)); }
+        else l.addView(Ui.ortala(Ui.yazi(ev, Tarih.saatYalin(c), 96, Ui.S, 0xF7FFFFFF)), Ui.lp(-1, -2, 0, -10, 0, 22));
         if (Bildirimler.var(ev) && !Bildirimler.izin(ev)) {
             LinearLayout k = Ui.dikey(ev);
-            k.setBackground(new Kose.Zemin(Ui.koyu ? 0xB82A2A2D : 0xC7F4F4F7, 23));
+            k.setBackground(yuzey(k, Ui.koyu ? 0xB82A2A2D : 0xC7F4F4F7, 23));
             Ui.ic(k, 18, 16, 18, 16);
             k.addView(Ui.yazi(ev, Dil.c("Bildirimleri burada görün"), 17, Ui.S, yaz1()));
             k.addView(Ui.yazi(ev, Dil.c("Telefonunuzdaki bildirimleri göstermek için bildirim erişimi verin. Bildirimler telefonunuzdan çıkmaz ve kaydedilmez."), 15, Ui.R, yaz2()), Ui.lp(-1, -2, 0, 4, 0, 14));
@@ -57,7 +68,7 @@ final class Bildirim extends Panel {
         LinearLayout b = Ui.yatay(ev);
         b.addView(Ui.yazi(ev, Dil.c("Bildirim Merkezi"), 22, Ui.B, -1), Ui.lp(0, -2, 1));
         ImageView x = Ui.simge(ev, "xmark", 14, yaz1());
-        x.setBackground(Ui.kutu(Ui.koyu ? 0xB82A2A2D : 0xC7F4F4F7, 15));
+        x.setBackground(yuzey(x, Ui.koyu ? 0xB82A2A2D : 0xC7F4F4F7, 15));
         x.setContentDescription(Dil.c("Tümünü Temizle"));
         x.setOnClickListener(v -> { if (Bildirimler.ben != null) Bildirimler.ben.cancelAllNotifications(); });
         b.addView(Ui.solan(x), Ui.lp(30, 30));
@@ -67,7 +78,7 @@ final class Bildirim extends Panel {
             boolean acik = n.size() == 1 || acikYigin.contains(e.getKey());
             if (!acik) { /* yığın: altta iki kart ucu */
                 FrameLayout f = new FrameLayout(ev);
-                for (int i = Math.min(2, n.size() - 1); i >= 1; i--) { View a = new View(ev); a.setBackground(new Kose.Zemin(Ui.koyu ? 0x802A2A2D : 0x8FF4F4F7, 20)); f.addView(a, Ui.fp(-1, 44, Gravity.BOTTOM, 12 * i, 0, 12 * i, 0)); ((LayoutParams) a.getLayoutParams()).bottomMargin = Ui.dp((2 - i) * 8 + (n.size() == 2 ? -8 : 0)); }
+                for (int i = Math.min(2, n.size() - 1); i >= 1; i--) { View a = new View(ev); a.setBackground(yuzey(a, Ui.koyu ? 0x802A2A2D : 0x8FF4F4F7, 20)); f.addView(a, Ui.fp(-1, 44, Gravity.BOTTOM, 12 * i, 0, 12 * i, 0)); ((LayoutParams) a.getLayoutParams()).bottomMargin = Ui.dp((2 - i) * 8 + (n.size() == 2 ? -8 : 0)); }
                 LinearLayout k = bildirim(n.get(0), n.size());
                 f.addView(k, Ui.fp(-1, -2, Gravity.TOP, 0, 0, 0, n.size() == 2 ? 8 : 16));
                 k.setOnClickListener(v -> { acikYigin.add(e.getKey()); hazirlan(); });

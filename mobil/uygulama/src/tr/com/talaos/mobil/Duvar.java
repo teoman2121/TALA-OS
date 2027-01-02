@@ -73,7 +73,7 @@ final class Duvar {
         new Canvas(r).drawBitmap(b, m, new Paint(Paint.FILTER_BITMAP_FLAG));
         return r;
     }
-    private static Bitmap bulanik(Bitmap b) {
+    static Bitmap bulanik(Bitmap b) {
         int kw = Math.max(b.getWidth() / 10, 8), kh = Math.max(b.getHeight() / 10, 8);
         Bitmap k = Bitmap.createScaledBitmap(b, kw, kh, true);
         int[] px = new int[kw * kh];
@@ -94,9 +94,15 @@ final class Duvar {
         private Bitmap son;
         private BitmapShader s;
         private int alfa = 255;
+        private final SiviCam.Cizer sivi = new SiviCam.Cizer();
         Cam(View v, float rdp, int ton) { this.v = v; r = Ui.dpf(rdp); this.ton = ton; t.setColor(ton); }
         @Override protected void onBoundsChange(Rect b) { Kose.yol(y, b.left, b.top, b.right, b.bottom, r); }
         @Override public void draw(Canvas c) {
+            if (SiviCam.acik && cam != null && resim != null) {
+                Ui.yer(v, yer);
+                sivi.ciz(c, y, getBounds().width(), getBounds().height(), r, resim, cam, w, h, yer.left, yer.top, Color.alpha(ton) / 9 << 24 | ton & 0xFFFFFF, alfa);
+                return;
+            }
             if (cam != null) {
                 if (son != cam) { son = cam; s = new BitmapShader(cam, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); p.setShader(s); }
                 Ui.yer(v, yer);

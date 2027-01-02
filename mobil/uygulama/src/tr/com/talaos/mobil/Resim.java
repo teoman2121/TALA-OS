@@ -79,7 +79,7 @@ final class Resim extends Ekran {
             boolean ok = false;
             if (r != null) { ByteArrayOutputStream o = new ByteArrayOutputStream(); r.compress(Bitmap.CompressFormat.JPEG, 92, o); ok = Dosya.yaz(Duvar.kendi(), o.toByteArray()); }
             boolean x = ok;
-            a.runOnUiThread(() -> { if (x) { Ayar.acik("duvar_kendi", true); a.gorunumDegisti(); bitince.run(); } else Ui.kisa(a, "Görüntü açılamadı"); });
+            a.runOnUiThread(() -> { if (x) { Ayar.acikYaz("duvar_kendi", true); a.gorunumDegisti(); bitince.run(); } else Ui.kisa(a, "Görüntü açılamadı"); });
         }).start();
     }
 

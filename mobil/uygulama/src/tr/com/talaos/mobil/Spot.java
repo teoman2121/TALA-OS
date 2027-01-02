@@ -50,7 +50,7 @@ final class Spot extends Panel {
         TextView t = Ui.yazi(ev, Dil.c(ad), 17, Ui.S, -1);
         sonuc.addView(t, Ui.lp(-2, -2, 4, 14, 0, 8));
         LinearLayout k = Ui.dikey(ev);
-        k.setBackground(new Kose.Zemin(Ui.koyu ? 0x521C1C1E : 0x33FFFFFF, 16));
+        k.setBackground(SiviCam.zemin(new Kose.Zemin(Ui.koyu ? 0x521C1C1E : 0x33FFFFFF, 16), 16));
         sonuc.addView(k, Ui.lp(-1, -2));
         return k;
     }

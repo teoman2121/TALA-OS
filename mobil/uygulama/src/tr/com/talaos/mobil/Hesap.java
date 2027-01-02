@@ -74,7 +74,7 @@ final class Hesap extends Ekran {
         return v;
     }
     private void kipMenu(View v) { Menu.ac(a, v, new Menu.S("Temel", "hesap", () -> kip(false)).secili(!bilimsel), new Menu.S("Bilimsel", "fx", () -> kip(true)).secili(bilimsel)); }
-    private void kip(boolean b) { if (bilimsel == b) return; bilimsel = b; Ayar.acik("hesap_bilimsel", b); tusKur(); yenile(); }
+    private void kip(boolean b) { if (bilimsel == b) return; bilimsel = b; Ayar.acikYaz("hesap_bilimsel", b); tusKur(); yenile(); }
     private void gecmisAc() {
         Ui.koyuKur(() -> {
             LinearLayout l = Ui.dikey(a);
@@ -154,7 +154,7 @@ final class Hesap extends Ekran {
             case "π": case "e": ekle(carp + k); break;
             case "Rand": ekle(carp + new BigDecimal(Math.random()).setScale(9, RoundingMode.DOWN).toPlainString()); break;
             case "2ⁿᵈ": ikinci = !ikinci; tusKur(); break;
-            case "Rad": case "Deg": radyan = !radyan; Ayar.acik("hesap_radyan", radyan); tusKur(); break;
+            case "Rad": case "Deg": radyan = !radyan; Ayar.acikYaz("hesap_radyan", radyan); tusKur(); break;
             default: if (sonSayi(son) && !Character.isDigit(son) && son != '.') ekle("×" + k); else { int i = sayiBasi(); if (yazi.length() - i == 1 && son == '0') yazi = yazi.substring(0, i) + k; else if (yazi.length() - i < 16) ekle(k); }
         }
         yenile();
