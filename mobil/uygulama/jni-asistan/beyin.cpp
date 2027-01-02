@@ -1,6 +1,8 @@
 // Sesli Asistan'in yanit ureten yani: llama.cpp ile GGUF model. Java karsiligi: Beyin.java
 #include <jni.h>
 #include <algorithm>
+#include <atomic>
+#include <cstdio>
 #include <string>
 #include <vector>
 #include "llama.h"
@@ -17,6 +19,12 @@ std::string metin(JNIEnv *e, jbyteArray a) {
     std::string s(e->GetArrayLength(a), 0);
     e->GetByteArrayRegion(a, 0, (jsize)s.size(), (jbyte *)&s[0]);
     return s;
+}
+std::atomic<bool> dur{false}; // asistan ekrandan cekildi: uzun hazirlik ilk firsatta kesilir
+/** baglamin durumunu once yanina yazar, sonra yerine koyar: yazarken surec biterse eski dosya saglam kalir */
+void sakla(Beyin *b, const std::string &yol) {
+    std::string g = yol + ".yeni";
+    if (llama_state_seq_save_file(b->c, g.c_str(), 0, b->bellek.data(), b->bellek.size()) > 0) std::rename(g.c_str(), yol.c_str()); else std::remove(g.c_str());
 }
 void birak(Beyin *b) {
     if (b->s) llama_sampler_free(b->s);
@@ -39,7 +47,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_tr_com_talaos_mobil_Beyin_ac(JNIEnv *e, 
     e->ReleaseStringUTFChars(yol, y);
     if (!b->m) { birak(b); return 0; }
     llama_context_params cp = llama_context_default_params();
-    cp.n_ctx = 4096;
+    cp.n_ctx = 3072; /* yonerge ve son uc konusma buna sigar; her 1024 isaret 80 MB tutar */
     cp.n_batch = cp.n_ubatch = 256;
     cp.n_threads = cp.n_threads_batch = is;
     cp.type_k = cp.type_v = GGML_TYPE_Q8_0;
@@ -53,7 +61,8 @@ extern "C" JNIEXPORT jlong JNICALL Java_tr_com_talaos_mobil_Beyin_ac(JNIEnv *e, 
     llama_sampler_chain_add(b->s, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
     return (jlong)b;
 }
-/** her soruda ayni olan baslangici (yonerge) onceden hesaplar. Dosya varsa oradan okur, yoksa hesaplayip yazar. */
+extern "C" JNIEXPORT void JNICALL Java_tr_com_talaos_mobil_Beyin_dur(JNIEnv *, jclass, jboolean d) { dur = d; }
+/** her soruda ayni olan baslangici (yonerge) onceden hesaplar. Dosya varsa oradan okur; yarim kalmissa kaldigi yerden surer. false: kesildi */
 extern "C" JNIEXPORT jboolean JNICALL Java_tr_com_talaos_mobil_Beyin_isit(JNIEnv *e, jclass, jlong h, jbyteArray bas, jstring dosya) {
     Beyin *b = (Beyin *)h;
     std::string s = metin(e, bas);
@@ -66,14 +75,16 @@ extern "C" JNIEXPORT jboolean JNICALL Java_tr_com_talaos_mobil_Beyin_isit(JNIEnv
     e->ReleaseStringUTFChars(dosya, d);
     size_t k = 0;
     llama_memory_t bl = llama_get_memory(b->c);
-    if (llama_state_seq_load_file(b->c, yol.c_str(), 0, o.data(), o.size(), &k) && k == t.size() && std::equal(t.begin(), t.end(), o.begin())) { b->bellek = t; return true; }
-    llama_memory_clear(bl, true);
-    b->bellek.clear();
-    for (size_t i = 0; i < t.size(); i += 256)
-        if (llama_decode(b->c, llama_batch_get_one(t.data() + i, (int)std::min<size_t>(256, t.size() - i)))) { llama_memory_clear(bl, true); return false; }
-    b->bellek = t;
-    llama_state_seq_save_file(b->c, yol.c_str(), 0, t.data(), t.size());
-    return true;
+    if (!llama_state_seq_load_file(b->c, yol.c_str(), 0, o.data(), o.size(), &k) || k > t.size() || !std::equal(o.begin(), o.begin() + k, t.begin())) { llama_memory_clear(bl, true); k = 0; }
+    b->bellek.assign(t.begin(), t.begin() + k);
+    if (k == t.size()) return true;
+    while (b->bellek.size() < t.size() && !dur) {
+        size_t i = b->bellek.size(), n = std::min<size_t>(128, t.size() - i);
+        if (llama_decode(b->c, llama_batch_get_one(t.data() + i, (int)n))) { llama_memory_clear(bl, true); b->bellek.clear(); return false; }
+        b->bellek.insert(b->bellek.end(), t.begin() + i, t.begin() + i + n);
+    }
+    if (b->bellek.size() > k) sakla(b, yol);
+    return b->bellek.size() == t.size();
 }
 /** istem: ChatML metni. Parcalar g.parca(byte[]) ile gelir; false donerse durur. Sonuc: 0 tamam, 1 durduruldu, <0 hata */
 extern "C" JNIEXPORT jint JNICALL Java_tr_com_talaos_mobil_Beyin_sor(JNIEnv *e, jclass, jlong h, jbyteArray istem, jint enCok, jobject g) {
