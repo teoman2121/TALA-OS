@@ -24,7 +24,11 @@ final class Sayfalar extends Sayfali {
     int ikonSayfa() { return ev.duzen.sayfa() + (ev.duzende() ? 1 : 0); }
     @Override int enAz() { return ev.duzende() ? 0 : -1; }
     @Override int enCok() { return ev.duzende() ? ikonSayfa() - 1 : ikonSayfa(); }
-    @Override void konum(float x) { super.konum(x); ev.kaydi(x, ikonSayfa()); }
+    @Override void konum(float x) {
+        super.konum(x);
+        ev.kaydi(x, ikonSayfa());
+        if (Ikonlar.kip() == 3) for (Map.Entry<Duzen.Y, View> e : gor.entrySet()) if (Math.abs(e.getKey().s - x) < 1.2f && e.getValue() instanceof Oge) e.getValue().invalidate(); /* cam, altından geçen yeri gösterir */
+    }
     boolean ikonda() { return sayfa >= 0 && sayfa < ikonSayfa(); }
 
     /** düzen değişti: görünümler eşlenir; hareketli ise eski yerinden yenisine kayar */
@@ -38,7 +42,7 @@ final class Sayfalar extends Sayfali {
             if (o.t == 'u' && !Uygulamalar.harita.containsKey(o.k)) { View v = gor.remove(o); if (v != null) removeView(v); continue; }
             View v = gor.get(o);
             if (v == null) {
-                if (o.t == 'w') v = new Arac(ev, o.k, o.w, o, Ev.IKON, true); else { Oge g = new Oge(ev, Ev.IKON, true); g.ata(o); v = g; }
+                if (o.t == 'w') v = new Arac(ev, o.k, o.w, o, Ev.IKON, true); else { Oge g = new Oge(ev, Ev.IKON, true); g.duvarda = true; g.ata(o); v = g; }
                 ev.baglan(v, o);
                 gor.put(o, v);
                 addView(v);

@@ -118,23 +118,25 @@ final class Duzenleme {
         Ui.ic(l, 20, 4, 20, 30);
         l.addView(new Ui.Parcali(ev, new String[]{"Küçük", "Büyük"}, Ayar.acik("ikon_buyuk", false) ? 1 : 0, i -> { Ayar.acikYaz("ikon_buyuk", i == 1); ev.gorunumDegisti(); }), Ui.lp(-1, 32, 0, 2, 0, 20));
         LinearLayout d = Ui.yatay(ev), ton = Ui.dikey(ev);
-        String[] ad = {"Otomatik", "Koyu", "Açık", "Renklendirilmiş"};
+        String[] ad = {"Otomatik", "Koyu", "Açık", "Renklendirilmiş", "Cam"};
         Runnable[] ciz = new Runnable[1];
         ImageView[] sonuncu = new ImageView[1];
         ciz[0] = () -> {
             d.removeAllViews();
             int sec = Ayar.yerel.getInt("ikon_kip", 0);
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 5; i++) {
                 int n = i;
                 LinearLayout o = Ui.dikey(ev);
                 o.setGravity(Gravity.CENTER_HORIZONTAL);
                 ImageView r = new ImageView(ev);
                 if (i == 3) sonuncu[0] = r;
                 int kip = i == 0 ? (Ui.koyu ? 1 : 0) : i == 1 ? 1 : i == 2 ? 0 : 2;
-                r.setImageBitmap(Ikonlar.ornek(ev, "animsatici", kip));
+                r.setImageBitmap(i == 4 ? Ikonlar.ornekCam(ev, "animsatici") : Ikonlar.ornek(ev, "animsatici", kip));
                 o.addView(r, Ui.lp(56, 56));
                 TextView t = Ui.ortala(Ui.yazi(ev, Dil.c(ad[i]), 12, sec == i ? Ui.S : Ui.R, sec == i ? Ui.mavi : Ui.yazi));
-                o.addView(Ui.tek(t), Ui.lp(-1, -2, 0, 8, 0, 0));
+                t.setMaxLines(1);
+                t.setAutoSizeTextTypeUniformWithConfiguration(8, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP); /* uzun ad beşte bire sığsın */
+                o.addView(t, Ui.lp(-1, 17, 0, 8, 0, 0));
                 o.setOnClickListener(v -> { Ayar.yerel.edit().putInt("ikon_kip", n).apply(); ev.gorunumDegisti(); ciz[0].run(); });
                 d.addView(o, Ui.lp(0, -2, 1));
             }
