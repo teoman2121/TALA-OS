@@ -539,3 +539,36 @@ Cam Saat	Glass Clock
 Cam Düğmeler ve Bildirimler	Glass Buttons and Notifications
 Önizleme	Preview
 Cam	Glass
+Bul	Find
+Telefonunuzu bulun	Find your phone
+TALA Hesabınıza giriş yapın. Telefonunuzu kaybederseniz son konumunu başka bir telefondan ya da tala-os.com.tr’den görür, telefonu çaldırırsınız.	Sign in to your TALA Account. If you lose your phone, you can see its last location and make it ring from another phone or from tala-os.com.tr.
+TALA Hesabı’na Giriş Yap	Sign In to TALA Account
+Bu Telefonu Bul	Find This Phone
+Son konum ve pil düzeyi yaklaşık 15 dakikada bir hesabınıza şifreli kaydedilir. Yalnızca son konum tutulur; kapatınca silinir.	The last location and battery level are saved to your account, encrypted, about every 15 minutes. Only the last location is kept; it is deleted when you turn this off.
+Konum izni yalnızca TALA-OS açıkken geçerli. Telefon kullanılmazken de bulunması için izni “Her zaman” yapın.	Location is only allowed while TALA-OS is open. To find the phone when it is not in use, set the permission to “All the time”.
+Açarsanız telefonun son konumu ve pil düzeyi hesabınıza şifreli kaydedilir. Yalnızca son konum tutulur; kapatınca silinir.	If you turn this on, the phone’s last location and battery level are saved to your account, encrypted. Only the last location is kept; it is deleted when you turn it off.
+Konum İznini Değiştir	Change Location Permission
+Telefonlarım	My Phones
+Liste alınamadı. Bağlantınızı kontrol edin.	Could not get the list. Check your connection.
+Hesabınızda Bul’un açık olduğu telefon yok.	No phone in your account has Find turned on.
+Konum yok	No location
+Pil %%%d	Battery %d%%
+Bu telefon	This phone
+Az önce	Just now
+%d saat önce	%d hr ago
+%d gün önce	%d days ago
+Konum yaklaşık %d metre doğrulukta.	Location is accurate to about %d meters.
+Haritada Göster	Show on Map
+Ses Çal	Play Sound
+İleti Göster	Show Message
+Telefonda görünecek ileti	Message to show on the phone
+Gönder	Send
+İstek gönderilemedi. Yeniden deneyin.	The request could not be sent. Try again.
+Telefon bir sonraki bağlantısında çalacak. Bu en çok 15 dakika, derin uykudaysa daha uzun sürebilir.	The phone will ring the next time it connects. This can take up to 15 minutes, or longer in deep sleep.
+Bul, telefonun yerini gösterebilmek için konum iznini kullanır.	Find uses the location permission to show where the phone is.
+Telefon kullanılmazken de bulunsun mu?	Find the phone when it is not in use too?
+Bunun için Android’in sayfasında konum iznini “Her zaman izin ver” yapın.	To do this, set the location permission to “Allow all the time” on the Android page.
+Devam	Continue
+Sunucuya ulaşılamadı. Konumunuzun silinmesi için bağlantı gerekiyor; yeniden deneyin.	The server could not be reached. A connection is needed to delete your location; try again.
+Bu telefon aranıyor	Someone is looking for this phone
+Sahibi TALA Hesabından ses çaldırdı	The owner played a sound from their TALA Account

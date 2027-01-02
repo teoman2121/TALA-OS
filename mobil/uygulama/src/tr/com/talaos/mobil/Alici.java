@@ -8,7 +8,7 @@ import java.util.*;
 
 /** Anımsatıcı, alarm ve sayaç uyarıları; telefon açılınca yeniden kurar */
 public final class Alici extends BroadcastReceiver {
-    static final int ALARM = 91, SAYAC = 90;
+    static final int ALARM = 91, SAYAC = 90, BUL = 92;
     private static boolean kesin(Context c) { return Build.VERSION.SDK_INT < 31 || c.getSystemService(AlarmManager.class).canScheduleExactAlarms(); }
     static void zamanla(Context c, long ne, PendingIntent p) {
         AlarmManager m = c.getSystemService(AlarmManager.class);
@@ -38,7 +38,8 @@ public final class Alici extends BroadcastReceiver {
         n.flags |= Notification.FLAG_INSISTENT;
         c.getSystemService(NotificationManager.class).notify(no, n);
     }
-    static void durdur(Context c, int no) { c.getSystemService(NotificationManager.class).cancel(no); if (Calar.acik != null) Calar.acik.finish(); }
+    static void bulCal(Context c, String ileti) { cal(c, BUL, Dil.c("Bu telefon aranıyor"), ileti.isEmpty() ? Dil.c("Sahibi TALA Hesabından ses çaldırdı") : ileti, false); }
+    static void durdur(Context c, int no) { if (no == BUL && Ayar.yerel.contains("bul_ses")) { try { c.getSystemService(android.media.AudioManager.class).setStreamVolume(android.media.AudioManager.STREAM_ALARM, Ayar.yerel.getInt("bul_ses", 5), 0); } catch (SecurityException ignored) { } Ayar.yerel.edit().remove("bul_ses").apply(); } c.getSystemService(NotificationManager.class).cancel(no); if (Calar.acik != null) Calar.acik.finish(); }
     static void ertele(Context c, String baslik, String metin) { alarmSaati(c, System.currentTimeMillis() + 9 * 60000, yayin(c, "ertelenen", 4, new Intent().putExtra("baslik", baslik).putExtra("metin", metin))); }
     @Override public void onReceive(Context c, Intent i) {
         String e = String.valueOf(i.getAction());

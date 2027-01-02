@@ -185,7 +185,8 @@ public final class Ev extends Taban {
         hucreH = Math.min((alt - ust) / sat, Ui.dpf(103));
         izgaraUst = ust + (alt - ust - hucreH * sat) / 2;
         if (duzen.l.isEmpty() && duzen.dock.isEmpty() || duzen.sat != sat) duzen.yukle(sat);
-        if (!Ayar.acik("asistan_ikon", false)) { Ayar.acikYaz("asistan_ikon", true); if (!duzen.var("asistan")) { duzen.ekle(new Duzen.Y('u', "asistan"), 0); duzen.kaydet(); } } /* 1.9: ana ekrandaki ilk boş yere */
+        if (!Ayar.acik("asistan_ikon", false)) { Ayar.acikYaz("asistan_ikon", true); if (!duzen.var("asistan")) { duzen.ekle(new Duzen.Y('u', "asistan"), 0); duzen.kaydet(); } }
+        if (!Ayar.acik("bul_ikon", false)) { Ayar.acikYaz("bul_ikon", true); if (!duzen.var("bul")) { duzen.ekle(new Duzen.Y('u', "bul"), 0); duzen.kaydet(); } } /* 1.9: ana ekrandaki ilk boş yere */
         sayfalar.yerlestir(false);
         dock.yerlestir(false);
         duvar();
@@ -195,6 +196,7 @@ public final class Ev extends Taban {
             arka.setImageBitmap(Duvar.resim);
             arkaCam.setImageBitmap(Duvar.cam);
             for (View v : new View[]{dock, hap, bitti, duzenle}) v.invalidate();
+            if (Ikonlar.kip() == 3) { for (View v : sayfalar.gor.values()) v.invalidate(); for (View v : dock.gor.values()) v.invalidate(); } /* cam ikonlar duvar kâğıdını bekliyordu */
         });
     }
     private void dinle() {
@@ -323,6 +325,7 @@ public final class Ev extends Taban {
         Bildirimler.dinle.run();
         if (denetim.acik()) denetim.hazirlan();
         if (sahne.p != null && sahne.tam()) sahne.p.goster();
+        Bul.belki(this);
         Hava.tazele(this, () -> { for (View v : sayfalar.gor.values()) v.invalidate(); });
         /* uygulama hiç öne gelmediyse (iletişim kutusu gibi açıldıysa) kart geri kapanır */
         el.postDelayed(() -> { if (!durdu && hasWindowFocus() && sahne.sahteMi() && sahne.tam()) sahne.kapat(null); }, 900);
