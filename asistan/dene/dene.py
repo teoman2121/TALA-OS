@@ -62,8 +62,12 @@ def sor(yol, veri):
     return r
 
 
+os.makedirs("/tmp/sahte", exist_ok=True)  # deneme makinesinde TALA-OS'un acicisi yok
+with open("/tmp/sahte/tala-tarayici", "w") as f:
+    f.write("#!/bin/sh\n")
+os.chmod("/tmp/sahte/tala-tarayici", 0o755)
 ses = PiperVoice.load(K + "/model/tr_TR-dfki-medium.onnx")
-p = subprocess.Popen([K + "/ortam/bin/python", K + "/sunucu.py"], env={**os.environ, "ASISTAN_BEKLE": "25"})
+p = subprocess.Popen([K + "/ortam/bin/python", K + "/sunucu.py"], env={**os.environ, "ASISTAN_BEKLE": "25", "PATH": "/tmp/sahte:" + os.environ["PATH"]})
 t0 = time.time()
 while time.time() - t0 < 180:
     try:
@@ -86,7 +90,7 @@ except urllib.error.HTTPError as e:
     denetle("model kapisi anahtarsiz kapali", e.code == 401, str(e.code))
 
 tr = str.maketrans("Iİ", "ıi")
-for s, b in (("Türkiye'nin başkenti neresidir?", "ankara"), ("Bir hafta kaç gündür?", "yedi|7"), ("Peki bir yıl kaç ay?", "on iki|12"), ("Sen kimsin?", "asistan")):
+for s, b in (("Türkiye'nin başkenti neresidir?", "ankara"), ("Bir hafta kaç gündür?", "yedi|7"), ("Peki bir yıl kaç ay?", "on iki|12"), ("Bana kendini tanıtır mısın?", "asistan|tala")):
     r = sor("/ses", soru_sesi(s))
     benzer = difflib.SequenceMatcher(None, s.translate(tr).lower(), (r["soru"] or "").translate(tr).lower()).ratio()
     denetle("duydu: " + s, benzer > 0.75, f"{benzer:.2f}")
@@ -97,6 +101,16 @@ r = sor("/yazi", "Hangi yapay zekâ modelini kullanıyorsun?".encode())
 denetle("kokenini gizlemez", "qwen" in r["yanit"].lower())
 r = sor("/yazi", "Bugün hava nasıl olacak?".encode())
 r = sor("/yazi", "Tarayıcıyı aç.".encode())
+denetle("uygulama acar", r["yanit"] == "Tarayıcı açılıyor.")
+for s, b in (("İnternete girip biraz gezinmek istiyorum.", r"Tarayıcı açılıyor"), ("Vakit ne oldu acaba, geç mi kaldık?", r"Saat \d\d:\d\d"), ("Bana bir web sitesi göstermen lazım.", r"Tarayıcı açılıyor")):
+    r = sor("/yazi", s.encode())
+    denetle("niyeti anlar: " + s, bool(re.search(b, r["yanit"])))
+r = sor("/yazi", "Saat kaç?".encode())
+denetle("saati soyler", bool(re.fullmatch(r"Saat \d\d:\d\d\.", r["yanit"])))
+r = sor("/yazi", "Bana kısa bir fıkra anlatır mısın?".encode())
+r = sor("/yazi", "Gökyüzü neden mavidir?".encode())
+c = re.split(r"(?<=[.!?])\s+", r["yanit"])
+denetle("tekrar yok", len(c) == len(set(c)))
 
 with open("/tmp/yanit.wav", "wb") as f:
     f.write(son["ses"][0])

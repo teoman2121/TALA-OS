@@ -39,7 +39,7 @@ jobs:
           cmake --build wb -j4 --target whisper-cli > /dev/null
           mkdir -p p/bin && cp lb/bin/llama-server wb/bin/whisper-cli p/bin/ && strip p/bin/*
           for b in p/bin/*; do echo "== $b"; ldd "$b"; done
-          cp asistan/sunucu.py asistan/sayfa.html asistan/LISANSLAR.md asistan/sesli-asistan asistan/sesli-asistan.desktop asistan/sesli-asistan.svg p/
+          cp asistan/sunucu.py asistan/sistem.txt asistan/sayfa.html asistan/LISANSLAR.md asistan/sesli-asistan asistan/sesli-asistan.desktop asistan/sesli-asistan.svg p/
           cp l/LICENSE p/bin/LICENSE.llama.cpp && cp w/LICENSE p/bin/LICENSE.whisper.cpp
           tar -C p -czf tala-asistan-${{ matrix.mimari }}.tar.gz . && ls -l *.tar.gz
       - uses: actions/upload-artifact@v7
@@ -75,13 +75,15 @@ jobs:
       - name: Uctan uca dene
         if: matrix.ad != 'arayuz'
         run: /opt/tala-asistan/ortam/bin/python asistan/dene/dene.py
+      - name: Mobil niyet anlama
+        if: matrix.ad == 'arayuz'
+        run: python3 asistan/dene/niyet.py /opt/tala-asistan/bin/llama-server /opt/tala-asistan/model/Qwen3-4B-Q4_K_M.gguf mobil/uygulama/assets/asistan/sistem.txt
       - name: Gercek insan sesi
         if: matrix.ad == 'arayuz'
         run: |
           F=https://huggingface.co/datasets/google/fleurs/resolve/main/data/tr_tr
           curl -fsSL -o dev.tsv $F/dev.tsv && curl -fsSL $F/audio/dev.tar.gz | tar -xz
-          curl -fsSL -o turbo.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
-          python3 asistan/dene/insan.py dev dev.tsv /opt/tala-asistan/bin/whisper-cli /opt/tala-asistan/model/ggml-small-q5_1.bin turbo.bin
+          python3 asistan/dene/insan.py dev dev.tsv /opt/tala-asistan/bin/whisper-cli /opt/tala-asistan/model/ggml-small-q5_1.bin
       - name: Arayuz
         if: matrix.ad == 'arayuz'
         run: |
