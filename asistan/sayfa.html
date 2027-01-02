@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="light dark">
 <title>Sesli Asistan</title>
 <style>
-:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#d2d2d7;--accent:#0071e3;--on:#fff;--err:#c5221f}
-@media (prefers-color-scheme:dark){:root{--bg:#161617;--card:#242426;--text:#f5f5f7;--muted:#a1a1a6;--line:#3a3a3c;--accent:#0a84ff;--err:#ff6961}}
+:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#d2d2d7;--accent:#a8456a;--on:#fff;--err:#c5221f}
+@media (prefers-color-scheme:dark){:root{--bg:#161617;--card:#242426;--text:#f5f5f7;--muted:#a1a1a6;--line:#3a3a3c;--accent:#b65278;--err:#ff6961}}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
@@ -21,15 +21,18 @@ main{flex:1;overflow-y:auto;padding:24px 20px}
 .ben{align-self:flex-end;background:var(--accent);color:var(--on)}
 .o{align-self:flex-start;background:var(--card)}
 .hata{align-self:center;color:var(--err);background:none;text-align:center}
-footer{border-top:1px solid var(--line);padding:16px 20px 14px;text-align:center}
+footer{position:relative;padding:112px 20px 14px;text-align:center;background:linear-gradient(transparent,#1b1230 62%);color:#fff;--muted:#cfc6dc;--accent:#f08a4b;--on:#2a1420}
+#dalga{position:absolute;inset:0;width:100%;height:100%}
+footer>*:not(#dalga){position:relative}
 .durum{min-height:1.45em;color:var(--muted);font-size:14px;margin:0 0 12px}
 #mik{width:72px;height:72px;border-radius:50%;border:0;background:var(--accent);color:var(--on);cursor:pointer;display:inline-grid;place-items:center;box-shadow:0 0 0 calc(var(--s,0)*26px) color-mix(in srgb,var(--accent) 22%,transparent);transition:box-shadow .08s linear}
 #mik:disabled{opacity:.45;cursor:default}
 #mik svg{width:32px;height:32px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 form{display:flex;gap:8px;max-width:680px;margin:16px auto 0}
-input{flex:1;min-width:0;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.ikinci{font:inherit;font-size:14px;color:var(--accent);background:none;border:0;padding:8px 6px;cursor:pointer}
+input{flex:1;min-width:0;font:inherit;color:inherit;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 14px}
+input::placeholder{color:#d8d0e4}
+.ikinci{font:inherit;font-size:14px;color:#ffc59c;background:none;border:0;padding:8px 6px;cursor:pointer}
 .not{color:var(--muted);font-size:12px;margin:12px auto 0;max-width:680px}
 @media (prefers-reduced-motion:reduce){#mik{transition:none}}
 </style>
@@ -40,6 +43,7 @@ input{flex:1;min-width:0;font:inherit;color:inherit;background:var(--card);borde
   <div class="liste" id="liste" aria-live="polite"></div>
 </main>
 <footer>
+  <canvas id="dalga" aria-hidden="true"></canvas>
   <p class="durum" id="durum" role="status">Model yükleniyor…</p>
   <button id="mik" disabled aria-label="Konuş">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -167,6 +171,7 @@ async function dinle() {
     if (t - bas < 250) taban = Math.max(0.004, Math.min(0.03, g));
     if (g > Math.max(0.012, taban * 2)) { konustu++; son = t; }
     $("mik").style.setProperty("--s", Math.min(1, g * 7).toFixed(2));
+    hedef = Math.min(1, 0.08 + g * 6);
     /* konusup sustuysa ya da hic konusmadiysa biter; en cok 30 sn */
     if ((konustu > 8 && t - son > 1400) || t - bas > 30000 || (konustu <= 8 && t - bas > 9000)) { kayit.bitir(); return; }
     setTimeout(olc, 30);
@@ -175,6 +180,29 @@ async function dinle() {
 $("mik").onclick = () => { if (mod === "dinle") kayit && kayit.bitir(); else if (mod === "konus") { sustur(); if (bitti) durum("bos"); } else dinle(); };
 $("form").onsubmit = e => { e.preventDefault(); const s = $("yazi").value.trim(); if (!s || !hazir || mod === "dusun" || mod === "dinle") return; $("yazi").value = ""; sor("/yazi", s); };
 $("sil").onclick = async () => { if (mod === "dusun" || mod === "dinle") return; sustur(); await fetch("/temizle", { method: "POST" }).catch(() => {}); $("liste").replaceChildren(); $("bos").hidden = false; durum("bos"); };
+
+/* TALA'nin gun batimi dalgalari: sesle yukselir, dusunurken yavasca akar */
+const dalga = $("dalga"), D = dalga.getContext("2d"), RENK = ["#f3a765", "#dd6a4d", "#94406a", "#4a2a63", "#1b1230"], az = matchMedia("(prefers-reduced-motion:reduce)").matches;
+let seviye = 0, hedef = 0;
+function ciz(t) {
+  const w = dalga.clientWidth, h = dalga.clientHeight;
+  if (dalga.width !== w || dalga.height !== h) { dalga.width = w; dalga.height = h; }
+  const canli = mod === "dinle" || mod === "konus" || mod === "dusun";
+  if (mod === "konus") hedef = calan ? 0.35 + 0.25 * Math.sin(t / 130) * Math.sin(t / 310) : 0.1;
+  else if (mod !== "dinle") hedef = mod === "dusun" ? 0.16 : 0.04;
+  seviye += (hedef - seviye) * 0.14;
+  D.clearRect(0, 0, w, h);
+  RENK.forEach((r, i) => {
+    const y = 34 + i * 19, g = (7 + seviye * 46) * (1 - i * 0.13), v = t / (1500 + i * 420) * (i % 2 ? -1 : 1);
+    D.fillStyle = r; D.globalAlpha = i === 4 ? 1 : 0.86;
+    D.beginPath(); D.moveTo(0, h);
+    for (let x = 0; x <= w + 12; x += 12) D.lineTo(x, y + g * (Math.sin(x / (150 + i * 34) + v + i) * 0.62 + Math.sin(x / (61 + i * 9) - v * 1.7) * 0.38));
+    D.lineTo(w, h); D.fill();
+  });
+  D.globalAlpha = 1;
+  if (az && !canli) setTimeout(() => requestAnimationFrame(ciz), 500); else setTimeout(() => requestAnimationFrame(ciz), canli ? 16 : 60);
+}
+requestAnimationFrame(ciz);
 bak();
 </script>
 </body>

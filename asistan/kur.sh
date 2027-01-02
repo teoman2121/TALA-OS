@@ -13,7 +13,7 @@ dur() { echo "HATA: $*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || dur "yönetici yetkisi gerekiyor: sudo sh kur.sh"
 if [ "${1:-}" = kaldir ]; then
   for d in bin model ortam indir; do rm -rf "/opt/tala-asistan/$d"; done
-  rm -f /opt/tala-asistan/sunucu.py /opt/tala-asistan/sayfa.html /opt/tala-asistan/LISANSLAR.md "$U" "$I" /usr/bin/sesli-asistan
+  rm -f /opt/tala-asistan/sunucu.py /opt/tala-asistan/sayfa.html /opt/tala-asistan/sistem.txt /opt/tala-asistan/LISANSLAR.md "$U" "$I" /usr/bin/sesli-asistan
   rmdir "$K" 2>/dev/null || true
   echo "Sesli Asistan kaldırıldı."; exit 0
 fi
