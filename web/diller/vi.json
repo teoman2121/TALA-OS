@@ -1,1 +1,456 @@
-{"title": "TALA-OS — hệ điều hành máy tính tiếng Thổ Nhĩ Kỳ", "desc": "TALA-OS: hệ điều hành máy tính tiếng Thổ Nhĩ Kỳ dựa trên Arch Linux. Firefox, Steam, Heroic cho Epic Games, Wine và Proton đã sẵn sàng. Dành cho ARM64 và x86_64. TALA-OS Mobile cho điện thoại Android.", "titleH": "Tài khoản TALA", "descH": "Đăng nhập tài khoản TALA.", "nav": ["Tính năng", "Ứng dụng", "Bảo mật", "Tải về", "Đăng nhập", "Ngôn ngữ", "Trang", "Di động"], "hero": ["Màn hình nền tiếng Thổ Nhĩ Kỳ chạy trên Arch Linux. Firefox, Steam, Heroic cho Epic Games, Wine và Proton đã sẵn sàng.", "Xem tính năng ›", "Phiên bản 3.2 · ARM64, x86_64 · khởi động ở 1920 × 1080", "Hình minh họa màn hình nền TALA-OS: thanh menu, cửa sổ Cài đặt Hệ thống và Dock", "Hình minh họa.", "Lần khởi động đầu tiên bạn chọn ngôn ngữ, giờ và người dùng. Giao diện có 21 ngôn ngữ."], "desk": ["Màn hình nền", "Bố cục quen thuộc, dùng chuột hoặc bàn phím."], "net": ["Internet và ứng dụng", "Mới trong phiên bản 3.2.", ["Trình duyệt", "Firefox với giao diện TALA-OS. Thẻ, tải xuống, tiện ích mở rộng và video."], ["Cửa hàng", "ONLYOFFICE, LibreOffice, GIMP, Krita và nhiều nữa. Tệp lấy từ trang của chính nhà phát triển và được đối chiếu với mã băm đã công bố."], ["AppImage", "Nhấp đúp vào ứng dụng Linux bạn đã tải. Ứng dụng mở trong cửa sổ riêng và nằm trong Dock với biểu tượng của nó."], ["Tệp của bạn", "Được giữ trên đĩa hoặc USB. Khi khởi động từ ISO, hệ thống đề nghị dùng một đĩa trống nếu có."], ["Steam và Epic Games", "Lần đầu bấm vào Steam, ứng dụng được cài từ máy chủ của Valve. Trò chơi Epic Games, GOG và Amazon mở bằng Heroic."], ["Chương trình Windows", "Wine và Proton đã sẵn sàng. Nhấp đúp tệp .exe rồi chọn công cụ để mở."], ["Trình quản lý tác vụ", "Ứng dụng, tiến trình, bộ xử lý, bộ nhớ, mạng và ổ đĩa. Đóng ứng dụng không phản hồi tại đây."], ["Arch Linux", "bash, sudo và pacman chạy trong Terminal. Chương trình bạn cài sẽ hiện trong Ứng dụng. Các gói được cập nhật trong Cài đặt hệ thống."], ["Trợ lý giọng nói", "Đặt câu hỏi và mở ứng dụng bằng cách nói tiếng Thổ Nhĩ Kỳ. AI chạy trên máy tính của bạn, giọng nói không được gửi lên internet. Lần đầu tải 2,8 GB; cần ít nhất 6 GB bộ nhớ."]], "cards": [["Thanh menu", "Menu theo ứng dụng đang dùng, đồng hồ, Trung tâm điều khiển, Spotlight và ngôn ngữ bàn phím."], ["Dock", "Phóng to, tự ẩn, chấm ứng dụng đang mở, cửa sổ đã thu nhỏ và Thùng rác."], ["Cửa sổ", "Hiệu ứng khi mở, đóng và phóng to. Thu nhỏ bằng hiệu ứng thần đèn hoặc co giãn."], ["Mission Control", "Xem mọi cửa sổ cùng lúc. Chuyển ứng dụng bằng <kbd>⌘Tab</kbd>."], ["Spotlight", "Tìm ứng dụng, tệp và cài đặt. Gõ phép tính để thấy kết quả ngay."], ["Điều khiển và thông báo", "Chế độ tối, độ sáng, ánh sáng đêm, Không làm phiền và thông báo."], ["Độ phân giải", "Từ 1024 × 768 đến 2560 × 1440 trong VirtualBox. Không xác nhận trong 15 giây thì trở lại như cũ."], ["Màn hình", "Góc nóng, trình bảo vệ màn hình, ngủ, ảnh chụp màn hình và 7 hình nền."]], "appsLead": "Hệ thống có sẵn 19 ứng dụng.", "apps": [["Finder", "Tệp, thư mục và Thùng rác."], ["Ứng dụng", "Tất cả trên một màn hình, có tìm kiếm."], ["Ghi chú", "Ghi chú được lưu vào đĩa."], ["Giấy nhớ", "Ghi chú ngắn nằm trên màn hình nền."], ["Lời nhắc", "Danh sách việc cần làm."], ["Lịch", "Xem theo tháng và sự kiện."], ["Đồng hồ", "Giờ thế giới, bấm giờ, hẹn giờ."], ["Máy tính", "Dùng chuột hoặc bàn phím."], ["Soạn thảo văn bản", "Mở và viết tệp văn bản."], ["Freeform", "Bảng vẽ tự do."], ["Ảnh", "Hình trong thư mục Ảnh."], ["Xem trước", "Mở ảnh BMP."], ["Cờ vua", "Chơi với máy."], ["Trình quản lý tác vụ", "Bộ xử lý, bộ nhớ, mạng, ổ đĩa và tiến trình."], ["Terminal", "bash, pacman và mọi lệnh Linux."], ["Cài đặt Hệ thống", "41 mục."], ["Trình duyệt", "Internet với Firefox."], ["Cửa hàng", "Cài, cập nhật và gỡ ứng dụng AppImage."], ["Hỗ trợ", "Trò chuyện hoặc email cho câu hỏi của bạn."]], "setLead": "Mọi cài đặt đúng chỗ bạn mong đợi.", "setNote": "Các mục không có phần cứng (Wi-Fi, Bluetooth, pin) không có công tắc giả; chúng giải thích vì sao không hoạt động.", "panes": ["Tài khoản người dùng", "Wi-Fi", "Bluetooth", "Mạng", "Pin", "Cài đặt chung", "Trợ năng", "Giao diện", "AI và trợ lý giọng nói", "Trung tâm điều khiển", "Màn hình nền & Dock", "Màn hình", "Trình bảo vệ màn hình", "Spotlight", "Hình nền", "Thông báo", "Âm thanh", "Tập trung", "Thời gian sử dụng", "Màn hình khóa", "Quyền riêng tư & Bảo mật", "Mật khẩu", "Người dùng & Nhóm", "Tài khoản Internet", "Game Center", "Ví & Thanh toán", "Bàn phím", "Chuột", "Bàn di chuột", "Máy in & Máy quét", "Giới thiệu", "Cập nhật phần mềm", "Dung lượng", "Chia sẻ lân cận", "Mục đăng nhập", "Ngôn ngữ & Vùng", "Ngày & Giờ", "Chia sẻ", "Time Machine", "Chuyển hoặc Đặt lại", "Đĩa khởi động"], "sec": ["Quyền riêng tư và bảo mật", "Khi thiết lập, máy nhận một số hiệu; máy chủ của chúng tôi lưu số hiệu, ngày thiết lập, phiên bản, loại bộ xử lý và ngôn ngữ dưới dạng mã hóa. Bạn có thể tắt việc này ở màn hình thiết lập. Không thu thập dữ liệu nào khác. Chỉ trình duyệt, cửa hàng, đồng bộ giờ và các ứng dụng bạn mở kết nối internet."], "lock": ["Chế độ phong tỏa", "Tắt xem trước tệp và mở mục đã tải về.", "Màn hình khóa chậm nhất sau 1 phút.", "Xóa bảng tạm khi khóa.", "Không hiện thông báo trên màn hình khóa.", "Khi đang khóa, không nhận thiết bị USB mới.", "Bản đơn giản của Chế độ phong tỏa của Apple; không phải cam kết bảo mật thực sự."], "pw": ["Mật khẩu", "Mật khẩu màn hình khóa được lưu dưới dạng băm SHA-256 có muối, không lưu chữ thường.", "Đĩa không được mã hóa: ai truy cập được đĩa đều có thể đọc hoặc xóa cài đặt và tệp."], "a11y": ["Trợ năng", "Thu phóng màn hình, đảo màu, thang xám, con trỏ lớn, giảm chuyển động và trong suốt, tăng tương phản và phím chuột."], "keys": ["Phím tắt", "Thao tác", "Phím", "Spotlight", "Chuyển ứng dụng", "Đóng / Thoát / Thu nhỏ", "Mission Control / Ứng dụng", "Hiện màn hình nền", "Chụp màn hình", "Khóa màn hình", "Di chuyển con trỏ bằng bàn phím", "<kbd>⌃⌥</kbd> + mũi tên", "Trong VirtualBox hãy dùng <kbd>Ctrl</kbd> hoặc <kbd>⌘</kbd> bên phải thay cho <kbd>⌘</kbd>. Bố cục: Thổ Q, Thổ F, Mỹ."], "know": ["Nên biết", "Cả hai bản chạy trên Arch Linux; hệ thống không có nhân riêng. Khi bộ nhớ dưới 1 GB hoặc bạn nhấn Esc lúc khởi động, chế độ nhẹ sẽ mở: không có internet, âm thanh và ứng dụng Linux.", "Không có Wi-Fi hay Bluetooth. Internet hoạt động qua mạng của máy ảo hoặc dây cáp.", "Mới chỉ thử trong máy ảo, chưa thử trên máy tính thật.", "Khi khởi động từ ISO, tệp của bạn nằm trong bộ nhớ tạm và bị xóa khi tắt máy. Để giữ lại, hãy dùng USB hoặc một đĩa trống.", "Chưa được ký; phải tắt Secure Boot. Bản x86_64 khởi động được bằng UEFI và BIOS cũ.", "Giao diện có 21 ngôn ngữ. Tiếng Thổ Nhĩ Kỳ và tiếng Anh đầy đủ; ở ngôn ngữ khác một số chữ hiện bằng tiếng Anh.", "Phần lớn ứng dụng trong cửa hàng dành cho x86_64 và ARM64; với bộ xử lý khác thì rất ít hoặc không có.", "Steam, Heroic, Wine và Proton dành cho x86_64 và ARM64. Trong máy ảo, tăng tốc 3D không có hoặc bị hạn chế; trò chơi nặng sẽ không chạy đủ mượt."], "dl": ["Chọn ISO cho bộ xử lý của bạn. Thêm cả một đĩa trống 20 GB vào máy ảo: TALA-OS sẽ đề nghị dùng đĩa đó khi khởi động, tệp và ứng dụng của bạn được giữ trên đó.", "Tệp", "Chưa có tệp tải về nào được phát hành.", "Cài đặt trong VirtualBox", "Cần có: máy Mac Apple Silicon, VirtualBox 7.1 trở lên và 4 GB bộ nhớ cho máy ảo (8 GB để chơi game).", "Tải tệp ISO arm64.", "Trong Terminal, vào thư mục chứa ISO rồi chạy các lệnh này.", "Tải ISO x86_64.", "Tạo máy ảo mới trong VirtualBox: loại Arch Linux (64-bit); bộ nhớ 4 GB, 2 bộ xử lý; bật EFI; bộ điều khiển đồ họa VMSVGA.", "Gắn ISO vào ổ đĩa quang rồi khởi động máy ảo.", "Bạn cũng có thể ghi ISO vào USB, ví dụ bằng balenaEtcher; khi đó cài đặt và tệp được giữ trên USB. Chưa thử trên máy tính thật."], "arch": ["Kiến trúc được hỗ trợ", "Đã thử trong VirtualBox và QEMU", "Đã thử trong QEMU"], "acc": ["Tài khoản TALA", "Đăng nhập trên web; từ đây mở Web và Tìm.", "<b>Tùy chọn được lưu vào tài khoản của bạn.</b> Khi đăng nhập trong TALA-OS, các cài đặt như ngôn ngữ và giao diện được lưu mã hóa trên máy chủ. Ghi chú và tệp vẫn nằm trên máy của bạn.", "Đang tải…", "Chưa mở đăng nhập.", "Đăng nhập", "Email", "Mật khẩu", "Đăng nhập", "Tạo tài khoản", "Quên mật khẩu", "Tạo tài khoản của bạn", "Tên", "Mật khẩu (ít nhất 8 ký tự)", "Tạo tài khoản", "Tôi đã có tài khoản", "Đặt lại mật khẩu", "Gửi liên kết", "Quay lại", "Đặt mật khẩu mới", "Mật khẩu mới (ít nhất 8 ký tự)", "Lưu", "Chào mừng", "Web", "Tìm", "Đám mây", "Chỉ lưu các tùy chọn như ngôn ngữ và giao diện.", "Không có điện thoại nào bật Tìm.", "Bật Tìm trong TALA-OS Mobile bằng tài khoản này. Chỉ vị trí cuối và mức pin được lưu, có mã hóa; sẽ bị xóa khi bạn tắt.", "Đăng xuất", "Mở riêng trang tài khoản ›", "Một lần đăng nhập cho Web và Tìm.", "‹ Trang tải TALA-OS", "Hoàn tất lời mời", "Đặt mật khẩu (ít nhất 8 ký tự)", "Mở tài khoản", "Mở trên bản đồ", "Phát âm thanh", "Làm mới", "Pin", "Không có vị trí", "Điện thoại sẽ đổ chuông ở lần kết nối tiếp theo. Có thể mất đến 15 phút."], "msg": ["Không kết nối được máy chủ tài khoản. Hãy kiểm tra mạng.", "Trước tiên hãy bấm liên kết xác nhận trong email.", "Email hoặc mật khẩu không đúng.", "Đã có tài khoản với email này.", "Hiện chưa cho tạo tài khoản mới.", "Thử quá nhiều lần. Hãy thử lại sau.", "Không thực hiện được: ", "Đã gửi email xác nhận. Bấm liên kết rồi đăng nhập.", "Nếu tài khoản tồn tại, liên kết đặt lại đã được gửi.", "Đã đổi mật khẩu.", "Hãy mở liên kết mời trên trang tài khoản.", "Email của bạn đã được xác nhận.", "Liên kết đã hết hạn hoặc đã dùng.", "Đã đăng xuất.", "Chào mừng, {ad}", "Sao chép", "Đã sao chép", "Không sao chép được", "Bản mới nhất: "], "foot": ["TALA-OS là dự án độc lập, không liên kết với Apple, Google, Samsung, Arch Linux, Mozilla, Valve, Epic Games, Microsoft hay Oracle. Tên và nhãn hiệu thuộc về chủ sở hữu tương ứng.", "TALA-OS là dự án độc lập, không liên kết với Apple Inc.", "Mã nguồn trên GitHub ›"], "mob": ["TALA-OS Mobile", "Màn hình chính, màn hình khóa, Trung tâm điều khiển và 16 ứng dụng cho điện thoại Android của bạn. Chạy trên nền Android; ứng dụng và tệp của bạn vẫn giữ nguyên.", "Tải APK", "Tải bản nhẹ ›", "Phiên bản 2.0 · Android 8.0 trở lên, 64 bit · 110 MB", "Bản nhẹ không hiện thông báo của điện thoại và tên bài hát đang phát; phần còn lại giống nhau. Hãy thử bản này nếu Google Play Protect chặn bản đầy đủ.", ["Màn hình chính", "Tiện ích, thư mục, Dock và Thư viện ứng dụng. Nhấn giữ chỗ trống để chỉnh sửa."], ["Màn hình khóa", "Đồng hồ, thông báo, đèn pin và camera. Android vẫn là nơi hỏi mã PIN hoặc vân tay."], ["Trung tâm điều khiển", "Độ sáng, âm lượng, nhạc, đèn pin và hẹn giờ. Nút Wi-Fi và Bluetooth mở bảng điều khiển của Android."], ["Trung tâm thông báo", "Thông báo của điện thoại và số đếm trên biểu tượng. Chỉ có ở bản đầy đủ và khi bạn cho phép."], ["Tìm kiếm", "Tìm ứng dụng, cài đặt, ghi chú và tệp. Gõ phép tính để xem kết quả."], ["Thời tiết", "Dự báo theo giờ và 10 ngày. Dữ liệu từ Open-Meteo."], ["Giao diện", "Sáng, tối hoặc tự động. Chọn màu biểu tượng và hình nền."], ["16 ứng dụng", "Ghi chú, Lịch, Đồng hồ, Ảnh, Tệp, Máy tính, La bàn, Vẽ, Cờ vua và nhiều ứng dụng khác."], ["Chế độ máy tính", "Màn hình nền TALA-OS cũng mở được trên điện thoại: cửa sổ, Dock, Finder và Cài đặt Hệ thống. Dùng bằng cảm ứng hoặc chuột và bàn phím kết nối."], ["Cài đặt", "Tải tệp APK về điện thoại rồi mở tệp.", "Nếu Android hỏi, hãy cho phép trình duyệt cài ứng dụng.", "Mở TALA-OS, chọn ngôn ngữ và đặt làm ứng dụng màn hình chính.", "Đang dùng máy tính? Hãy quét mã này bằng camera điện thoại."], ["Không thay thế Android mà chạy trên nền Android. Các biểu tượng Điện thoại, Tin nhắn, Camera và Nhạc mở ứng dụng có sẵn trên điện thoại.", "Không có trên Google Play. Play Protect có thể cảnh báo hoặc chặn cài đặt; đừng tắt Play Protect. Nếu bản nhẹ cũng bị chặn, đừng cài và hãy viết cho chúng tôi.", "Quyền thông báo, vị trí, ảnh, micrô và độ sáng là tùy chọn. Nếu không cấp, chỉ tính năng đó không hoạt động.", "Thông báo và ảnh của bạn không rời khỏi điện thoại. Thời tiết gửi vị trí gần đúng hoặc thành phố bạn chọn đến open-meteo.com. Nội dung bạn viết trong trò chuyện Hỗ trợ được chuyển qua máy chủ của chúng tôi đến Google Gemini. Nếu bật Tìm, vị trí cuối của bạn được lưu mã hóa trong tài khoản.", "Chỉ thử trên trình giả lập Android 16; một phiên bản cũ hơn cũng đã thử trên một điện thoại Samsung. Trên điện thoại khác có thể hoạt động khác.", "Có tiếng Thổ Nhĩ Kỳ và tiếng Anh. Có thể chọn 19 ngôn ngữ khác, nhưng hiện phần lớn chữ vẫn là tiếng Anh.", "Để ngừng dùng, hãy chọn lại màn hình chính cũ trong cài đặt Android, rồi xóa TALA-OS như mọi ứng dụng khác."], "Tệp và mã SHA-256 ›", "TALA-OS Mobile cho điện thoại Android ›", ["Trợ lý giọng nói", "Nói điều bạn muốn bằng lời của mình, bằng tiếng Thổ Nhĩ Kỳ: hẹn giờ, báo thức, ghi chú, thời tiết hay một câu hỏi. AI chạy trên điện thoại, giọng nói không được gửi đi. Lần đầu tải 2,7 GB; cần ít nhất 6 GB bộ nhớ."], ["Tài khoản TALA", "Đăng nhập trong Cài đặt để lưu ngôn ngữ và giao diện vào tài khoản."], "Trợ lý nói tiếng Thổ Nhĩ Kỳ và dùng mô hình Qwen3-4B. Câu trả lời có thể sai; hãy kiểm tra thông tin quan trọng.", ["Kính trong", "Kính cho thấy rõ phía sau và bẻ cong ánh sáng ở viền: trên biểu tượng, Dock, Trung tâm điều khiển và đồng hồ màn hình khóa. Bạn tự chỉnh độ mờ, khúc xạ và độ sáng. Bật trong Cài đặt."], ["Tìm", "Xem vị trí cuối của điện thoại bị mất từ tài khoản, cho nó đổ chuông hoặc hiện tin nhắn. Vị trí không được gửi nếu bạn chưa bật."]]}
+{
+ "title": "TALA-OS — hệ điều hành máy tính tiếng Thổ Nhĩ Kỳ",
+ "desc": "TALA-OS: hệ điều hành máy tính tiếng Thổ Nhĩ Kỳ dựa trên Arch Linux. Firefox, Steam, Heroic cho Epic Games, Wine và Proton đã sẵn sàng. Dành cho ARM64 và x86_64. TALA-OS Mobile cho điện thoại Android.",
+ "titleH": "Tài khoản TALA",
+ "descH": "Đăng nhập tài khoản TALA.",
+ "nav": [
+  "Tính năng",
+  "Ứng dụng",
+  "Bảo mật",
+  "Tải về",
+  "Đăng nhập",
+  "Ngôn ngữ",
+  "Trang",
+  "Di động"
+ ],
+ "hero": [
+  "Màn hình nền tiếng Thổ Nhĩ Kỳ chạy trên Arch Linux. Firefox, Steam, Heroic cho Epic Games, Wine và Proton đã sẵn sàng.",
+  "Xem tính năng ›",
+  "Phiên bản 3.2 · ARM64, x86_64 · khởi động ở 1920 × 1080",
+  "Hình minh họa màn hình nền TALA-OS: thanh menu, cửa sổ Cài đặt Hệ thống và Dock",
+  "Hình minh họa.",
+  "Lần khởi động đầu tiên bạn chọn ngôn ngữ, giờ và người dùng. Giao diện có 21 ngôn ngữ."
+ ],
+ "desk": [
+  "Màn hình nền",
+  "Bố cục quen thuộc, dùng chuột hoặc bàn phím."
+ ],
+ "net": [
+  "Internet và ứng dụng",
+  "Mới trong phiên bản 3.2.",
+  [
+   "Trình duyệt",
+   "Firefox với giao diện TALA-OS. Thẻ, tải xuống, tiện ích mở rộng và video."
+  ],
+  [
+   "Cửa hàng",
+   "ONLYOFFICE, LibreOffice, GIMP, Krita và nhiều nữa. Tệp lấy từ trang của chính nhà phát triển và được đối chiếu với mã băm đã công bố."
+  ],
+  [
+   "AppImage",
+   "Nhấp đúp vào ứng dụng Linux bạn đã tải. Ứng dụng mở trong cửa sổ riêng và nằm trong Dock với biểu tượng của nó."
+  ],
+  [
+   "Tệp của bạn",
+   "Được giữ trên đĩa hoặc USB. Khi khởi động từ ISO, hệ thống đề nghị dùng một đĩa trống nếu có."
+  ],
+  [
+   "Steam và Epic Games",
+   "Lần đầu bấm vào Steam, ứng dụng được cài từ máy chủ của Valve. Trò chơi Epic Games, GOG và Amazon mở bằng Heroic."
+  ],
+  [
+   "Chương trình Windows",
+   "Wine và Proton đã sẵn sàng. Nhấp đúp tệp .exe rồi chọn công cụ để mở."
+  ],
+  [
+   "Trình quản lý tác vụ",
+   "Ứng dụng, tiến trình, bộ xử lý, bộ nhớ, mạng và ổ đĩa. Đóng ứng dụng không phản hồi tại đây."
+  ],
+  [
+   "Arch Linux",
+   "bash, sudo và pacman chạy trong Terminal. Chương trình bạn cài sẽ hiện trong Ứng dụng. Các gói được cập nhật trong Cài đặt hệ thống."
+  ],
+  [
+   "Trợ lý giọng nói",
+   "Đặt câu hỏi và mở ứng dụng bằng cách nói tiếng Thổ Nhĩ Kỳ. AI chạy trên máy tính của bạn, giọng nói không được gửi lên internet. Lần đầu tải 2,8 GB; cần ít nhất 6 GB bộ nhớ."
+  ]
+ ],
+ "cards": [
+  [
+   "Thanh menu",
+   "Menu theo ứng dụng đang dùng, đồng hồ, Trung tâm điều khiển, Spotlight và ngôn ngữ bàn phím."
+  ],
+  [
+   "Dock",
+   "Phóng to, tự ẩn, chấm ứng dụng đang mở, cửa sổ đã thu nhỏ và Thùng rác."
+  ],
+  [
+   "Cửa sổ",
+   "Hiệu ứng khi mở, đóng và phóng to. Thu nhỏ bằng hiệu ứng thần đèn hoặc co giãn."
+  ],
+  [
+   "Mission Control",
+   "Xem mọi cửa sổ cùng lúc. Chuyển ứng dụng bằng <kbd>⌘Tab</kbd>."
+  ],
+  [
+   "Spotlight",
+   "Tìm ứng dụng, tệp và cài đặt. Gõ phép tính để thấy kết quả ngay."
+  ],
+  [
+   "Điều khiển và thông báo",
+   "Chế độ tối, độ sáng, ánh sáng đêm, Không làm phiền và thông báo."
+  ],
+  [
+   "Độ phân giải",
+   "Từ 1024 × 768 đến 2560 × 1440 trong VirtualBox. Không xác nhận trong 15 giây thì trở lại như cũ."
+  ],
+  [
+   "Màn hình",
+   "Góc nóng, trình bảo vệ màn hình, ngủ, ảnh chụp màn hình và 7 hình nền."
+  ]
+ ],
+ "appsLead": "Hệ thống có sẵn 19 ứng dụng.",
+ "apps": [
+  [
+   "Finder",
+   "Tệp, thư mục và Thùng rác."
+  ],
+  [
+   "Ứng dụng",
+   "Tất cả trên một màn hình, có tìm kiếm."
+  ],
+  [
+   "Ghi chú",
+   "Ghi chú được lưu vào đĩa."
+  ],
+  [
+   "Giấy nhớ",
+   "Ghi chú ngắn nằm trên màn hình nền."
+  ],
+  [
+   "Lời nhắc",
+   "Danh sách việc cần làm."
+  ],
+  [
+   "Lịch",
+   "Xem theo tháng và sự kiện."
+  ],
+  [
+   "Đồng hồ",
+   "Giờ thế giới, bấm giờ, hẹn giờ."
+  ],
+  [
+   "Máy tính",
+   "Dùng chuột hoặc bàn phím."
+  ],
+  [
+   "Soạn thảo văn bản",
+   "Mở và viết tệp văn bản."
+  ],
+  [
+   "Freeform",
+   "Bảng vẽ tự do."
+  ],
+  [
+   "Ảnh",
+   "Hình trong thư mục Ảnh."
+  ],
+  [
+   "Xem trước",
+   "Mở ảnh BMP."
+  ],
+  [
+   "Cờ vua",
+   "Chơi với máy."
+  ],
+  [
+   "Trình quản lý tác vụ",
+   "Bộ xử lý, bộ nhớ, mạng, ổ đĩa và tiến trình."
+  ],
+  [
+   "Terminal",
+   "bash, pacman và mọi lệnh Linux."
+  ],
+  [
+   "Cài đặt Hệ thống",
+   "41 mục."
+  ],
+  [
+   "Trình duyệt",
+   "Internet với Firefox."
+  ],
+  [
+   "Cửa hàng",
+   "Cài, cập nhật và gỡ ứng dụng AppImage."
+  ],
+  [
+   "Hỗ trợ",
+   "Trò chuyện hoặc email cho câu hỏi của bạn."
+  ]
+ ],
+ "setLead": "Mọi cài đặt đúng chỗ bạn mong đợi.",
+ "setNote": "Các mục không có phần cứng (Wi-Fi, Bluetooth, pin) không có công tắc giả; chúng giải thích vì sao không hoạt động.",
+ "panes": [
+  "Tài khoản người dùng",
+  "Wi-Fi",
+  "Bluetooth",
+  "Mạng",
+  "Pin",
+  "Cài đặt chung",
+  "Trợ năng",
+  "Giao diện",
+  "AI và trợ lý giọng nói",
+  "Trung tâm điều khiển",
+  "Màn hình nền & Dock",
+  "Màn hình",
+  "Trình bảo vệ màn hình",
+  "Spotlight",
+  "Hình nền",
+  "Thông báo",
+  "Âm thanh",
+  "Tập trung",
+  "Thời gian sử dụng",
+  "Màn hình khóa",
+  "Quyền riêng tư & Bảo mật",
+  "Mật khẩu",
+  "Người dùng & Nhóm",
+  "Tài khoản Internet",
+  "Game Center",
+  "Ví & Thanh toán",
+  "Bàn phím",
+  "Chuột",
+  "Bàn di chuột",
+  "Máy in & Máy quét",
+  "Giới thiệu",
+  "Cập nhật phần mềm",
+  "Dung lượng",
+  "Chia sẻ lân cận",
+  "Mục đăng nhập",
+  "Ngôn ngữ & Vùng",
+  "Ngày & Giờ",
+  "Chia sẻ",
+  "Time Machine",
+  "Chuyển hoặc Đặt lại",
+  "Đĩa khởi động"
+ ],
+ "sec": [
+  "Quyền riêng tư và bảo mật",
+  "Khi thiết lập, máy nhận một số hiệu; máy chủ của chúng tôi lưu số hiệu, ngày thiết lập, phiên bản, loại bộ xử lý và ngôn ngữ dưới dạng mã hóa. Bạn có thể tắt việc này ở màn hình thiết lập. Không thu thập dữ liệu nào khác. Chỉ trình duyệt, cửa hàng, đồng bộ giờ và các ứng dụng bạn mở kết nối internet."
+ ],
+ "lock": [
+  "Chế độ phong tỏa",
+  "Tắt xem trước tệp và mở mục đã tải về.",
+  "Màn hình khóa chậm nhất sau 1 phút.",
+  "Xóa bảng tạm khi khóa.",
+  "Không hiện thông báo trên màn hình khóa.",
+  "Khi đang khóa, không nhận thiết bị USB mới.",
+  "Bản đơn giản của Chế độ phong tỏa của Apple; không phải cam kết bảo mật thực sự."
+ ],
+ "pw": [
+  "Mật khẩu",
+  "Mật khẩu màn hình khóa được lưu dưới dạng băm SHA-256 có muối, không lưu chữ thường.",
+  "Đĩa không được mã hóa: ai truy cập được đĩa đều có thể đọc hoặc xóa cài đặt và tệp."
+ ],
+ "a11y": [
+  "Trợ năng",
+  "Thu phóng màn hình, đảo màu, thang xám, con trỏ lớn, giảm chuyển động và trong suốt, tăng tương phản và phím chuột."
+ ],
+ "keys": [
+  "Phím tắt",
+  "Thao tác",
+  "Phím",
+  "Spotlight",
+  "Chuyển ứng dụng",
+  "Đóng / Thoát / Thu nhỏ",
+  "Mission Control / Ứng dụng",
+  "Hiện màn hình nền",
+  "Chụp màn hình",
+  "Khóa màn hình",
+  "Di chuyển con trỏ bằng bàn phím",
+  "<kbd>⌃⌥</kbd> + mũi tên",
+  "Trong VirtualBox hãy dùng <kbd>Ctrl</kbd> hoặc <kbd>⌘</kbd> bên phải thay cho <kbd>⌘</kbd>. Bố cục: Thổ Q, Thổ F, Mỹ."
+ ],
+ "know": [
+  "Nên biết",
+  "Cả hai bản chạy trên Arch Linux; hệ thống không có nhân riêng. Khi bộ nhớ dưới 1 GB hoặc bạn nhấn Esc lúc khởi động, chế độ nhẹ sẽ mở: không có internet, âm thanh và ứng dụng Linux.",
+  "Không có Wi-Fi hay Bluetooth. Internet hoạt động qua mạng của máy ảo hoặc dây cáp.",
+  "Mới chỉ thử trong máy ảo, chưa thử trên máy tính thật.",
+  "Khi khởi động từ ISO, tệp của bạn nằm trong bộ nhớ tạm và bị xóa khi tắt máy. Để giữ lại, hãy dùng USB hoặc một đĩa trống.",
+  "Chưa được ký; phải tắt Secure Boot. Bản x86_64 khởi động được bằng UEFI và BIOS cũ.",
+  "Giao diện có 21 ngôn ngữ. Tiếng Thổ Nhĩ Kỳ và tiếng Anh đầy đủ; ở ngôn ngữ khác một số chữ hiện bằng tiếng Anh.",
+  "Phần lớn ứng dụng trong cửa hàng dành cho x86_64 và ARM64; với bộ xử lý khác thì rất ít hoặc không có.",
+  "Steam, Heroic, Wine và Proton dành cho x86_64 và ARM64. Trong máy ảo, tăng tốc 3D không có hoặc bị hạn chế; trò chơi nặng sẽ không chạy đủ mượt."
+ ],
+ "dl": [
+  "Chọn ISO cho bộ xử lý của bạn. Thêm cả một đĩa trống 20 GB vào máy ảo: TALA-OS sẽ đề nghị dùng đĩa đó khi khởi động, tệp và ứng dụng của bạn được giữ trên đó.",
+  "Tệp",
+  "Chưa có tệp tải về nào được phát hành.",
+  "Cài đặt trong VirtualBox",
+  "Cần có: máy Mac Apple Silicon, VirtualBox 7.1 trở lên và 4 GB bộ nhớ cho máy ảo (8 GB để chơi game).",
+  "Tải tệp ISO arm64.",
+  "Trong Terminal, vào thư mục chứa ISO rồi chạy các lệnh này.",
+  "Tải ISO x86_64.",
+  "Tạo máy ảo mới trong VirtualBox: loại Arch Linux (64-bit); bộ nhớ 4 GB, 2 bộ xử lý; bật EFI; bộ điều khiển đồ họa VMSVGA.",
+  "Gắn ISO vào ổ đĩa quang rồi khởi động máy ảo.",
+  "Bạn cũng có thể ghi ISO vào USB, ví dụ bằng balenaEtcher; khi đó cài đặt và tệp được giữ trên USB. Chưa thử trên máy tính thật."
+ ],
+ "arch": [
+  "Kiến trúc được hỗ trợ",
+  "Đã thử trong VirtualBox và QEMU",
+  "Đã thử trong QEMU"
+ ],
+ "acc": [
+  "Tài khoản TALA",
+  "Đăng nhập trên web; từ đây mở Web và Tìm.",
+  "<b>Tùy chọn được lưu vào tài khoản của bạn.</b> Khi đăng nhập trong TALA-OS, các cài đặt như ngôn ngữ và giao diện được lưu mã hóa trên máy chủ. Ghi chú và tệp vẫn nằm trên máy của bạn.",
+  "Đang tải…",
+  "Chưa mở đăng nhập.",
+  "Đăng nhập",
+  "Email",
+  "Mật khẩu",
+  "Đăng nhập",
+  "Tạo tài khoản",
+  "Quên mật khẩu",
+  "Tạo tài khoản của bạn",
+  "Tên",
+  "Mật khẩu (ít nhất 8 ký tự)",
+  "Tạo tài khoản",
+  "Tôi đã có tài khoản",
+  "Đặt lại mật khẩu",
+  "Gửi liên kết",
+  "Quay lại",
+  "Đặt mật khẩu mới",
+  "Mật khẩu mới (ít nhất 8 ký tự)",
+  "Lưu",
+  "Chào mừng",
+  "Web",
+  "Tìm",
+  "Đám mây",
+  "Chỉ lưu các tùy chọn như ngôn ngữ và giao diện.",
+  "Không có điện thoại nào bật Tìm.",
+  "Bật Tìm trong TALA-OS Mobile bằng tài khoản này. Chỉ vị trí cuối, pin, kiểu máy và loại kết nối được lưu, có mã hóa; không lưu lịch sử và mọi thứ bị xóa khi bạn tắt. Khi trang này đang mở, thông tin được làm mới mỗi 10 giây.",
+  "Đăng xuất",
+  "Mở riêng trang tài khoản ›",
+  "Một lần đăng nhập cho Web và Tìm.",
+  "‹ Trang tải TALA-OS",
+  "Hoàn tất lời mời",
+  "Đặt mật khẩu (ít nhất 8 ký tự)",
+  "Mở tài khoản",
+  "Mở trên bản đồ",
+  "Phát âm thanh",
+  "Làm mới",
+  "Pin",
+  "Không có vị trí",
+  "Điện thoại hiện không kết nối. Máy sẽ đổ chuông khi có mạng.",
+  "Nhập mã",
+  "Chúng tôi đã gửi mã 6 chữ số đến email của bạn. Mã có hiệu lực trong 10 phút; nếu chưa nhận được, hãy xem thư mục thư rác.",
+  "Mã",
+  "Tiếp tục",
+  "Gửi mã mới",
+  "Điện thoại đang đổ chuông.",
+  "Tìm đang tắt",
+  "Máy tính",
+  "Trực tiếp",
+  "đang sạc",
+  "Vị trí gần đúng"
+ ],
+ "msg": [
+  "Không kết nối được máy chủ tài khoản. Hãy kiểm tra mạng.",
+  "Trước tiên hãy bấm liên kết xác nhận trong email.",
+  "Email hoặc mật khẩu không đúng.",
+  "Đã có tài khoản với email này.",
+  "Hiện chưa cho tạo tài khoản mới.",
+  "Thử quá nhiều lần. Hãy thử lại sau.",
+  "Không thực hiện được: ",
+  "Đã gửi email xác nhận. Bấm liên kết rồi đăng nhập.",
+  "Nếu tài khoản tồn tại, liên kết đặt lại đã được gửi.",
+  "Đã đổi mật khẩu.",
+  "Hãy mở liên kết mời trên trang tài khoản.",
+  "Email của bạn đã được xác nhận.",
+  "Liên kết đã hết hạn hoặc đã dùng.",
+  "Đã đăng xuất.",
+  "Chào mừng, {ad}",
+  "Sao chép",
+  "Đã sao chép",
+  "Không sao chép được",
+  "Bản mới nhất: ",
+  "Mã không đúng. Hãy thử lại.",
+  "Mã đã hết hạn hoặc bị nhập sai quá nhiều lần. Hãy đăng nhập lại.",
+  "Không thể gửi email chứa mã. Hãy thử lại sau.",
+  "Đã gửi mã mới."
+ ],
+ "foot": [
+  "TALA-OS là dự án độc lập, không liên kết với Apple, Google, Samsung, Arch Linux, Mozilla, Valve, Epic Games, Microsoft hay Oracle. Tên và nhãn hiệu thuộc về chủ sở hữu tương ứng.",
+  "TALA-OS là dự án độc lập, không liên kết với Apple Inc.",
+  "Mã nguồn trên GitHub ›"
+ ],
+ "mob": [
+  "TALA-OS Mobile",
+  "Màn hình chính, màn hình khóa, Trung tâm điều khiển và 16 ứng dụng cho điện thoại Android của bạn. Chạy trên nền Android; ứng dụng và tệp của bạn vẫn giữ nguyên.",
+  "Tải APK",
+  "Tải bản nhẹ ›",
+  "Phiên bản 2.1 · Android 8.0 trở lên, 64 bit · 110 MB",
+  "Bản nhẹ không hiện thông báo của điện thoại và tên bài hát đang phát; phần còn lại giống nhau. Hãy thử bản này nếu Google Play Protect chặn bản đầy đủ.",
+  [
+   "Màn hình chính",
+   "Tiện ích, thư mục, Dock và Thư viện ứng dụng. Nhấn giữ chỗ trống để chỉnh sửa."
+  ],
+  [
+   "Màn hình khóa",
+   "Đồng hồ, thông báo, đèn pin và camera. Android vẫn là nơi hỏi mã PIN hoặc vân tay."
+  ],
+  [
+   "Trung tâm điều khiển",
+   "Độ sáng, âm lượng, nhạc, đèn pin và hẹn giờ. Nút Wi-Fi và Bluetooth mở bảng điều khiển của Android."
+  ],
+  [
+   "Trung tâm thông báo",
+   "Thông báo của điện thoại và số đếm trên biểu tượng. Chỉ có ở bản đầy đủ và khi bạn cho phép."
+  ],
+  [
+   "Tìm kiếm",
+   "Tìm ứng dụng, cài đặt, ghi chú và tệp. Gõ phép tính để xem kết quả."
+  ],
+  [
+   "Thời tiết",
+   "Dự báo theo giờ và 10 ngày. Dữ liệu từ Open-Meteo."
+  ],
+  [
+   "Giao diện",
+   "Sáng, tối hoặc tự động. Chọn màu biểu tượng và hình nền."
+  ],
+  [
+   "16 ứng dụng",
+   "Ghi chú, Lịch, Đồng hồ, Ảnh, Tệp, Máy tính, La bàn, Vẽ, Cờ vua và nhiều ứng dụng khác."
+  ],
+  [
+   "Chế độ máy tính",
+   "Màn hình nền TALA-OS cũng mở được trên điện thoại: cửa sổ, Dock, Finder và Cài đặt Hệ thống. Dùng bằng cảm ứng hoặc chuột và bàn phím kết nối."
+  ],
+  [
+   "Cài đặt",
+   "Tải tệp APK về điện thoại rồi mở tệp.",
+   "Nếu Android hỏi, hãy cho phép trình duyệt cài ứng dụng.",
+   "Mở TALA-OS, chọn ngôn ngữ và đặt làm ứng dụng màn hình chính.",
+   "Đang dùng máy tính? Hãy quét mã này bằng camera điện thoại."
+  ],
+  [
+   "Không thay thế Android mà chạy trên nền Android. Các biểu tượng Điện thoại, Tin nhắn, Camera và Nhạc mở ứng dụng có sẵn trên điện thoại.",
+   "Không có trên Google Play. Play Protect có thể cảnh báo hoặc chặn cài đặt; đừng tắt Play Protect. Nếu bản nhẹ cũng bị chặn, đừng cài và hãy viết cho chúng tôi.",
+   "Quyền thông báo, vị trí, ảnh, micrô và độ sáng là tùy chọn. Nếu không cấp, chỉ tính năng đó không hoạt động.",
+   "Thông báo và ảnh của bạn không rời khỏi điện thoại. Thời tiết gửi vị trí gần đúng hoặc thành phố bạn chọn đến open-meteo.com. Nội dung bạn viết trong trò chuyện Hỗ trợ được chuyển qua máy chủ của chúng tôi đến Google Gemini. Nếu bật Tìm, vị trí cuối của bạn được lưu mã hóa trong tài khoản.",
+   "Chỉ thử trên trình giả lập Android 16; một phiên bản cũ hơn cũng đã thử trên một điện thoại Samsung. Trên điện thoại khác có thể hoạt động khác.",
+   "Có tiếng Thổ Nhĩ Kỳ và tiếng Anh. Có thể chọn 19 ngôn ngữ khác, nhưng hiện phần lớn chữ vẫn là tiếng Anh.",
+   "Để ngừng dùng, hãy chọn lại màn hình chính cũ trong cài đặt Android, rồi xóa TALA-OS như mọi ứng dụng khác."
+  ],
+  "Tệp và mã SHA-256 ›",
+  "TALA-OS Mobile cho điện thoại Android ›",
+  [
+   "Trợ lý giọng nói",
+   "Nói điều bạn muốn bằng lời của mình, bằng tiếng Thổ Nhĩ Kỳ: hẹn giờ, báo thức, ghi chú, thời tiết hay một câu hỏi. AI chạy trên điện thoại, giọng nói không được gửi đi. Lần đầu tải 2,7 GB; cần ít nhất 6 GB bộ nhớ."
+  ],
+  [
+   "Tài khoản TALA",
+   "Đăng nhập trong Cài đặt để lưu ngôn ngữ và giao diện vào tài khoản."
+  ],
+  "Trợ lý nói tiếng Thổ Nhĩ Kỳ và dùng mô hình Qwen3-4B. Câu trả lời có thể sai; hãy kiểm tra thông tin quan trọng.",
+  [
+   "Kính trong",
+   "Kính cho thấy rõ phía sau và bẻ cong ánh sáng ở viền: trên biểu tượng, Dock, Trung tâm điều khiển và đồng hồ màn hình khóa. Bạn tự chỉnh độ mờ, khúc xạ và độ sáng. Bật trong Cài đặt."
+  ],
+  [
+   "Tìm",
+   "Xem vị trí cuối của điện thoại bị mất từ tài khoản, cho nó đổ chuông hoặc hiện tin nhắn. Vị trí không được gửi nếu bạn chưa bật."
+  ]
+ ]
+}
