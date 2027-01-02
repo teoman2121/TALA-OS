@@ -1,0 +1,122 @@
+name: Sesli Asistan
+
+on:
+  workflow_dispatch:
+    inputs:
+      yukle:
+        description: "Denemeler gecerse dosyalari taslak surume yukle"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  SURUM: asistan-v1.0
+  LLAMA: v1.3.0
+  WHISPER: v1.9.6
+  MODEL: https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b
+  MODEL_OZET: 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+
+jobs:
+  derle:
+    strategy:
+      matrix:
+        include:
+          - { mimari: x86_64, makine: ubuntu-22.04, ek: "" }
+          - { mimari: arm64, makine: ubuntu-22.04-arm, ek: "-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod" }
+    runs-on: ${{ matrix.makine }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Motorlari derle
+        run: |
+          git clone -q --depth 1 -b $LLAMA https://github.com/ggml-org/llama.cpp l
+          git clone -q --depth 1 -b $WHISPER https://github.com/ggml-org/whisper.cpp w
+          O="-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++\ -static-libgcc ${{ matrix.ek }}"
+          eval cmake -S l -B lb $O -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF > /dev/null
+          eval cmake -S w -B wb $O -DWHISPER_BUILD_TESTS=OFF > /dev/null
+          cmake --build lb -j4 --target llama-server > /dev/null
+          cmake --build wb -j4 --target whisper-cli > /dev/null
+          mkdir -p p/bin && cp lb/bin/llama-server wb/bin/whisper-cli p/bin/ && strip p/bin/*
+          for b in p/bin/*; do echo "== $b"; ldd "$b"; done
+          cp asistan/sunucu.py asistan/sayfa.html asistan/LISANSLAR.md asistan/sesli-asistan asistan/sesli-asistan.desktop asistan/sesli-asistan.svg p/
+          cp l/LICENSE p/bin/LICENSE.llama.cpp && cp w/LICENSE p/bin/LICENSE.whisper.cpp
+          tar -C p -czf tala-asistan-${{ matrix.mimari }}.tar.gz . && ls -l *.tar.gz
+      - uses: actions/upload-artifact@v7
+        with: { name: "asistan-${{ matrix.mimari }}", path: "tala-asistan-*.tar.gz", retention-days: 3 }
+
+  dene:
+    needs: derle
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ad: arch, makine: ubuntu-24.04, kap: "archlinux:latest" }
+          - { ad: arm64, makine: ubuntu-24.04-arm, kap: "" }
+          - { ad: arayuz, makine: ubuntu-24.04, kap: "" }
+    name: dene (${{ matrix.ad }})
+    runs-on: ${{ matrix.makine }}
+    container: ${{ matrix.kap }}
+    steps:
+      - name: Araclar
+        if: matrix.kap != ''
+        run: pacman -Syu --noconfirm --needed git tar procps-ng > /dev/null && ! command -v python3
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: "asistan-*", path: kaynak, merge-multiple: true }
+      - name: Surumdeki dosyalari hazirla ve kur
+        run: |
+          sh asistan/dene/hazirla.sh kaynak
+          if command -v python3 > /dev/null; then (cd kaynak && nohup python3 -m http.server 9000 > /dev/null 2>&1 &) ; else (pacman -S --noconfirm --needed busybox > /dev/null; cd kaynak && nohup busybox httpd -f -p 127.0.0.1:9000 > /dev/null 2>&1 &) ; fi
+          sleep 5
+          S=; [ "$(id -u)" = 0 ] || S=sudo
+          $S env KAYNAK=http://127.0.0.1:9000 sh asistan/kur.sh
+          ls -la /opt/tala-asistan /opt/tala-asistan/model; du -sh /opt/tala-asistan
+      - name: Uctan uca dene
+        if: matrix.ad != 'arayuz'
+        run: /opt/tala-asistan/ortam/bin/python asistan/dene/dene.py
+      - name: Gercek insan sesi
+        if: matrix.ad == 'arayuz'
+        run: |
+          F=https://huggingface.co/datasets/google/fleurs/resolve/main/data/tr_tr
+          curl -fsSL -o dev.tsv $F/dev.tsv && curl -fsSL $F/audio/dev.tar.gz | tar -xz
+          curl -fsSL -o turbo.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+          python3 asistan/dene/insan.py dev dev.tsv /opt/tala-asistan/bin/whisper-cli /opt/tala-asistan/model/ggml-small-q5_1.bin turbo.bin
+      - name: Arayuz
+        if: matrix.ad == 'arayuz'
+        run: |
+          mkdir -p ekran
+          echo "Türkiye'nin başkenti neresidir?" | /opt/tala-asistan/ortam/bin/python -m piper_tts -m /opt/tala-asistan/model/tr_TR-dfki-medium.onnx -f ham.wav
+          sudo apt-get install -y -q ffmpeg > /dev/null
+          ffmpeg -loglevel error -y -i ham.wav -af "adelay=600,apad=pad_dur=20" -ar 48000 -ac 1 ekran/soru.wav
+          python3 -m venv u && u/bin/pip install -q playwright && u/bin/playwright install --with-deps chromium firefox > /dev/null
+          u/bin/python asistan/dene/arayuz.py "$PWD/ekran/soru.wav" "$PWD/ekran"
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.ad == 'arayuz'
+        with: { name: ekran, path: ekran, retention-days: 3 }
+      - name: Kaldir
+        run: |
+          S=; [ "$(id -u)" = 0 ] || S=sudo
+          $S sh asistan/kur.sh kaldir
+          ! ls /opt/tala-asistan /usr/bin/sesli-asistan /usr/share/applications/sesli-asistan.desktop 2> /dev/null
+
+  yukle:
+    needs: dene
+    if: inputs.yukle
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: "asistan-*", path: kaynak, merge-multiple: true }
+      - name: Taslak surume yukle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sh asistan/dene/hazirla.sh kaynak
+          cp asistan/kur.sh asistan/LISANSLAR.md kaynak/
+          curl -fsSL -o kaynak/LICENSE-Qwen3.txt "$MODEL/LICENSE"
+          gh release view $SURUM > /dev/null 2>&1 || gh release create $SURUM --draft --latest=false --target "$GITHUB_SHA" --title "TALA-OS Sesli Asistan 1.0" --notes "taslak"
+          gh release upload $SURUM kaynak/* --clobber
+          gh release view $SURUM --json assets --jq '.assets[]|[.name,.size,.digest]|@tsv'

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Sesli Asistan</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#d2d2d7;--accent:#0071e3;--on:#fff;--err:#c5221f}
+@media (prefers-color-scheme:dark){:root{--bg:#161617;--card:#242426;--text:#f5f5f7;--muted:#a1a1a6;--line:#3a3a3c;--accent:#0a84ff;--err:#ff6961}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+main{flex:1;overflow-y:auto;padding:24px 20px}
+.liste{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.bos{text-align:center;color:var(--muted);margin:12vh auto 0;max-width:420px}
+.bos h1{color:var(--text);font-size:26px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
+.bos p{margin:0}
+.m{max-width:82%;padding:10px 14px;border-radius:18px;overflow-wrap:anywhere}
+.ben{align-self:flex-end;background:var(--accent);color:var(--on)}
+.o{align-self:flex-start;background:var(--card)}
+.hata{align-self:center;color:var(--err);background:none;text-align:center}
+footer{border-top:1px solid var(--line);padding:16px 20px 14px;text-align:center}
+.durum{min-height:1.45em;color:var(--muted);font-size:14px;margin:0 0 12px}
+#mik{width:72px;height:72px;border-radius:50%;border:0;background:var(--accent);color:var(--on);cursor:pointer;display:inline-grid;place-items:center;box-shadow:0 0 0 calc(var(--s,0)*26px) color-mix(in srgb,var(--accent) 22%,transparent);transition:box-shadow .08s linear}
+#mik:disabled{opacity:.45;cursor:default}
+#mik svg{width:32px;height:32px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+form{display:flex;gap:8px;max-width:680px;margin:16px auto 0}
+input{flex:1;min-width:0;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.ikinci{font:inherit;font-size:14px;color:var(--accent);background:none;border:0;padding:8px 6px;cursor:pointer}
+.not{color:var(--muted);font-size:12px;margin:12px auto 0;max-width:680px}
+@media (prefers-reduced-motion:reduce){#mik{transition:none}}
+</style>
+</head>
+<body>
+<main id="kay">
+  <div class="bos" id="bos"><h1>Sesli Asistan</h1><p>Mikrofona basıp konuşun. Susunca yanıt verir.</p></div>
+  <div class="liste" id="liste" aria-live="polite"></div>
+</main>
+<footer>
+  <p class="durum" id="durum" role="status">Model yükleniyor…</p>
+  <button id="mik" disabled aria-label="Konuş">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g id="s-mik"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></g>
+      <rect id="s-dur" x="7" y="7" width="10" height="10" rx="2" fill="currentColor" visibility="hidden"/>
+    </svg>
+  </button>
+  <form id="form"><input id="yazi" autocomplete="off" maxlength="900" placeholder="Ya da yazın" aria-label="Sorunuzu yazın" disabled><button class="ikinci" id="sil" type="button">Yeni sohbet</button></form>
+  <p class="not">Konuşmalarınız bu bilgisayardan çıkmaz. Yanıtlar yanlış olabilir, önemli bilgileri doğrulayın. Qwen3-4B ile çalışır.</p>
+</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let hazir = false, mod = "bos", kayit = null, sira = [], calan = null, bitti = true;
+const METIN = { bos: "Hazır", dinle: "Dinliyorum…", dusun: "Düşünüyorum…", konus: "Konuşuyorum…" };
+
+function durum(m, metin) {
+  mod = m;
+  $("durum").textContent = metin || (hazir ? METIN[m] : "Model yükleniyor…");
+  $("mik").disabled = !hazir || m === "dusun";
+  $("yazi").disabled = !hazir || m === "dusun" || m === "dinle";
+  const dur = m === "dinle" || m === "konus";
+  $("s-mik").setAttribute("visibility", dur ? "hidden" : "visible");
+  $("s-dur").setAttribute("visibility", dur ? "visible" : "hidden");
+  $("mik").setAttribute("aria-label", m === "dinle" ? "Bitir" : m === "konus" ? "Sustur" : "Konuş");
+  if (m !== "dinle") $("mik").style.setProperty("--s", 0);
+}
+function balon(sinif, metin) {
+  $("bos").hidden = true;
+  const e = document.createElement("div");
+  e.className = "m " + sinif;
+  e.textContent = metin;
+  $("liste").append(e);
+  $("kay").scrollTop = $("kay").scrollHeight;
+  return e;
+}
+async function bak() {
+  try {
+    const y = await (await fetch("/durum")).json();
+    if (y.hazir !== hazir) { hazir = y.hazir; durum(mod === "bos" ? "bos" : mod); }
+  } catch (e) { hazir = false; durum("bos", "Asistan kapandı. Uygulamalar'dan yeniden açın."); }
+  setTimeout(bak, hazir ? 15000 : 1000);
+}
+
+/* ---- seslendirme: cumleler sirayla calinir ---- */
+function sonraki() {
+  if (calan) return;
+  const b = sira.shift();
+  if (!b) { if (bitti && mod === "konus") durum("bos"); return; }
+  durum("konus");
+  calan = new Audio("data:audio/wav;base64," + b);
+  const g = () => { calan = null; sonraki(); };
+  calan.onended = g;
+  calan.onerror = g;
+  calan.play().catch(g);
+}
+function sustur() { sira = []; if (calan) { calan.pause(); calan = null; } }
+
+async function sor(yol, govde) {
+  sustur();
+  bitti = false;
+  durum("dusun");
+  let yanit = null;
+  try {
+    const y = await fetch(yol, { method: "POST", body: govde });
+    if (!y.ok) throw new Error(y.status);
+    const o = y.body.getReader(), c = new TextDecoder();
+    let t = "";
+    for (;;) {
+      const { done, value } = await o.read();
+      if (done) break;
+      t += c.decode(value, { stream: true });
+      for (let i; (i = t.indexOf("\n")) >= 0; t = t.slice(i + 1)) {
+        const m = JSON.parse(t.slice(0, i));
+        if (m.soru) balon("ben", m.soru);
+        if (m.soru === "") balon("hata", "Sizi duyamadım. Mikrofona biraz daha yakın konuşun.");
+        if (m.cumle) { if (yanit) yanit.textContent += " " + m.cumle; else yanit = balon("o", m.cumle); $("kay").scrollTop = $("kay").scrollHeight; }
+        if (m.ses) { sira.push(m.ses); sonraki(); }
+        if (m.hata) balon("hata", m.hata);
+      }
+    }
+  } catch (e) { balon("hata", "Yanıt alınamadı. Yeniden deneyin."); }
+  bitti = true;
+  if (!calan && !sira.length) durum("bos");
+}
+
+/* ---- kayit: 16 kHz tek kanal WAV ---- */
+function wav(f) {
+  const b = new DataView(new ArrayBuffer(44 + f.length * 2)), y = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  y(0, "RIFF"); b.setUint32(4, 36 + f.length * 2, true); y(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, 16000, true); b.setUint32(28, 32000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); y(36, "data"); b.setUint32(40, f.length * 2, true);
+  f.forEach((v, i) => b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
+  return b.buffer;
+}
+async function dinle() {
+  let akis;
+  try { akis = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch (e) { balon("hata", e.name === "NotAllowedError" ? "Mikrofon izni verilmedi. Tarayıcı sorunca izin verin." : "Mikrofon bulunamadı. Sorunuzu yazabilirsiniz."); return; }
+  const ses = new AudioContext(), cz = ses.createAnalyser(), r = new MediaRecorder(akis), parca = [], d = new Float32Array(1024);
+  cz.fftSize = 1024;
+  ses.createMediaStreamSource(akis).connect(cz);
+  const bas = performance.now();
+  let konustu = 0, son = bas, acik = true, taban = 0.01;
+  kayit = { bitir() { if (acik) { acik = false; r.stop(); } } };
+  r.ondataavailable = e => parca.push(e.data);
+  r.onstop = async () => {
+    akis.getTracks().forEach(t => t.stop());
+    kayit = null;
+    try {
+      const h = await ses.decodeAudioData(await new Blob(parca, { type: r.mimeType }).arrayBuffer());
+      const o = new OfflineAudioContext(1, Math.max(1, Math.ceil(h.duration * 16000)), 16000), k = o.createBufferSource();
+      k.buffer = h; k.connect(o.destination); k.start();
+      const f = (await o.startRendering()).getChannelData(0);
+      ses.close();
+      if (h.duration < 0.4) { durum("bos"); return; }
+      await sor("/ses", wav(f));
+    } catch (e) { durum("bos"); balon("hata", "Ses işlenemedi. Yeniden deneyin."); }
+  };
+  r.start();
+  durum("dinle");
+  (function olc() {
+    if (!acik) return;
+    cz.getFloatTimeDomainData(d);
+    const g = Math.sqrt(d.reduce((a, v) => a + v * v, 0) / d.length), t = performance.now();
+    if (t - bas < 250) taban = Math.max(0.004, Math.min(0.03, g));
+    if (g > Math.max(0.012, taban * 2)) { konustu++; son = t; }
+    $("mik").style.setProperty("--s", Math.min(1, g * 7).toFixed(2));
+    /* konusup sustuysa ya da hic konusmadiysa biter; en cok 30 sn */
+    if ((konustu > 8 && t - son > 1400) || t - bas > 30000 || (konustu <= 8 && t - bas > 9000)) { kayit.bitir(); return; }
+    setTimeout(olc, 30);
+  })();
+}
+$("mik").onclick = () => { if (mod === "dinle") kayit && kayit.bitir(); else if (mod === "konus") { sustur(); if (bitti) durum("bos"); } else dinle(); };
+$("form").onsubmit = e => { e.preventDefault(); const s = $("yazi").value.trim(); if (!s || !hazir || mod === "dusun" || mod === "dinle") return; $("yazi").value = ""; sor("/yazi", s); };
+$("sil").onclick = async () => { if (mod === "dusun" || mod === "dinle") return; sustur(); await fetch("/temizle", { method: "POST" }).catch(() => {}); $("liste").replaceChildren(); $("bos").hidden = false; durum("bos"); };
+bak();
+</script>
+</body>
+</html>
