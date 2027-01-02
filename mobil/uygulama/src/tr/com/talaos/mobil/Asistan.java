@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
+import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.*;
 import android.view.*;
@@ -205,7 +206,7 @@ public final class Asistan extends Activity {
         if (yanit.length() == 0) goster("", "Asistan telefonunuzda çalışır; sesiniz ve sorularınız dışarı gönderilmez. Bunun için modelleri bir kez indirmeniz gerekiyor.");
         if (!k) satir("Konuşma tanıma", "190 MB · sayaç, alarm, not ve uygulama açma", false);
         if (!b) { if (bellekVar()) satir("Yapay zekâ", "2,5 GB · ne istediğinizi anlar, sorularınızı yanıtlar", true); else kur.addView(Ui.yazi(this, "Yapay zekâ için en az 6 GB bellekli bir telefon gerekiyor. Öteki özellikler çalışır.", 15, Ui.R, 0xB3FFFFFF), Ui.lp(-1, -2, 0, 14, 0, 0)); }
-        kur.addView(Ui.yazi(this, "Wi-Fi’da iner. Modeller: Whisper (MIT), Qwen3-4B (Apache 2.0)", 13, Ui.R, 0x99FFFFFF), Ui.lp(-1, -2, 0, 12, 0, 0));
+        kur.addView(Ui.yazi(this, "Wi-Fi önerilir. Modeller: Whisper (MIT), Qwen3-4B (Apache 2.0)", 13, Ui.R, 0x99FFFFFF), Ui.lp(-1, -2, 0, 12, 0, 0));
         icerik.addView(kur, Ui.lp(-1, -2, 0, 16, 0, 0));
     }
     private void satir(String ad, String alt, boolean beyin) {
@@ -219,31 +220,42 @@ public final class Asistan extends Activity {
         TextView i = Ui.ortala(Ui.yazi(this, "İndir", 15, Ui.S, 0xFF2A1420));
         i.setBackground(Ui.kutu(0xFFF3A765, 17));
         i.setMinWidth(Ui.dp(74));
+        Ui.ic(i, 14, 0, 14, 0);
         s.addView(i, Ui.lp(-2, 34, 12, 0, 0, 0));
         long[] no = nolar(beyin);
         if (no[0] != 0) izle(beyin, d, i);
-        i.setOnClickListener(v -> { if (nolar(beyin)[0] != 0) { iptal(beyin); kurulum(); } else indir(beyin, d, i); });
+        i.setOnClickListener(v -> {
+            boolean yine = i.getText().toString().equals(YINE); /* mobil veriden indirmeyi kullanıcı açıkça istedi */
+            if (nolar(beyin)[0] != 0) { iptal(beyin); if (!yine) { kurulum(); return; } }
+            if (!yine && kotali()) { kotaSor(beyin, d, i); return; }
+            indir(beyin, d, i, yine);
+        });
         kur.addView(s, Ui.lp(-1, -2, 0, 10, 0, 0));
     }
+    private static final String YINE = "Yine de indir";
+    /** etkin bağlantı mobil veri, başka telefonun paylaşımı ya da kotalı işaretlenmiş bir Wi-Fi mi */
+    private boolean kotali() { ConnectivityManager c = getSystemService(ConnectivityManager.class); return c.getActiveNetwork() != null && c.isActiveNetworkMetered(); }
+    private void kotaSor(boolean b, TextView d, TextView i) { d.setText("Wi-Fi yok ya da kotalı (mobil veri, hotspot). " + Dosya.boy(b ? Motor.BEYIN_BOY : Motor.KULAK_BOY) + " kotanızdan düşer."); i.setText(YINE); }
     private static String anahtar(boolean b) { return b ? "asistan_beyin" : "asistan_kulak"; }
     private long[] nolar(boolean b) { String[] s = Ayar.yerel.getString(anahtar(b), "0,0").split(","); return new long[]{Long.parseLong(s[0]), Long.parseLong(s[1])}; }
     private void iptal(boolean b) { DownloadManager m = getSystemService(DownloadManager.class); for (long n : nolar(b)) if (n != 0) m.remove(n); Ayar.yerel.edit().remove(anahtar(b)).apply(); }
-    private long iste(String adres, String ad, String baslik) {
+    private long iste(String adres, String ad, String baslik, boolean kota) {
         new File(Motor.klasor(this), ad).delete();
-        return getSystemService(DownloadManager.class).enqueue(new DownloadManager.Request(Uri.parse(adres)).setTitle(baslik).setAllowedOverMetered(false).setAllowedOverRoaming(false).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE).setDestinationInExternalFilesDir(this, "asistan", ad));
+        return getSystemService(DownloadManager.class).enqueue(new DownloadManager.Request(Uri.parse(adres)).setTitle(baslik).setAllowedOverMetered(kota).setAllowedOverRoaming(false).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE).setDestinationInExternalFilesDir(this, "asistan", ad));
     }
-    private void indir(boolean b, TextView d, TextView i) {
+    private void indir(boolean b, TextView d, TextView i, boolean kota) {
         long gerek = b ? Motor.BEYIN_BOY + 1_000_000_000L : Motor.KULAK_BOY + 200_000_000L;
         if (Motor.klasor(this).getUsableSpace() < gerek) { d.setText("Yeterli yer yok: " + Dosya.boy(gerek) + " boş alan gerekiyor."); return; }
         try {
-            long x = b ? iste(GH + Motor.BEYIN + ".parca1", Motor.BEYIN + ".parca1", "TALA-OS yapay zekâ (1/2)") : iste(HF + Motor.KULAK, Motor.KULAK + ".indi", "TALA-OS konuşma tanıma"), y = b ? iste(GH + Motor.BEYIN + ".parca2", Motor.BEYIN + ".parca2", "TALA-OS yapay zekâ (2/2)") : 0;
-            Ayar.yerel.edit().putString(anahtar(b), x + "," + y).apply();
+            long x = b ? iste(GH + Motor.BEYIN + ".parca1", Motor.BEYIN + ".parca1", "TALA-OS yapay zekâ (1/2)", kota) : iste(HF + Motor.KULAK, Motor.KULAK + ".indi", "TALA-OS konuşma tanıma", kota), y = b ? iste(GH + Motor.BEYIN + ".parca2", Motor.BEYIN + ".parca2", "TALA-OS yapay zekâ (2/2)", kota) : 0;
+            Ayar.yerel.edit().putString(anahtar(b), x + "," + y).putBoolean(anahtar(b) + "_kota", kota).apply();
         } catch (RuntimeException e) { d.setText("İndirme başlatılamadı."); return; }
         izle(b, d, i);
     }
     private void izle(boolean b, TextView d, TextView i) {
         i.setText("Durdur");
         long top = b ? Motor.BEYIN_BOY : Motor.KULAK_BOY;
+        long[] son = {-1, SystemClock.uptimeMillis()}; /* son ilerleme: bayt, an */
         el.post(new Runnable() { @Override public void run() {
             long[] n = nolar(b);
             if (n[0] == 0 || kuruluyor) return;
@@ -260,7 +272,13 @@ public final class Asistan extends Activity {
             }
             if (hata > 0) { iptal(b); d.setText("İndirilemedi. Yeniden deneyin."); i.setText("İndir"); return; }
             if (biten == kac) { kuruluyor = true; Ayar.yerel.edit().remove(anahtar(b)).apply(); d.setText("Denetleniyor…"); i.setVisibility(View.GONE); yolla(Motor.BIRLESTIR, null, b ? 1 : 0); return; }
-            d.setText(bekliyor && inen == 0 ? "Wi-Fi bekleniyor" : "%" + inen * 100 / top + " · " + Dosya.boy(inen) + " / " + Dosya.boy(top));
+            if (inen != son[0]) { son[0] = inen; son[1] = SystemClock.uptimeMillis(); }
+            String oran = "%" + inen * 100 / top + " · " + Dosya.boy(inen) + " / " + Dosya.boy(top);
+            i.setText("Durdur");
+            if (!bekliyor && SystemClock.uptimeMillis() - son[1] < 3000) d.setText(oran);
+            else if (getSystemService(ConnectivityManager.class).getActiveNetwork() == null) d.setText("İnternet bağlantısı bekleniyor · " + oran);
+            else if (kotali() && !Ayar.yerel.getBoolean(anahtar(b) + "_kota", false)) { if (inen == 0) kotaSor(b, d, i); else d.setText("Wi-Fi bekleniyor · " + oran); }
+            else d.setText("Bağlanılıyor… · " + oran);
             el.postDelayed(this, 700);
         } });
     }
