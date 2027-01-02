@@ -39,6 +39,12 @@ public final class Alici extends BroadcastReceiver {
         c.getSystemService(NotificationManager.class).notify(no, n);
     }
     static void bulCal(Context c, String ileti) { cal(c, BUL, Dil.c("Bu telefon aranıyor"), ileti.isEmpty() ? Dil.c("Sahibi TALA Hesabından ses çaldırdı") : ileti, false); }
+    /** dokununca yol'daki sayfayı açan tek bildirim; ozel: kilit ekranında içeriği gizlenir */
+    static void bilgi(Context c, int no, String baslik, String metin, String yol, boolean ozel) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(yol), c, Ev.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        c.getSystemService(NotificationManager.class).notify(no, new Notification.Builder(c, "hesap").setSmallIcon(R.drawable.ic_bildirim).setColor(0xFF007AFF).setContentTitle(baslik).setContentText(metin).setStyle(new Notification.BigTextStyle().bigText(metin))
+            .setContentIntent(PendingIntent.getActivity(c, no, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true).setVisibility(ozel ? Notification.VISIBILITY_PRIVATE : Notification.VISIBILITY_PUBLIC).setTimeoutAfter(ozel ? 600000 : 0).build());
+    }
     static void durdur(Context c, int no) { if (no == BUL && Ayar.yerel.contains("bul_ses")) { try { c.getSystemService(android.media.AudioManager.class).setStreamVolume(android.media.AudioManager.STREAM_ALARM, Ayar.yerel.getInt("bul_ses", 5), 0); } catch (SecurityException ignored) { } Ayar.yerel.edit().remove("bul_ses").apply(); } c.getSystemService(NotificationManager.class).cancel(no); if (Calar.acik != null) Calar.acik.finish(); }
     static void ertele(Context c, String baslik, String metin) { alarmSaati(c, System.currentTimeMillis() + 9 * 60000, yayin(c, "ertelenen", 4, new Intent().putExtra("baslik", baslik).putExtra("metin", metin))); }
     @Override public void onReceive(Context c, Intent i) {
@@ -73,7 +79,9 @@ public final class Alici extends BroadcastReceiver {
                 Ayar.yerel.edit().remove("sayac_bitis").apply();
                 cal(c, SAYAC, Dil.c("Sayaç"), Dil.c("Süre doldu"), false);
                 break;
-            case Intent.ACTION_BOOT_COMPLETED: { long s = Ayar.yerel.getLong("sayac_bitis", 0); if (s > 0) alarmSaati(c, Math.max(s, simdi + 1000), sayac(c)); break; }
+            case "kurulum": Guncelle.yanit(c, i); return;
+            case Intent.ACTION_MY_PACKAGE_REPLACED: Guncelle.kuruldu(c); Bul.nobet(c); break; /* uygulama güncellendi */
+            case Intent.ACTION_BOOT_COMPLETED: { Bul.nobet(c); long s = Ayar.yerel.getLong("sayac_bitis", 0); if (s > 0) alarmSaati(c, Math.max(s, simdi + 1000), sayac(c)); break; }
             default: break;
         }
         if (!e.equals("alarm")) Saat.alarmKur(c);

@@ -32,17 +32,17 @@ public final class Asistan extends Activity {
     private int mod;
     private boolean kapaniyor;
 
-    /* ---- motorla bağlantı: kapandıktan sonra bir dakika açık kalır, sonra model bellekten çıkar ---- */
+    /* ---- motorla bağlantı: asistan ekrandan çekilince hemen kopar, motorun süreci biter ve bellek boşalır ---- */
     private static Messenger motor;
     private static Asistan on;
-    private static boolean bagli;
-    private static final Handler ana = new Handler(Looper.getMainLooper());
+    private static boolean bagli, kuruluyor; /* kuruluyor: indirilen dosyalar denetleniyor, bu iş bitmeden motor kapanmaz */
+    private static Context uyg;
+    private static void birak() { if (on == null && bagli && !kuruluyor) { bagli = false; motor = null; uyg.unbindService(BAG); } }
     private static final ServiceConnection BAG = new ServiceConnection() {
         @Override public void onServiceConnected(ComponentName c, IBinder b) { motor = new Messenger(b); if (on != null) { on.yolla(Motor.MERHABA, null, 0); on.basla(); } }
         @Override public void onServiceDisconnected(ComponentName c) { motor = null; if (on != null && on.mod != BOS) { on.mod(BOS); on.goster(null, "Asistan kapandı. Telefonda yeterli boş bellek olmayabilir."); } }
     };
-    private static final Messenger GELEN = new Messenger(new Handler(Looper.getMainLooper(), m -> { if (on != null) on.geldi(m.what, m.arg1, m.peekData() == null ? null : m.getData().getString("s")); return true; }));
-    private static final Runnable COZ = () -> { };
+    private static final Messenger GELEN = new Messenger(new Handler(Looper.getMainLooper(), m -> { if (m.what == Motor.KURULDU) kuruluyor = false; if (on != null) on.geldi(m.what, m.arg1, m.peekData() == null ? null : m.getData().getString("s")); else birak(); return true; }));
     static boolean uygun(Context c) {
         if (Build.VERSION.SDK_INT < 28 || !Build.SUPPORTED_ABIS[0].equals("arm64-v8a")) return false;
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader("/proc/cpuinfo"))) { for (String s; (s = r.readLine()) != null;) if (s.contains("asimddp")) return true; } catch (java.io.IOException ignored) { }
@@ -112,8 +112,8 @@ public final class Asistan extends Activity {
         if (Build.VERSION.SDK_INT >= 30 && w.getInsetsController() != null) { w.getInsetsController().setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); w.getInsetsController().hide(WindowInsets.Type.statusBars()); }
         if (!Ui.hareketAz()) { kok.setAlpha(0); kok.animate().alpha(1).setDuration(180); l.setTranslationY(Ui.dp(70)); l.animate().translationY(0).setDuration(320).setInterpolator(new android.view.animation.DecelerateInterpolator(2)); dalga.setTranslationY(Ui.dp(210)); dalga.animate().translationY(0).setDuration(420).setInterpolator(new android.view.animation.DecelerateInterpolator(2)); }
         on = this;
+        uyg = getApplicationContext();
         if (!uygun(this)) { mod(BOS); goster(null, "Konuşma bu telefonun işlemcisinde çalışmıyor. İsteğinizi aşağıya yazabilirsiniz: sayaç, alarm, not, anımsatıcı ya da uygulama açma."); return; }
-        ana.removeCallbacksAndMessages(COZ);
         if (!bagli) bagli = getApplicationContext().bindService(new Intent(this, Motor.class), BAG, BIND_AUTO_CREATE | BIND_IMPORTANT);
         else if (motor != null) { yolla(Motor.MERHABA, null, 0); basla(); }
     }
@@ -125,7 +125,10 @@ public final class Asistan extends Activity {
     }
     @Override public void onRequestPermissionsResult(int k, String[] p, int[] r) { if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) dinle(); else goster(null, "Mikrofon izni verilmedi. İsteğinizi yazabilirsiniz."); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (mod == BOS) basla(); }
-    @Override protected void onStop() { super.onStop(); if (!isChangingConfigurations() && mod != BOS) { yolla(Motor.SUS, null, 0); mod(BOS); } }
+    private final Runnable cekil = this::finish;
+    @Override protected void onStart() { super.onStart(); el.removeCallbacks(cekil); }
+    /** başka uygulamaya geçildi ya da ekran kapandı: asistan kapanır, yapay zekâ bellekte kalmaz */
+    @Override protected void onStop() { super.onStop(); if (isChangingConfigurations()) return; if (mod != BOS) { yolla(Motor.SUS, null, 0); mod(BOS); } el.postDelayed(cekil, 400); }
     @Override public void onBackPressed() { kapat(); }
     @Override protected void onDestroy() {
         super.onDestroy();
@@ -133,8 +136,7 @@ public final class Asistan extends Activity {
         if (on != this) return;
         on = null;
         yolla(Motor.SUS, null, 0);
-        Context c = getApplicationContext();
-        ana.postAtTime(() -> { if (on == null && bagli) { c.unbindService(BAG); bagli = false; motor = null; } }, COZ, SystemClock.uptimeMillis() + 60000);
+        birak();
     }
     void kapat() {
         if (kapaniyor) return;
@@ -181,7 +183,7 @@ public final class Asistan extends Activity {
             case Motor.BITTI: mod(BOS); break;
             case Motor.HAZIRLIK: hazirlik = a == 1; if (mod == DUSUN) mod(DUSUN); break;
             case Motor.HATA: mod(BOS); goster(null, s); break;
-            case Motor.KURULDU: el.removeCallbacksAndMessages(null); kuruluyor = false; if (a == 0) { goster(null, "İndirilen dosya bozuk çıktı. Yeniden deneyin."); } else { yolla(Motor.MERHABA, null, 0); goster("", s.equals("beyin") ? "Yapay zekâ hazır. Ne istediğinizi doğal biçimde söyleyebilirsiniz." : "Artık sizi duyabiliyorum."); } kurulum(); break;
+            case Motor.KURULDU: el.removeCallbacksAndMessages(null); if (a == 0) { goster(null, "İndirilen dosya bozuk çıktı. Yeniden deneyin."); } else { yolla(Motor.MERHABA, null, 0); goster("", s.equals("beyin") ? "Yapay zekâ hazır. Ne istediğinizi doğal biçimde söyleyebilirsiniz." : "Artık sizi duyabiliyorum."); } kurulum(); break;
             default: break;
         }
     }
@@ -198,7 +200,6 @@ public final class Asistan extends Activity {
 
     /* ---- ilk kurulum: konuşma tanıma ve yapay zekâ ayrı ayrı indirilir ---- */
     private LinearLayout kur;
-    private boolean kuruluyor;
     private void kurulum() {
         if (kur != null) icerik.removeView(kur);
         kur = Ui.dikey(this);
@@ -226,6 +227,7 @@ public final class Asistan extends Activity {
         s.addView(i, Ui.lp(-2, 34, 12, 0, 0, 0));
         long[] no = nolar(beyin);
         if (no[0] != 0) izle(beyin, d, i);
+        else if (kuruluyor) { d.setText("Denetleniyor…"); i.setVisibility(View.GONE); }
         i.setOnClickListener(v -> {
             boolean yine = i.getText().toString().equals(YINE); /* mobil veriden indirmeyi kullanıcı açıkça istedi */
             if (nolar(beyin)[0] != 0) { iptal(beyin); if (!yine) { kurulum(); return; } }
@@ -246,9 +248,15 @@ public final class Asistan extends Activity {
         return getSystemService(DownloadManager.class).enqueue(new DownloadManager.Request(Uri.parse(adres)).setTitle(baslik).setAllowedOverMetered(kota).setAllowedOverRoaming(false).setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE).setDestinationInExternalFilesDir(this, "asistan", ad));
     }
     private File[] parcalar(boolean b) { File k = Motor.klasor(this); return b ? new File[]{new File(k, Motor.BEYIN + ".parca1"), new File(k, Motor.BEYIN + ".parca2")} : new File[]{new File(k, Motor.KULAK + ".indi")}; }
-    private static long[] boylar(boolean b) { return b ? new long[]{1992294400L, Motor.BEYIN_BOY - 1992294400L} : new long[]{Motor.KULAK_BOY}; }
+    private static long[] boylar(boolean b) { return b ? new long[]{Motor.PARCA_BOY, Motor.BEYIN_BOY - Motor.PARCA_BOY} : new long[]{Motor.KULAK_BOY}; }
     /** daha önce inmiş parçalar duruyorsa yeniden indirilmez; özeti tutmazsa motor siler */
-    private boolean tamMi(boolean b) { File[] f = parcalar(b); long[] l = boylar(b); for (int i = 0; i < f.length; i++) if (f[i].length() != l[i]) return false; return true; }
+    private boolean tamMi(boolean b) {
+        File[] f = parcalar(b);
+        long[] l = boylar(b);
+        if (b && (f[0].length() == Motor.BEYIN_BOY && !f[1].exists() || f[0].length() > l[0] && f[1].length() == l[1])) return true; /* birleştirme ya da denetleme yarıda kalmış */
+        for (int i = 0; i < f.length; i++) if (f[i].length() != l[i]) return false;
+        return true;
+    }
     private void kur(boolean b, TextView d, TextView i) { kuruluyor = true; Ayar.yerel.edit().remove(anahtar(b)).apply(); d.setText("Denetleniyor…"); i.setVisibility(View.GONE); yolla(Motor.BIRLESTIR, null, b ? 1 : 0); }
     private Indir kendi(boolean b) {
         boolean kota = Ayar.yerel.getBoolean(anahtar(b) + "_kota", false);

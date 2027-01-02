@@ -572,3 +572,117 @@ Devam	Continue
 Sunucuya ulaşılamadı. Konumunuzun silinmesi için bağlantı gerekiyor; yeniden deneyin.	The server could not be reached. A connection is needed to delete your location; try again.
 Bu telefon aranıyor	Someone is looking for this phone
 Sahibi TALA Hesabından ses çaldırdı	The owner played a sound from their TALA Account
+Açarsanız telefonun son konumu, pil durumu, modeli ve bağlantı türü hesabınıza şifreli kaydedilir. Geçmiş tutulmaz; kapatınca silinir.	If you turn this on, the phone’s last location, battery, model and connection type are saved to your account, encrypted. No history is kept; turning it off deletes it.
+Yalnızca yaklaşık konuma izin verilmiş: telefonunuz haritada 1–2 km uzakta görünebilir.	Only approximate location is allowed: your phone may appear 1–2 km away on the map.
+Kesin Konuma İzin Ver	Allow Precise Location
+Konum ve pil durumu hesabınıza şifreli kaydedilir: telefon boştayken yaklaşık 15 dakikada bir, biri Bul’a bakarken 10 saniyede bir. Geçmiş tutulmaz; kapatınca silinir.	Location and battery are saved to your account, encrypted: about every 15 minutes while the phone is idle, every 10 seconds while someone is looking at Find. No history is kept; turning it off deletes it.
+Anında Ses Çal	Play Sound Instantly
+Telefon sunucuya bağlı bekler; Ses Çal’a basıldığı an çalar. Kapatırsanız pil biraz daha az harcanır, ama ses 15 dakikaya kadar gecikebilir.	The phone stays connected to the server and rings the moment Play Sound is pressed. Turning this off saves a little battery, but the sound may take up to 15 minutes.
+Cihazlarım	My Devices
+Oturumunuz kapanmış.	You have been signed out.
+Bul’un çalışması için yeniden giriş yapın.	Sign in again to use Find.
+Yeniden Giriş Yap	Sign In Again
+Bu hesapla giriş yapılmış cihaz yok.	No devices are signed in to this account.
+Canlı	Live
+Bilgisayar, konum göndermez	Computer, doesn’t share location
+Bul kapalı	Find is off
+şarj oluyor	charging
+Bilgisayarlar konum göndermez.	Computers don’t share their location.
+Konumunu görmek için o telefonda Bul’u açın.	Turn on Find on that phone to see its location.
+Hesaptan Çıkar	Remove from Account
+Yaklaşık konum: gerçek yer 1–2 km uzakta olabilir.	Approximate location: the real place may be 1–2 km away.
+Çaldırılıyor…	Ringing…
+Telefon çalıyor.	The phone is ringing.
+Telefon şu anda bağlı değil. İnternete bağlanınca çalacak.	The phone isn’t connected right now. It will ring when it goes online.
+“%s” hesaptan çıkarılsın mı?	Remove “%s” from your account?
+Cihazın oturumu kapanır, kayıtlı konumu silinir.	The device is signed out and its saved location is deleted.
+Çıkar	Remove
+Kesin konum kapalı	Precise Location Is Off
+Yaklaşık konumla telefonunuz haritada 1–2 km uzakta görünür.	With approximate location, your phone appears 1–2 km away on the map.
+Yaklaşık Konumla Aç	Use Approximate Location
+Açılan sayfada İzinler > Konum’a dokunun ve “Kesin konumu kullan”ı açın.	On the next page, tap Permissions > Location and turn on “Use precise location”.
+Sayfayı Aç	Open Page
+Bul telefonunuzu yanlış yerde gösterebilir	Find may show your phone in the wrong place
+Yalnızca yaklaşık konuma izin verilmiş. Doğru yeri göstermesi için kesin konuma izin verin.	Only approximate location is allowed. Allow precise location so Find shows the right place.
+Bul açık	Find is on
+Telefonunuz hesabınızdan bulunabilir	Your phone can be found from your account
+Bul durdu	Find has stopped
+TALA Hesabınızın oturumu kapanmış. Yeniden giriş yapın.	You’ve been signed out of your TALA Account. Sign in again.
+Giriş kodu: %s	Sign-in code: %s
+TALA Hesabınıza %s üzerinden giriliyor. Siz değilseniz kodu kimseye vermeyin.	Someone is signing in to your TALA Account from %s. If it isn’t you, don’t share this code.
+Dil, görünüm, saat biçimi ve hareket tercihleriniz hesabınıza kaydedilir; masaüstünde aynı hesapla giriş yapınca orada da geçerli olur. Dosyalarınız ve notlarınız eşitlenmez.	Your language, appearance, time format and motion preferences are saved to your account and also apply on the desktop when you sign in there. Your files and notes are not synced.
+Bu Telefonun Tercihlerini Kaydet	Save This Phone’s Preferences
+Hesaptaki Tercihleri Getir	Get Preferences from Account
+Çıkış yapılsın mı?	Sign out?
+Tercihleriniz bu telefonda kalır.	Your preferences stay on this phone.
+Parolanız en az 8 karakter olmalı. E-postanıza 6 haneli bir onay kodu gönderilir.	Your password must be at least 8 characters. A 6-digit code will be sent to your email.
+Masaüstündeki TALA-OS’ta ya da tala-os.com.tr’de açtığınız hesabı kullanın. Güvenliğiniz için e-postanıza 6 haneli bir kod gönderilir.	Use the account you created on TALA-OS for desktop or at tala-os.com.tr. For your security, a 6-digit code will be sent to your email.
+Giriş yapınca bu telefona sunucumuzda gizli bir numara verilir; numarayla birlikte telefonun adı, giriş tarihi, sürüm, işlemci türü ve dil şifreli saklanır. Hesap isteğe bağlıdır.	When you sign in, this phone gets a secret number on our server; the phone’s name, sign-in date, version, processor type and language are stored with it, encrypted. An account is optional.
+Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.	Couldn’t reach the server. Check your connection.
+Geçerli bir e-posta yazın.	Enter a valid email.
+Giriş yapılamadı. Yeniden deneyin.	Couldn’t sign in. Try again.
+Tercihler getirilsin mi?	Get your preferences?
+Hesabınızda kayıtlı dil ve görünüm tercihleri var.	Your account has saved language and appearance preferences.
+Getir	Get
+Bul açılsın mı?	Turn on Find?
+Telefonunuzu kaybederseniz hesabınızdan son konumunu görür, hemen ses çaldırırsınız. Konum ve pil durumu hesabınıza şifreli kaydedilir; istediğiniz zaman kapatabilirsiniz.	If you lose your phone, you can see its last location from your account and make it ring right away. Location and battery are saved to your account, encrypted; you can turn this off at any time.
+Kodu Girin	Enter the Code
+%s adresine 6 haneli bir kod gönderdik.	We sent a 6-digit code to %s.
+Kod	Code
+Kod 10 dakika geçerlidir. Gelmediyse istenmeyen posta klasörüne bakın. Bul’u açık başka bir telefonunuz varsa kod orada da bildirim olarak çıkar.	The code is valid for 10 minutes. If it hasn’t arrived, check your spam folder. If you have another phone with Find turned on, the code also appears there as a notification.
+Kodu Yeniden Gönder	Send a New Code
+Yeni kod istemek için biraz bekleyin.	Wait a moment before asking for a new code.
+Yeni kod gönderildi.	A new code is on its way.
+Kod 6 hanelidir.	The code has 6 digits.
+Önce e-postanızı yazın.	Enter your email first.
+Bu e-postayla bir hesap varsa sıfırlama bağlantısı gönderildi.	If there is an account with this email, a reset link has been sent.
+Sunucuya ulaşılamadı	Couldn’t Reach the Server
+Şimdi çıkarsanız telefonun son konumu hesabınızda kalır. Sonradan başka bir telefondaki Bul’dan bu cihazı hesaptan çıkarıp silebilirsiniz.	If you sign out now, the phone’s last location stays in your account. You can delete it later by removing this device in Find on another phone.
+Yine de Çık	Sign Out Anyway
+Hesabınızda kayıtlı tercih yok.	Your account has no saved preferences.
+Tercihler kaydedildi.	Preferences saved.
+Tercihler getirildi.	Preferences applied.
+E-posta veya parola hatalı.	Wrong email or password.
+Kod yanlış. Yeniden deneyin.	Wrong code. Try again.
+Kodun süresi doldu ya da çok kez yanlış girildi. Yeniden giriş yapın.	The code has expired or was entered wrong too many times. Sign in again.
+Kod e-postası gönderilemedi. Biraz sonra yeniden deneyin.	Couldn’t send the code email. Try again in a while.
+İşlem yapılamadı. Yeniden deneyin.	Something went wrong. Try again.
+TALA-OS %s çıktı. İndirilsin mi?	TALA-OS %s is out. Download it?
+İndirme boyutu %s.	Download size: %s.
+İndir	Download
+Yeni sürüm olup olmadığına bakılamadı. Bağlantınızı kontrol edin.	Couldn’t check for a new version. Check your connection.
+Kurulu sürüm %s · İndirme boyutu %s	Installed version %s · Download size %s
+TALA-OS güncel.	TALA-OS is up to date.
+Kuruluyor… Bitince TALA-OS kendiliğinden yeniden açılır.	Installing… TALA-OS reopens by itself when it’s done.
+İndir ve Kur	Download and Install
+Şimdi Denetle	Check Now
+Yeni Sürümü Haber Ver	Notify Me of New Versions
+Android Güncellemesi	Android Update
+Güncellemeler TALA-OS’un GitHub sayfasından indirilir. Ayarlarınız, notlarınız ve indirdiğiniz yapay zekâ silinmez.	Updates are downloaded from TALA-OS’s GitHub page. Your settings, notes and the AI you downloaded are not deleted.
+Mobil veriyle indirilsin mi?	Download over mobile data?
+Wi-Fi yok ya da bağlantınız kotalı. %s kotanızdan düşer.	There’s no Wi-Fi, or your connection is metered. %s will be used from your data plan.
+İndirilemedi. Bağlantınızı kontrol edip yeniden deneyin.	Couldn’t download. Check your connection and try again.
+İndirilen dosya bozuk çıktı. Yeniden deneyin.	The downloaded file is damaged. Try again.
+TALA-OS %s indirildi	TALA-OS %s downloaded
+Kurmak için dokunun.	Tap to install.
+Kurulum izni gerekiyor	Permission Needed
+Açılan sayfada “Bu kaynaktan izin ver”i açıp geri dönün. TALA-OS bu izni yalnızca kendi güncellemesi için kullanır.	On the next page, turn on “Allow from this source” and come back. TALA-OS uses this permission only for its own updates.
+Kurulum başlatılamadı. Yeniden deneyin.	Couldn’t start the installation. Try again.
+Kurulum iptal edildi.	Installation cancelled.
+Telefonda yeterli boş yer yok.	There isn’t enough free space on the phone.
+Android güncellemeyi kurmadı. Yeniden deneyin.	Android didn’t install the update. Try again.
+TALA-OS güncellendi	TALA-OS Updated
+Sürüm %s kuruldu.	Version %s is installed.
+Telefonun Belleği	Phone Memory
+Ana ekran ve uygulamaları	Home Screen and its apps
+Kapanınca bellekten tümüyle çıkar	Leaves memory completely when closed
+Üstteki grafik Android’i ve açık bütün uygulamaları kapsar.	The graph above covers Android and all open apps.
+Yeni sürüm var	New version available
+Telefon Depolaması	Phone Storage
+Varsayılan Uygulamalar	Default Apps
+Ekran ve Metin Puntosu	Display and Text Size
+Android’in Erişilebilirlik Ayarları	Android Accessibility Settings
+Metin Puntosu	Text Size
+Otomatik Kilit	Auto-Lock
+Uygulamaların Bildirimleri	App Notifications
+Zil Sesi ve Titreşim	Ringtone and Vibration

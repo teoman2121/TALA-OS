@@ -15,11 +15,16 @@ final class Ikonlar {
         final Bitmap tam, kesik;
         /** Cam görünümünde zeminsiz işaret; ötekilerde boş */
         Bitmap isaret;
-        R(Bitmap t) { tam = t; kesik = kes(t); kesik.setHasMipMap(true); }
-        R(Bitmap t, Bitmap i) { this(t); isaret = kes(i); isaret.setHasMipMap(true); }
+        R(Bitmap t) { tam = kucult(t); kesik = kes(tam); kesik.setHasMipMap(true); }
+        R(Bitmap t, Bitmap i) { this(t); isaret = kes(kucult(i)); isaret.setHasMipMap(true); }
+        int boy() { return tam.getAllocationByteCount() + (kesik.getAllocationByteCount() + (isaret == null ? 0 : isaret.getAllocationByteCount())) * 4 / 3; }
     }
     interface Gelen { void geldi(R r); }
-    private static final Map<String, R> bellek = new ConcurrentHashMap<>();
+    /** son kullanılanlar; ekranda duran ikonlar resimlerini ayrıca tutar, eski görünümlerinkiler kendiliğinden çıkar */
+    private static final android.util.LruCache<String, R> bellek = new android.util.LruCache<String, R>(40 << 20) { @Override protected int sizeOf(String k, R r) { return r.boy(); } };
+    static void bosalt(int kalan) { bellek.trimToSize(kalan); }
+    /** en büyük ikonun ekrandaki boyundan fazlası saklanmaz */
+    private static Bitmap kucult(Bitmap b) { int n = Math.min(N, Math.round(Ui.dpf(68))); return b.getWidth() <= n ? b : Bitmap.createScaledBitmap(b, n, n, true); }
     private static final ExecutorService is = Executors.newFixedThreadPool(3);
     private static final Handler ana = new Handler(Looper.getMainLooper());
     private Ikonlar() {}
@@ -34,7 +39,7 @@ final class Ikonlar {
         int k = kip();
         return u.kimlik + "|" + k + (k == 2 ? Integer.toHexString(ton()) : "") + (u.kimlik.equals("takvim") ? Calendar.getInstance().get(Calendar.DAY_OF_YEAR) + "|" + Dil.no : "");
     }
-    static void unut(String paket) { bellek.keySet().removeIf(k -> paket == null || k.startsWith("a:" + paket + "/")); }
+    static void unut(String paket) { for (String k : bellek.snapshot().keySet()) if (paket == null || k.startsWith("a:" + paket + "/")) bellek.remove(k); }
     static R hazir(Uygulamalar.U u) { return bellek.get(anahtar(u)); }
     static void iste(Context c, Uygulamalar.U u, Gelen g) {
         String a = anahtar(u);

@@ -8,7 +8,7 @@ import android.net.Uri;
 import android.os.Build;
 
 public final class Tala extends Application {
-    static final String SURUM = "2.0";
+    static final String SURUM = "2.1";
     @Override public void onCreate() {
         super.onCreate();
         Dosya.hazirla(this);
@@ -33,5 +33,7 @@ public final class Tala extends Application {
         a.setBypassDnd(true);
         a.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         n.createNotificationChannel(a);
+        n.createNotificationChannel(new NotificationChannel("bul", Dil.c("Bul açık"), NotificationManager.IMPORTANCE_MIN));
+        n.createNotificationChannel(new NotificationChannel("hesap", Dil.c("TALA Hesabı"), NotificationManager.IMPORTANCE_HIGH));
     }
 }

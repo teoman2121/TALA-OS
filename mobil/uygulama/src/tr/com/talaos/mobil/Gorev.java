@@ -15,7 +15,7 @@ import java.util.*;
 final class Gorev extends Ekran {
     private final Handler h = new Handler(Looper.getMainLooper());
     private Grafik bel, ag;
-    private TextView belT, agT, cpuT, pilT, sicT, sureT;
+    private TextView talaT, asT, belT, agT, cpuT, pilT, sicT, sureT;
     private long alSon = -1, verSon, tSon;
     @Override String ad() { return Dil.c("Etkinlik Monitörü"); }
     @Override View kur() {
@@ -23,7 +23,10 @@ final class Gorev extends Ekran {
         bel = new Grafik(a, 0xFF34C759);
         ag = new Grafik(a, 0xFF0A84FF);
         belT = Ui.deger(a, ""); agT = Ui.deger(a, ""); cpuT = Ui.deger(a, ""); pilT = Ui.deger(a, ""); sicT = Ui.deger(a, ""); sureT = Ui.deger(a, "");
-        l.addView(bolme("Bellek", belT, bel), Ui.lp(-1, -2, 0, 0, 0, 12));
+        talaT = Ui.deger(a, ""); asT = Ui.deger(a, "");
+        l.addView(bolme("Telefonun Belleği", belT, bel), Ui.lp(-1, -2, 0, 0, 0, 12));
+        l.addView(Ui.grup(a, Ui.satir(a, "apps", 0xFF34C759, "TALA-OS", Dil.c("Ana ekran ve uygulamaları"), talaT, null), Ui.satir(a, "mik", 0xFFF3A765, Dil.c("Sesli Asistan"), Dil.c("Kapanınca bellekten tümüyle çıkar"), asT, null)), Ui.lp(-1, -2, 0, 0, 0, 4));
+        l.addView(Ui.not(a, "Üstteki grafik Android’i ve açık bütün uygulamaları kapsar."), Ui.lp(-1, -2, 0, 0, 0, 12));
         l.addView(bolme("Ağ", agT, ag), Ui.lp(-1, -2, 0, 0, 0, 12));
         int n = Runtime.getRuntime().availableProcessors();
         l.addView(Ui.grup(a,
@@ -49,8 +52,26 @@ final class Gorev extends Ekran {
     private static long sayi(String yol) {
         try (BufferedReader r = new BufferedReader(new FileReader(yol))) { return Long.parseLong(r.readLine().trim()); } catch (IOException | RuntimeException e) { return -1; }
     }
+    /** TALA-OS'un kendi süreçlerinin belleği; Android öteki uygulamalarınkini vermez */
+    private void kendi() {
+        new Thread(() -> {
+            Debug.MemoryInfo m = new Debug.MemoryInfo();
+            Debug.getMemoryInfo(m);
+            long b = m.getTotalPss() * 1024L, s = 0;
+            List<ActivityManager.RunningAppProcessInfo> l = a.getSystemService(ActivityManager.class).getRunningAppProcesses();
+            if (l != null) for (ActivityManager.RunningAppProcessInfo p : l) if (p.processName.endsWith(":asistan")) s = ozel(p.pid);
+            long as = s;
+            h.post(() -> { talaT.setText(Dosya.boy(b)); asT.setText(as > 0 ? Dosya.boy(as) : Dil.c("Kapalı")); });
+        }).start();
+    }
+    private static long ozel(int pid) {
+        try (BufferedReader r = new BufferedReader(new FileReader("/proc/" + pid + "/status"))) { for (String x; (x = r.readLine()) != null;) if (x.startsWith("RssAnon")) return Long.parseLong(x.replaceAll("\\D", "")) * 1024; } catch (IOException | RuntimeException ignored) { }
+        return 0;
+    }
+    private int tur;
     private void tik() {
         if (!gorunur) return;
+        if (tur++ % 3 == 0) kendi();
         ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
         a.getSystemService(ActivityManager.class).getMemoryInfo(m);
         belT.setText(Dosya.boy(m.totalMem - m.availMem) + " / " + Dosya.boy(m.totalMem));

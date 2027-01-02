@@ -14,22 +14,25 @@ import java.util.concurrent.*;
 
 /**
  * Asistanın motoru: dinler, yazıya çevirir, yanıt üretir, seslendirir. Ayrı süreçte (:asistan) çalışır; model birkaç GB bellek kullandığından
- * ana ekranı etkilemez, asistan kapanınca süreç biter ve bellek boşalır. Ses ve metin telefondan çıkmaz.
+ * ana ekranı etkilemez, asistan kapanınca süreç hemen biter ve bellek boşalır; model yalnızca depolamada durur. Ses ve metin telefondan çıkmaz.
  */
 public final class Motor extends Service {
     static final int MERHABA = 1, DINLE = 2, BITIR = 3, SOR = 4, SOYLE = 5, SUS = 6, BIRLESTIR = 7;
     static final int SEVIYE = 12, DUYDU = 13, CUMLE = 14, KONUSUYOR = 15, BITTI = 16, HATA = 17, KURULDU = 18, KOMUT = 19, HAZIRLIK = 20;
     static final String BEYIN = "Qwen3-4B-Q4_K_M.gguf", KULAK = "ggml-small-q5_1.bin";
-    static final long BEYIN_BOY = 2497280256L, KULAK_BOY = 190085487L;
+    static final long BEYIN_BOY = 2497280256L, PARCA_BOY = 1992294400L, KULAK_BOY = 190085487L;
     static final String BEYIN_OZET = "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5", KULAK_OZET = "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb";
     private static final int IS = Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 2));
     static File klasor(Context c) { File f = c.getExternalFilesDir("asistan"); return f != null ? f : new File(c.getFilesDir(), "asistan"); }
     static boolean kulakVar(Context c) { return new File(klasor(c), KULAK).length() == KULAK_BOY; }
     static boolean beyinVar(Context c) { return new File(klasor(c), BEYIN).length() == BEYIN_BOY; }
 
-    private final ExecutorService is = Executors.newSingleThreadExecutor(), agizIs = Executors.newSingleThreadExecutor();
+    /* asistan kapanıp hemen yeniden açılırsa aynı süreçte yeni bir Motor kurulur: açık modeller onun da olur */
+    private static final ExecutorService is = Executors.newSingleThreadExecutor(), beyinIs = Executors.newSingleThreadExecutor(), agizIs = Executors.newSingleThreadExecutor();
+    private static long kulak, beyin, agiz;
+    private static volatile int nesil;
+    private static volatile boolean isiniyor;
     private Messenger karsi;
-    private long kulak, beyin, agiz;
     /** artınca sürmekte olan dinleme, yanıt ve ses durur */
     private volatile int tur;
     private volatile boolean bitir;
@@ -39,10 +42,10 @@ public final class Motor extends Service {
         Bundle b = m.getData();
         int t;
         switch (m.what) {
-            case MERHABA: is.execute(this::kulakYukle); agizIs.execute(this::agizYukle); if (beyinVar(this)) is.execute(this::beyinYukle); break;
+            case MERHABA: is.execute(this::kulakYukle); agizIs.execute(this::agizYukle); if (beyinVar(this)) beyinIs.execute(this::beyinYukle); break; /* siz konuşurken model hazırlanır */
             case DINLE: t = ++tur; bitir = false; is.execute(() -> dinle(t)); break;
             case BITIR: bitir = true; break;
-            case SOR: t = ++tur; is.execute(() -> sor(t, b.getString("s"))); break;
+            case SOR: t = ++tur; beyinIs.execute(() -> sor(t, b.getString("s"))); break;
             case SOYLE: t = ++tur; agizIs.execute(() -> { soyle(t, b.getString("s")); if (t == tur) yolla(BITTI, 0, null); }); break;
             case SUS: tur++; bitir = true; break;
             case BIRLESTIR: { boolean by = m.arg1 == 1; is.execute(() -> birlestir(by)); break; } /* ileti dönünce sıfırlanır: değeri şimdi alınır */
@@ -58,22 +61,35 @@ public final class Motor extends Service {
         try { k.send(m); } catch (RemoteException e) { karsi = null; }
     }
     @Override public IBinder onBind(Intent i) { return ben.getBinder(); }
-    /** son bağlantı da koptu: model belleği ancak süreç bitince eksiksiz geri verilir */
-    @Override public void onDestroy() { super.onDestroy(); android.os.Process.killProcess(android.os.Process.myPid()); }
+    @Override public void onCreate() { super.onCreate(); nesil++; if (isiniyor) Beyin.dur(false); }
+    /** asistan kapandı: model belleği ancak süreç bitince eksiksiz geri verilir. Yarım kalan ilk hazırlık önce depolamaya yazılır. */
+    @Override public void onDestroy() {
+        super.onDestroy();
+        tur++;
+        bitir = true;
+        int n = nesil;
+        if (isiniyor) Beyin.dur(true);
+        new Thread(() -> {
+            for (int i = 0; i < 300 && isiniyor && n == nesil; i++) SystemClock.sleep(20);
+            if (n == nesil) android.os.Process.killProcess(android.os.Process.myPid());
+        }).start();
+    }
 
     private void kulakYukle() { if (kulak == 0 && kulakVar(this)) kulak = Ses.kulakAc(new File(klasor(this), KULAK).getPath()); }
-    private void beyinYukle() { if (beyin == 0 && beyinVar(this)) beyin = Beyin.ac(new File(klasor(this), BEYIN).getPath(), IS, genis());
+    private void beyinYukle() { if (beyin == 0 && beyinVar(this)) beyin = Beyin.ac(new File(klasor(this), BEYIN).getPath(), IS, false); /* belleğe kopyalanmaz: gereken yeri depolamadan okunur */
         /* yönerge bir kez hesaplanır ve saklanır; sonraki açılışlarda dosyadan gelir */
         if (beyin != 0 && !isindi) {
-            isindi = true;
-            File h = new File(getCacheDir(), "asistan-yonerge-" + Integer.toHexString(yonerge().hashCode()) + ".bin");
-            if (!h.exists()) yolla(HAZIRLIK, 1, null);
-            Beyin.isit(beyin, yonerge().getBytes(StandardCharsets.UTF_8), h.getPath());
+            String ad = "asistan-yonerge-" + Integer.toHexString(yonerge().hashCode());
+            File h = new File(getCacheDir(), ad + ".bin"), tam = new File(getCacheDir(), ad + ".tam");
+            File[] eski = getCacheDir().listFiles((d, x) -> x.startsWith("asistan-yonerge-") && !x.startsWith(ad));
+            if (eski != null) for (File f : eski) f.delete();
+            if (!tam.exists()) yolla(HAZIRLIK, 1, null);
+            isiniyor = true;
+            try { Beyin.dur(false); isindi = Beyin.isit(beyin, yonerge().getBytes(StandardCharsets.UTF_8), h.getPath()); if (isindi) tam.createNewFile(); } catch (IOException ignored) { } finally { isiniyor = false; }
             yolla(HAZIRLIK, 0, null);
         }
     }
-    private boolean isindi;
-    private boolean genis() { android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo(); getSystemService(android.app.ActivityManager.class).getMemoryInfo(m); return m.totalMem > 7_000_000_000L && m.availMem > 3_600_000_000L; }
+    private static boolean isindi;
     private void agizYukle() {
         if (agiz != 0) return;
         try (AssetFileDescriptor f = getAssets().openFd("ses/tr_TR-dfki-medium.onnx")) { agiz = Ses.agizAc(f.getParcelFileDescriptor().getFd(), f.getStartOffset(), f.getLength(), 2); } catch (IOException ignored) { }
@@ -214,8 +230,9 @@ public final class Motor extends Service {
     private void birlestir(boolean b) {
         File k = klasor(this), h = new File(k, b ? BEYIN : KULAK), i = new File(k, h.getName() + (b ? ".parca1" : ".indi")), j = new File(k, h.getName() + ".parca2");
         try {
-            if (b && j.exists()) {
-                try (FileInputStream g = new FileInputStream(j); FileOutputStream c = new FileOutputStream(i, true)) { byte[] t = new byte[1 << 20]; for (int n; (n = g.read(t)) > 0;) c.write(t, 0, n); }
+            if (b && j.exists()) { /* önceki birleştirme yarıda kesilmiş olabilir: ek baştan yazılır */
+                if (i.length() < PARCA_BOY || j.length() != BEYIN_BOY - PARCA_BOY) throw new IOException("eksik");
+                try (FileInputStream g = new FileInputStream(j); RandomAccessFile c = new RandomAccessFile(i, "rw")) { c.setLength(PARCA_BOY); c.seek(PARCA_BOY); byte[] t = new byte[1 << 20]; for (int n; (n = g.read(t)) > 0;) c.write(t, 0, n); }
                 j.delete();
             }
             MessageDigest m = MessageDigest.getInstance("SHA-256");
@@ -225,6 +242,6 @@ public final class Motor extends Service {
             boolean tamam = s.toString().equals(b ? BEYIN_OZET : KULAK_OZET) && i.renameTo(h);
             if (!tamam) i.delete();
             yolla(KURULDU, tamam ? 1 : 0, b ? "beyin" : "kulak");
-        } catch (IOException | java.security.NoSuchAlgorithmException e) { i.delete(); j.delete(); yolla(KURULDU, 0, b ? "beyin" : "kulak"); }
+        } catch (IOException | java.security.NoSuchAlgorithmException e) { yolla(KURULDU, 0, b ? "beyin" : "kulak"); } /* dosyalar durur, yeniden denenince sürer */
     }
 }
