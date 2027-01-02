@@ -1,0 +1,75 @@
+name: Mobil Asistan
+
+on:
+  workflow_dispatch:
+    inputs:
+      is:
+        description: "ornek (okunus basvurusu) ya da yerel (Android kitapliklari)"
+        type: choice
+        options: [yerel, ornek]
+        default: yerel
+
+permissions:
+  contents: read
+
+env:
+  LLAMA: v1.3.0
+  WHISPER: v1.9.6
+  ORT: 1.32.0
+
+jobs:
+  # Turkce okunus kurallarini (uygulama/jni-asistan/turkce.h) karsilastirmak icin Piper'in kullandigi okunuslar
+  ornek:
+    if: inputs.is == 'ornek'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          python3 -m venv o && o/bin/pip install -q piper-tts==1.9.3
+          V=https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/tr/tr_TR/dfki/medium
+          curl -fsSLO $V/tr_TR-dfki-medium.onnx && curl -fsSLO $V/tr_TR-dfki-medium.onnx.json
+          for b in train dev test; do curl -fsSL -o $b.tsv https://huggingface.co/datasets/google/fleurs/resolve/main/data/tr_tr/$b.tsv; done
+          cat > o.py <<'EOF'
+          import re
+          from piper_tts import PiperVoice
+          v = PiperVoice.load("tr_TR-dfki-medium.onnx")
+          c = []
+          for b in ("train", "dev", "test"):
+              for s in open(b + ".tsv", encoding="utf-8"):
+                  s = s.rstrip("\n").split("\t")
+                  if len(s) > 2 and s[2] not in c: c.append(s[2])
+          k = {}
+          for s in c:
+              for w in re.findall(r"[a-zçğıöşüâîûA-ZÇĞİÖŞÜ]+", s): k[w] = k.get(w, 0) + 1
+          f = lambda t: "|".join("".join(p) for p in v.phonemize(t))
+          with open("kelime.tsv", "w") as o:
+              for w, n in sorted(k.items(), key=lambda x: -x[1]): print(w, n, f(w), sep="\t", file=o)
+          with open("cumle.tsv", "w") as o:
+              for s in c[:700]: print(s, f(s), sep="\t", file=o)
+          with open("sayi.tsv", "w") as o:
+              for w in [str(i) for i in (*range(0, 21), 30, 40, 50, 60, 70, 80, 90, 99, 100, 101, 110, 200, 345, 999, 1000, 1001, 1923, 2027, 10000, 100000, 1000000, 2500000)] + ["3,5", "3.5", "%20", "1.", "2. kat", "15:30", "km", "TBMM", "x", "w", "q", "a", "ğ", "TALA-OS", "Qwen3-4B", "Linux", "vb.", "Dr."]:
+                  print(w, f(w), sep="\t", file=o)
+          EOF
+          o/bin/python o.py && wc -l kelime.tsv cumle.tsv sayi.tsv
+      - uses: actions/upload-artifact@v7
+        with: { name: ornek, path: "*.tsv", retention-days: 3 }
+
+  yerel:
+    if: inputs.is == 'yerel'
+    strategy:
+      matrix:
+        include:
+          - { mimari: arm64-v8a, ek: "-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16" }
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Kitapliklari derle
+        run: |
+          N=$ANDROID_NDK_LATEST_HOME; echo "$N"
+          git clone -q --depth 1 -b $LLAMA https://github.com/ggml-org/llama.cpp l
+          git clone -q --depth 1 -b $WHISPER https://github.com/ggml-org/whisper.cpp w
+          curl -fsSL -o ort.aar https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/$ORT/onnxruntime-android-$ORT.aar
+          mkdir ort && unzip -q ort.aar -d ort && ls ort ort/headers ort/jni/${{ matrix.mimari }}
+          bash mobil/uygulama/jni-asistan/derle.sh "$N" ${{ matrix.mimari }} "$PWD/l" "$PWD/w" "$PWD/ort" "$PWD/cikti" "${{ matrix.ek }}"
+          ls -l cikti/*
+      - uses: actions/upload-artifact@v7
+        with: { name: "yerel-${{ matrix.mimari }}", path: cikti, retention-days: 3 }
