@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Sesli Asistan
+Name[en]=Voice Assistant
+Comment=Konuşarak soru sorun; her şey bu bilgisayarda çalışır
+Comment[en]=Ask out loud in Turkish; everything runs on this computer
+Exec=/usr/bin/sesli-asistan
+Icon=sesli-asistan
+Categories=Utility;
+Terminal=false
