@@ -8,7 +8,7 @@ import android.net.Uri;
 import android.os.Build;
 
 public final class Tala extends Application {
-    static final String SURUM = "1.9";
+    static final String SURUM = "2.0";
     @Override public void onCreate() {
         super.onCreate();
         Dosya.hazirla(this);

@@ -62,7 +62,11 @@ public final class Motor extends Service {
     @Override public void onDestroy() { super.onDestroy(); android.os.Process.killProcess(android.os.Process.myPid()); }
 
     private void kulakYukle() { if (kulak == 0 && kulakVar(this)) kulak = Ses.kulakAc(new File(klasor(this), KULAK).getPath()); }
-    private void beyinYukle() { if (beyin == 0 && beyinVar(this)) beyin = Beyin.ac(new File(klasor(this), BEYIN).getPath(), IS, genis()); }
+    private void beyinYukle() { if (beyin == 0 && beyinVar(this)) beyin = Beyin.ac(new File(klasor(this), BEYIN).getPath(), IS, genis());
+        /* yönerge bir kez hesaplanır ve saklanır; sonraki açılışlarda dosyadan gelir */
+        if (beyin != 0 && !isindi) { isindi = true; Beyin.isit(beyin, ("<|im_start|>system\n" + yonerge() + "\nBugün ").getBytes(StandardCharsets.UTF_8), new File(getCacheDir(), "asistan-yonerge-" + Integer.toHexString(yonerge().hashCode()) + ".bin").getPath()); }
+    }
+    private boolean isindi;
     private boolean genis() { android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo(); getSystemService(android.app.ActivityManager.class).getMemoryInfo(m); return m.totalMem > 7_000_000_000L && m.availMem > 3_600_000_000L; }
     private void agizYukle() {
         if (agiz != 0) return;
@@ -110,9 +114,12 @@ public final class Motor extends Service {
 
     /* ---- yanıt ---- */
     private String sistem; /* assets/asistan/sistem.txt: modelin niyeti nasıl anlayacağı orada yazar */
-    private String sistem() {
+    private String yonerge() {
         if (sistem == null) try (InputStream i = getAssets().open("asistan/sistem.txt")) { sistem = new String(Dosya.hepsi(i), StandardCharsets.UTF_8).trim(); } catch (IOException e) { sistem = ""; }
-        return sistem + "\nBugün " + new java.text.SimpleDateFormat("d MMMM yyyy EEEE", new Locale("tr")).format(new Date()) + ".";
+        return sistem;
+    }
+    private String sistem() {
+        return yonerge() + "\nBugün " + new java.text.SimpleDateFormat("d MMMM yyyy EEEE", new Locale("tr")).format(new Date()) + ".";
     }
     private void sor(int t, String soru) {
         if (t != tur) return;
@@ -124,30 +131,34 @@ public final class Motor extends Service {
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         StringBuilder tum = new StringBuilder();
         int[] okunan = {0};
+        String tekrar = duz(soru);
         int k = Beyin.sor(beyin, m.toString().getBytes(StandardCharsets.UTF_8), 280, p -> {
             if (t != tur) return false;
             o.write(p, 0, p.length);
             String s = o.toString().replaceAll("[*_#`]", "");
-            if (s.startsWith("KOMUT") || "KOMUT".startsWith(s)) return !s.contains("\n"); /* iş isteniyor: tek satır beklenir */
+            if (s.trim().startsWith("<") || s.trim().isEmpty()) return !s.contains("</tool_call>"); /* iş isteniyor: aracın tamamı beklenir */
             for (int b; (b = cumleSonu(s, okunan[0])) > 0; okunan[0] = b) cumle(t, s.substring(okunan[0], b), tum);
             return true;
         });
         if (t != tur) return;
         if (k < 0) { gecmis.clear(); yolla(HATA, 0, "Yanıt üretilemedi. Yeniden deneyin."); return; }
         String s = o.toString().replaceAll("[*_#`]", "");
-        if (s.startsWith("KOMUT")) {
-            String y = s.split("\n")[0];
+        int arac = s.indexOf("<tool_call>");
+        if (arac >= 0) {
+            String y = s.substring(arac + 11).replace("</tool_call>", "").trim();
             gecmis.add(new String[]{"user", soru});
-            gecmis.add(new String[]{"assistant", y});
-            yolla(KOMUT, 0, y.substring(y.indexOf(':') + 1).trim());
+            gecmis.add(new String[]{"assistant", "<tool_call>\n" + y + "\n</tool_call>"});
+            yolla(KOMUT, 0, y);
             return;
         }
+        if (okunan[0] == 0 && duz(s).equals(tekrar)) s = "Anlıyorum. Bu konuda size nasıl yardımcı olabilirim?"; /* model sözü geri söylerse */
         if (okunan[0] < s.length()) cumle(t, s.substring(okunan[0]), tum);
         gecmis.add(new String[]{"user", soru});
         gecmis.add(new String[]{"assistant", tum.toString().trim()});
         while (gecmis.size() > 6) { gecmis.remove(0); gecmis.remove(0); }
         agizIs.execute(() -> { if (t == tur) yolla(BITTI, 0, null); });
     }
+    private static String duz(String s) { return s.toLowerCase(new Locale("tr")).replaceAll("[^\\p{L}\\d]", ""); }
     private void cumle(int t, String s, StringBuilder tum) {
         String c = s.trim();
         if (c.isEmpty() || tum.indexOf(c) >= 0) return; /* model kendini tekrarlarsa bir kez söylenir */

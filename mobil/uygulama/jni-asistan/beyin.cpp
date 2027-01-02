@@ -53,6 +53,28 @@ extern "C" JNIEXPORT jlong JNICALL Java_tr_com_talaos_mobil_Beyin_ac(JNIEnv *e, 
     llama_sampler_chain_add(b->s, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
     return (jlong)b;
 }
+/** her soruda ayni olan baslangici (yonerge) onceden hesaplar. Dosya varsa oradan okur, yoksa hesaplayip yazar. */
+extern "C" JNIEXPORT jboolean JNICALL Java_tr_com_talaos_mobil_Beyin_isit(JNIEnv *e, jclass, jlong h, jbyteArray bas, jstring dosya) {
+    Beyin *b = (Beyin *)h;
+    std::string s = metin(e, bas);
+    std::vector<llama_token> t(s.size() + 8), o(llama_n_ctx(b->c));
+    int n = llama_tokenize(llama_model_get_vocab(b->m), s.data(), (int)s.size(), t.data(), (int)t.size(), false, true);
+    if (n <= 1 || n + 64 > (int)llama_n_ctx(b->c)) return false;
+    t.resize(n - 1); /* son isaret, ardindan gelen metinle birlesip degisebilir */
+    const char *d = e->GetStringUTFChars(dosya, nullptr);
+    std::string yol(d);
+    e->ReleaseStringUTFChars(dosya, d);
+    size_t k = 0;
+    llama_memory_t bl = llama_get_memory(b->c);
+    if (llama_state_seq_load_file(b->c, yol.c_str(), 0, o.data(), o.size(), &k) && k == t.size() && std::equal(t.begin(), t.end(), o.begin())) { b->bellek = t; return true; }
+    llama_memory_clear(bl, true);
+    b->bellek.clear();
+    for (size_t i = 0; i < t.size(); i += 256)
+        if (llama_decode(b->c, llama_batch_get_one(t.data() + i, (int)std::min<size_t>(256, t.size() - i)))) { llama_memory_clear(bl, true); return false; }
+    b->bellek = t;
+    llama_state_seq_save_file(b->c, yol.c_str(), 0, t.data(), t.size());
+    return true;
+}
 /** istem: ChatML metni. Parcalar g.parca(byte[]) ile gelir; false donerse durur. Sonuc: 0 tamam, 1 durduruldu, <0 hata */
 extern "C" JNIEXPORT jint JNICALL Java_tr_com_talaos_mobil_Beyin_sor(JNIEnv *e, jclass, jlong h, jbyteArray istem, jint enCok, jobject g) {
     Beyin *b = (Beyin *)h;
