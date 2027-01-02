@@ -98,6 +98,7 @@ final class Komut {
             }
             if (sn < 1 || sn > 86399) return new Komut("Sayaç için bir süre söyleyin, örneğin on dakika.", null, null);
             long ms = sn * 1000;
+            ad.setCharAt(0, Character.toTitleCase(ad.charAt(0)));
             return new Komut(ad + " için sayaç kurdum.", null, () -> { long b = System.currentTimeMillis() + ms; Ayar.yerel.edit().putLong("sayac_bitis", b).putLong("sayac_toplam", ms).remove("sayac_kalan").apply(); Alici.alarmSaati(a, b, Alici.sayac(a)); });
         }
         /* alarm */
@@ -114,10 +115,11 @@ final class Komut {
             String t = n.substring(0, 1).toUpperCase(TR) + n.substring(1);
             return new Komut("Not aldım: " + t, null, () -> Dosya.yaz(Notlar.yeni(), t));
         }
-        m = Pattern.compile("^(?:bana )?(.+?)(?:'?[yn]?[ıiuü])?(?: diye)? (?:hatırlat|anımsat)$|^(?:hatırlat|anımsat)[: ]+(.+)$").matcher(s);
+        m = Pattern.compile("^(?:bana )?(.+?)(?:'?[yn]?[ıiuü])?(?: diye)? (?:hatırlat|anımsat)$|^(?:hatırlat|anımsat)[: ]+(.+)$").matcher(s.replaceAll("meyi(?= (?:diye )?(?:hatırlat|anımsat))", "mek").replaceAll("mayı(?= (?:diye )?(?:hatırlat|anımsat))", "mak"));
         if (m.matches()) {
             String n = m.group(1) != null ? m.group(1) : m.group(2);
             int[] z = n.contains("saat ") || n.matches(".*\\d[:.]\\d\\d.*") || n.matches(".*\\b(akşam|sabah|öğlen)\\b.*") ? saat(n) : null;
+            if (z != null && z[0] > 0 && z[0] < 12 && gecti(z) && !n.matches(".*\\b(sabah|gece|yarın|0\\d).*")) z[0] += 12; /* öğleden sonra söylenen "beşte" 17.00'dir */
             if (z != null && n.contains("yarın") && !gecti(z)) return new Komut("Anımsatıcı ilk gelen saatte uyarır, yarın için bugünden kuramıyorum.", null, null);
             if (z != null) n = n.replaceAll("\\b(bugün|yarın|akşam|sabah|öğlen|öğleden sonra|gece)\\b", "").replaceAll("saat ", "").replaceAll("^\\s*(\\d{1,2}([:.]\\d\\d)?('?\\p{L}{1,3})?|(" + String.join("|", B) + "|on|yirmi)('?\\p{L}{1,3})?( buçukta)?)\\s+", "").trim();
             if (n.isEmpty()) return new Komut("Neyi anımsatayım?", null, null);
@@ -172,6 +174,51 @@ final class Komut {
             if (en != null) return ac(a, en.kimlik, en.ad() + " açılıyor.");
         }
         return null;
+    }
+    /** yapay zekânın çağırdığı araç: {"name": ..., "arguments": {...}} */
+    static Komut arac(Asistan a, String j) {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(j), g = o.optJSONObject("arguments");
+            if (g == null) g = new org.json.JSONObject();
+            switch (o.optString("name")) {
+                case "sayac_kur": { double d = g.optDouble("dakika", 0); long sn = Math.round(d * 60); return bul(a, (sn >= 3600 ? sn / 3600 + " saat " : "") + (sn % 3600 >= 60 ? sn % 3600 / 60 + " dakika " : "") + (sn % 60 > 0 ? sn % 60 + " saniye " : "") + "sayaç kur"); }
+                case "sayac_durdur": return bul(a, "sayacı durdur");
+                case "alarm_kur": return bul(a, g.optString("saat") + " alarm kur");
+                case "animsat": { String z = g.optString("saat"), n = g.optString("is"); return bul(a, (z.matches("\\d{1,2}[:.]\\d\\d") ? "saat " + z + " " : "") + n + " hatırlat"); }
+                case "not_al": return bul(a, "not al " + g.optString("metin"));
+                case "uygulama_ac": { Komut k = bul(a, esad(g.optString("ad")) + " aç"); return k != null ? k : new Komut(g.optString("ad") + " bu telefonda yüklü değil.", null, null); }
+                case "fener": return bul(a, g.optString("durum").equals("kapat") ? "el fenerini kapat" : "el fenerini aç");
+                case "ses_duzeyi": return bul(a, "sesi " + (g.optString("yon").equals("azalt") ? "kıs" : g.optString("yon").equals("kapat") ? "kapat" : "yükselt"));
+                case "muzik": { String i = g.optString("islem"); return bul(a, i.equals("durdur") ? "müziği durdur" : i.equals("sonraki") ? "sonraki şarkı" : i.equals("onceki") ? "önceki şarkı" : "müziği çal"); }
+                case "hava_durumu": return bul(a, "hava durumu nasıl");
+                case "saat_tarih": return bul(a, g.optString("hangisi").equals("tarih") ? "günlerden ne" : "saat kaç");
+                case "internette_ara": return bul(a, "internette " + g.optString("sorgu") + " ara");
+                case "hesapla": { Double x = hesapla(g.optString("islem")); if (x == null) return new Komut("Bu işlemi hesaplayamadım.", null, null); String y = new java.text.DecimalFormat("#,##0.######", new java.text.DecimalFormatSymbols(TR)).format(x); return new Komut("Sonuç " + y + ".", null, null); }
+                default: return null;
+            }
+        } catch (org.json.JSONException | RuntimeException e) { return null; }
+    }
+    private static String esad(String s) { String k = Ui.duz(s); return k.startsWith("hesap") ? "hesap makinesi" : k.startsWith("galeri") || k.startsWith("foto") || k.startsWith("resim") ? "fotoğraflar" : k.startsWith("mesaj") || k.equals("sms") ? "mesajlar" : k.contains("alarm") ? "saat" : k.contains("rehber") ? "kişiler" : k.contains("e-posta") || k.contains("eposta") ? "mail" : s; }
+    /** + - * / ^ % ve parantez; geçersizse null */
+    static Double hesapla(String s) {
+        String t = s.replace('×', '*').replace('x', '*').replace('÷', '/').replace(':', '/').replace("²", "^2").replaceAll("(?<=\\d),(?=\\d)", ".").replaceAll("[\\s=?]", "");
+        if (t.isEmpty() || t.length() > 120 || !t.matches("[-+*/^%().\\d]+")) return null;
+        try {
+            int[] i = {0};
+            double x = topla(t, i);
+            return i[0] == t.length() && !Double.isNaN(x) && !Double.isInfinite(x) ? x : null;
+        } catch (RuntimeException e) { return null; }
+    }
+    private static double topla(String t, int[] i) { double x = carp(t, i); while (i[0] < t.length() && (t.charAt(i[0]) == '+' || t.charAt(i[0]) == '-')) { boolean a = t.charAt(i[0]++) == '+'; double y = carp(t, i); x = a ? x + y : x - y; } return x; }
+    private static double carp(String t, int[] i) { double x = us(t, i); while (i[0] < t.length() && (t.charAt(i[0]) == '*' || t.charAt(i[0]) == '/')) { boolean a = t.charAt(i[0]++) == '*'; double y = us(t, i); x = a ? x * y : x / y; } return x; }
+    private static double us(String t, int[] i) { double x = tek(t, i); if (i[0] < t.length() && t.charAt(i[0]) == '^') { i[0]++; x = Math.pow(x, us(t, i)); } return x; }
+    private static double tek(String t, int[] i) {
+        if (t.charAt(i[0]) == '-') { i[0]++; return -us(t, i); }
+        double x;
+        if (t.charAt(i[0]) == '(') { i[0]++; x = topla(t, i); if (t.charAt(i[0]++) != ')') throw new IllegalArgumentException(); }
+        else { int b = i[0]; while (i[0] < t.length() && (Character.isDigit(t.charAt(i[0])) || t.charAt(i[0]) == '.')) i[0]++; x = Double.parseDouble(t.substring(b, i[0])); }
+        if (i[0] < t.length() && t.charAt(i[0]) == '%') { i[0]++; x /= 100; }
+        return x;
     }
     private static String eksi(long x) { return x < 0 ? "eksi " + -x : "" + x; }
     private static Komut ac(Asistan a, String kimlik, String yanit) { return new Komut(yanit, null, () -> a.uygulama(kimlik)); }

@@ -214,6 +214,7 @@ class Qemu:
                 mcopy(iso, "::/TALA/LINUX/INITRD", f"{tmp}/INITRD")
                 mcopy(iso, "::/TALA/LINUX/KOMUT.TXT", f"{tmp}/KOMUT.TXT")
                 komut = open(f"{tmp}/KOMUT.TXT").read().strip() + " drm_kms_helper.fbdev_emulation=0"
+                bellek[-1] = bellek[-1].replace("bootindex=0", "bootindex=1")  # 0, -kernel ile QEMU'nundur
                 cekirdek = ["-kernel", f"{tmp}/CEKIRDEK", "-initrd", f"{tmp}/INITRD", "-append", komut]
         if d == "gec":
             shutil.copy(iso, f"{tmp}/ortam.iso")
@@ -1092,18 +1093,10 @@ try:
     kaydet("3-terminal")
 
     if DONANIM in ("surucu", "takildi", "gec"):
-        sunucu = Sunucu({})
-        yazi("cp /proc/cmdline c", trq=True)
-        m.tus("ret")
-        time.sleep(1)
-        yazi("curl -T c 10.0.2.2:8000/komut", trq=True)
-        m.tus("ret")
-        for _ in range(40):
-            if "komut" in sunucu.gelen:
-                break
-            time.sleep(0.5)
-        k = sunucu.gelen.get("komut", "")
-        yaz("cekirdek komutu:", k.strip()[-90:])
+        # hangi surucuyle acildigini oturum betigi gunluge yazar (ag gerektirmez)
+        with open(seri, errors="replace") as f:
+            k = (re.findall(r"ekran kipi: ([^\x1b\r\n]*)", f.read()) or [""])[-1]
+        yaz("ekran kipi:", k)
         beklenen = "tala.ekran=D" if DONANIM == "gec" else "tala.ekran=B nomodeset"
         if beklenen not in k:
             raise RuntimeError("beklenen ekran surucusu degil: " + beklenen)

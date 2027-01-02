@@ -67,7 +67,7 @@ public final class Asistan extends Activity {
         if (Build.VERSION.SDK_INT >= 29) w.setNavigationBarContrastEnforced(false);
         if (Build.VERSION.SDK_INT >= 30) w.setDecorFitsSystemWindows(false);
         kok = new FrameLayout(this);
-        kok.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xF00E0918, 0xB80E0918, 0x590E0918}));
+        kok.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{0xFA0E0918, 0xE60E0918, 0xBF0E0918}));
         kok.setOnClickListener(v -> kapat());
         dalga = new Dalga();
         dalga.setContentDescription("Konuşmak için dokunun");
@@ -108,6 +108,7 @@ public final class Asistan extends Activity {
             return i;
         });
         setContentView(kok);
+        if (Build.VERSION.SDK_INT >= 30 && w.getInsetsController() != null) { w.getInsetsController().setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); w.getInsetsController().hide(WindowInsets.Type.statusBars()); }
         if (!Ui.hareketAz()) { kok.setAlpha(0); kok.animate().alpha(1).setDuration(180); l.setTranslationY(Ui.dp(70)); l.animate().translationY(0).setDuration(320).setInterpolator(new android.view.animation.DecelerateInterpolator(2)); dalga.setTranslationY(Ui.dp(210)); dalga.animate().translationY(0).setDuration(420).setInterpolator(new android.view.animation.DecelerateInterpolator(2)); }
         on = this;
         if (!uygun(this)) { mod(BOS); goster(null, "Konuşma bu telefonun işlemcisinde çalışmıyor. İsteğinizi aşağıya yazabilirsiniz: sayaç, alarm, not, anımsatıcı ya da uygulama açma."); return; }
@@ -172,7 +173,7 @@ public final class Asistan extends Activity {
         switch (ne) {
             case Motor.SEVIYE: if (a < 0) mod(DUSUN); else if (mod == DINLE || mod == KONUS) dalga.seviye(0.08f + a / 1000f); break;
             case Motor.DUYDU: if (s == null || s.isEmpty()) { mod(BOS); goster("", "Sizi duyamadım."); } else anla(s); break;
-            case Motor.KOMUT: { Komut k = Komut.bul(this, s); if (k != null) yap(k); else { mod(KONUS); goster(null, "Bunu yapamıyorum."); yolla(Motor.SOYLE, "Bunu yapamıyorum.", 0); } break; }
+            case Motor.KOMUT: { Komut k = Komut.arac(this, s); if (k != null) yap(k); else { mod(KONUS); goster(null, "Bunu yapamıyorum."); yolla(Motor.SOYLE, "Bunu yapamıyorum.", 0); } break; }
             case Motor.CUMLE: if (mod == DUSUN && yanit.length() > 0) yanit.setText(""); yanit.setText(yanit.length() == 0 ? s : yanit.getText() + " " + s); break;
             case Motor.KONUSUYOR: if (a == 1) mod(KONUS); break;
             case Motor.BITTI: mod(BOS); break;
