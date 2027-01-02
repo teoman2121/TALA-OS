@@ -20,7 +20,7 @@ final class Dock extends ViewGroup {
         for (Duzen.Y o : l) {
             if (o.t == 'u' && !Uygulamalar.harita.containsKey(o.k)) continue;
             Oge g = gor.get(o);
-            if (g == null) { g = new Oge(ev, Ev.IKON, false); g.ata(o); ev.baglan(g, o); gor.put(o, g); addView(g); if (ev.duzende()) g.duzen(true); }
+            if (g == null) { g = new Oge(ev, Ev.IKON, false); g.duvarda = true; g.ata(o); ev.baglan(g, o); gor.put(o, g); addView(g); if (ev.duzende()) g.duzen(true); }
             g.setVisibility(o == gizli ? INVISIBLE : VISIBLE);
         }
         requestLayout();

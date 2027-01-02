@@ -22,6 +22,8 @@ final class Oge extends View implements Kaynak {
     private String ad = "", sigan = "";
     private int siganW = -1;
     private boolean gizli, duzen;
+    /** duvar kâğıdının hemen üstünde (ana ekran, Dock): cam görünümünde arkasını gerçekten gösterir */
+    boolean duvarda;
     private float klasorlenme, etiket = 1;
     private ObjectAnimator tit;
     private final Path kose = new Path();
@@ -151,8 +153,8 @@ final class Oge extends View implements Kaynak {
         }
         saatAni = an;
         saatHam.eraseColor(0);
-        Ikonlar.saatCiz(new Canvas(saatHam), n, kip, ton, true);
-        saatP.setShader(new BitmapShader(saatHam, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        Ikonlar.saatCiz(new Canvas(saatHam), n, kip == 3 ? 1 : kip, kip == 3 ? 0 : ton, true);
+        saatP.setShader(new BitmapShader(kip == 3 ? Ikonlar.camla(saatHam, !duvarda) : saatHam, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
         saat.eraseColor(0);
         new Canvas(saat).drawPath(Kose.yol(new Path(), 0, 0, n, n, n * Kose.IKON), saatP);
         return saat;
@@ -173,7 +175,16 @@ final class Oge extends View implements Kaynak {
         float s = 1 - 0.62f * klasorlenme;
         c.save();
         c.scale(s, s, boy * 0.5f, boy * 0.5f);
-        if (u != null && u.kimlik.equals("saat") && c.isHardwareAccelerated()) { yer.set(0, 0, boy, boy); c.drawBitmap(saatResmi(), null, yer, P); }
+        if (r != null && r.isaret != null && duvarda && klasorlenme == 0) {
+            Ui.yer(this, yer);
+            if (SiviCam.ikon(c, kose, boy, yer.left + ikonSol(), yer.top + ikonUst())) {
+                yer.set(0, 0, boy, boy);
+                c.drawBitmap(u != null && u.kimlik.equals("saat") ? saatResmi() : r.isaret, null, yer, P);
+                c.restore();
+                return;
+            }
+        }
+        if (u != null && u.kimlik.equals("saat") && c.isHardwareAccelerated() && !(duvarda && Ikonlar.kip() == 3)) { yer.set(0, 0, boy, boy); c.drawBitmap(saatResmi(), null, yer, P); }
         else if (r != null) { yer.set(0, 0, boy, boy); c.drawBitmap(r.kesik, null, yer, P); }
         c.restore();
     }

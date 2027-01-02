@@ -35,7 +35,7 @@ final class SiviCam {
         "  float g = min(min(h.x, h.y), 13.0 * dp);\n" +
         "  float k = clamp(1.0 + d / g, 0.0, 1.0);\n" +
         "  float m = (1.0 - sqrt(max(0.0, 1.0 - k * k))) * kir;\n" +
-        "  float2 s = p - n * m * 46.0 * dp; float2 f = n * m * 3.2 * dp;\n" +
+        "  float2 s = p - n * m * min(46.0 * dp, 1.1 * min(h.x, h.y)); float2 f = n * m * 3.2 * dp;\n" +
         "  float3 o = al(s);\n" +
         "  if (kir > 0.01) { o.r = al(s - f).r; o.b = al(s + f).b; }\n" +
         "  o = mix(o, ton.rgb, ton.a);\n" +
@@ -90,6 +90,14 @@ final class SiviCam {
         }
     }
 
+    private static final Cizer IKON = new Cizer();
+    /** ikonun camı; c'nin başlangıcı ikonun sol üstüdür, (ox, oy) ekrandaki yeri */
+    static boolean ikon(Canvas c, Path y, float boy, float ox, float oy) {
+        Kay q = Kay.duvar();
+        if (q == null || !c.isHardwareAccelerated()) return false;
+        IKON.ciz(c, y, boy, boy, boy * Kose.IKON, q.net, q.buz, q.w, q.h, ox, oy, 0x1AFFFFFF, 255);
+        return true;
+    }
     private static final Paint K = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static float kw, kh, kp = -1;
     /** sol üstten gelen ışığın camın kenarındaki izi */

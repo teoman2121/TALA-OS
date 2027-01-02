@@ -11,15 +11,21 @@ import java.util.concurrent.*;
 /** İkonların iOS 18 görünümleri: açık, koyu, renklendirilmiş. Android ikonları da aynı biçime girer. */
 final class Ikonlar {
     static final int N = 256;
-    static final class R { final Bitmap tam, kesik; R(Bitmap t) { tam = t; kesik = kes(t); kesik.setHasMipMap(true); } }
+    static final class R {
+        final Bitmap tam, kesik;
+        /** Cam görünümünde zeminsiz işaret; ötekilerde boş */
+        Bitmap isaret;
+        R(Bitmap t) { tam = t; kesik = kes(t); kesik.setHasMipMap(true); }
+        R(Bitmap t, Bitmap i) { this(t); isaret = kes(i); isaret.setHasMipMap(true); }
+    }
     interface Gelen { void geldi(R r); }
     private static final Map<String, R> bellek = new ConcurrentHashMap<>();
     private static final ExecutorService is = Executors.newFixedThreadPool(3);
     private static final Handler ana = new Handler(Looper.getMainLooper());
     private Ikonlar() {}
 
-    /** 0 açık, 1 koyu, 2 renklendirilmiş. Ayar: 0 Otomatik, 1 Koyu, 2 Açık, 3 Renklendirilmiş */
-    static int kip() { switch (Ayar.yerel.getInt("ikon_kip", 0)) { case 1: return 1; case 2: return 0; case 3: return 2; default: return Ui.koyu ? 1 : 0; } }
+    /** 0 açık, 1 koyu, 2 renklendirilmiş, 3 cam. Ayar: 0 Otomatik, 1 Koyu, 2 Açık, 3 Renklendirilmiş, 4 Cam */
+    static int kip() { switch (Ayar.yerel.getInt("ikon_kip", 0)) { case 1: return 1; case 2: return 0; case 3: return 2; case 4: return 3; default: return Ui.koyu ? 1 : 0; } }
     /** renk kaydırılırken geçerli olan ton; 0: kayıtlı olan */
     static volatile int canli;
     static final Map<String, Bitmap> tabanlar = new ConcurrentHashMap<>();
@@ -38,7 +44,8 @@ final class Ikonlar {
         int k = kip(), t = ton();
         is.execute(() -> {
             R n = bellek.get(a);
-            if (n == null) { Bitmap b = u.yerli ? yerli(uc, u.kimlik, k, t) : android(uc, u, k, t); if (b != null) bellek.put(a, n = new R(b)); }
+            if (n == null && k == 3) { Bitmap h = ham(uc, u); if (h != null) bellek.put(a, n = new R(camla(h, true), camla(h, false))); }
+            else if (n == null) { Bitmap b = u.yerli ? yerli(uc, u.kimlik, k, t) : android(uc, u, k, t); if (b != null) bellek.put(a, n = new R(b)); }
             R s = n;
             if (s != null) ana.post(() -> g.geldi(s));
         });
@@ -68,6 +75,18 @@ final class Ikonlar {
 
     /** görünüm seçicideki örnek */
     static Bitmap ornek(Context c, String ad, int kip) { Bitmap b = yerli(c, ad, kip, ton()); return b == null ? null : kes(b); }
+    /** seçicideki cam örneği: duvar kâğıdından bir parçanın üstünde */
+    static Bitmap ornekCam(Context c, String ad) {
+        Bitmap b = yerli(c, ad, 3, 0), d = Duvar.resim;
+        if (b == null) return null;
+        Bitmap r = Bitmap.createBitmap(N, N, Bitmap.Config.ARGB_8888);
+        Canvas v = new Canvas(r);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        if (d == null) v.drawColor(0xFF3F7FE0); else { int k = Math.min(d.getWidth(), d.getHeight()) / 2, x = (d.getWidth() - k) / 2, y = d.getHeight() / 2; v.drawBitmap(d, new Rect(x, y, x + k, Math.min(d.getHeight(), y + k)), new Rect(0, 0, N, N), p); }
+        v.drawBitmap(b, 0, 0, p);
+        SiviCam.kenar(v, Kose.yol(new Path(), 0, 0, N, N, N * Kose.IKON), N, N, 255);
+        return kes(r);
+    }
     static Bitmap varlik(Context c, String ad) {
         try (java.io.InputStream i = c.getAssets().open("ikon/" + ad + ".png")) { return BitmapFactory.decodeStream(i); } catch (java.io.IOException e) { return null; }
     }
@@ -81,7 +100,24 @@ final class Ikonlar {
     }
     static void koyuZemin(Canvas c, float n) { Paint p = new Paint(); p.setShader(new LinearGradient(0, 0, 0, n, 0xFF313133, 0xFF141415, Shader.TileMode.CLAMP)); c.drawRect(0, 0, n, n, p); }
 
+    /** koyu zeminde açık işaret: cam ikonun işareti bundan çıkarılır */
+    private static Bitmap ham(Context c, Uygulamalar.U u) { return u.yerli ? yerli(c, u.kimlik, 1, 0) : android(c, u, 2, 0); }
+    /** aydınlık yerler beyaz işaret, koyu yerler saydam olur; zemin: arkasındakini gösteremeyen yerler için hafif dolgu */
+    static Bitmap camla(Bitmap b, boolean zemin) {
+        int w = b.getWidth(), h = b.getHeight();
+        int[] px = new int[w * h];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        float z = zemin ? 0.2f : 0;
+        for (int i = 0; i < px.length; i++) {
+            int c = px[i];
+            float v = Math.max(Color.red(c), Math.max(Color.green(c), Color.blue(c))) / 255f, l = (0.35f * Color.red(c) + 0.5f * Color.green(c) + 0.15f * Color.blue(c)) / 255f;
+            float a = Ui.sinir((v - 0.24f) / 0.3f, 0, 1) * (0.42f + 0.58f * Math.max(l, v * 0.72f)) * Color.alpha(c) / 255f;
+            px[i] = Math.round(255 * (a + (1 - a) * z)) << 24 | 0xFFFFFF;
+        }
+        return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888);
+    }
     private static Bitmap yerli(Context c, String ad, int kip, int ton) {
+        if (kip == 3) { Bitmap b = yerli(c, ad, 1, 0); return b == null ? null : camla(b, true); }
         if (ad.equals("saat") || ad.equals("takvim")) {
             Bitmap b = Bitmap.createBitmap(N, N, Bitmap.Config.ARGB_8888);
             if (ad.equals("saat")) saatCiz(new Canvas(b), N, kip, ton, false); else takvimCiz(new Canvas(b), N, kip, ton);
@@ -121,6 +157,7 @@ final class Ikonlar {
         return n == 0 ? new float[5] : new float[]{n / 1024f, r / n, g / n, m / n, ak / n};
     }
     private static Bitmap android(Context c, Uygulamalar.U u, int kip, int ton) {
+        if (kip == 3) return camla(android(c, u, 2, 0), true);
         Drawable d = null;
         try { for (LauncherActivityInfo i : c.getSystemService(LauncherApps.class).getActivityList(u.paket, u.kul)) if (i.getComponentName().equals(u.bilesen)) d = i.getIcon(0); } catch (RuntimeException ignored) { }
         if (d == null) d = c.getPackageManager().getDefaultActivityIcon();
