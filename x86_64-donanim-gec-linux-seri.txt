@@ -1,0 +1,236 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI QEMU DVD-ROM QM00011 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x5,0xFFFF,0x0)
+BdsDxe: starting Boot0001 "UEFI QEMU DVD-ROM QM00011 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x5,0xFFFF,0x0)
+[    0.117338][    T1] virt/tdx: TDX not supported by the host platform
+P+q6E616D65\[c[18t7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J
+[0;1;39mWelcome to [0m[38;2;23;147;209mArch Linux[0m[0;1;39m![0m
+
+]3008;start=d897f6e904ee462f83cd6435cbc00aae;user=root;hostname=tala;machineid=7fa3b13246ca4071827d1ee69fc2ec37;bootid=3db067f8403f45369c99606c0782d7e9;pid=1;pidfdid=1;comm=systemd;type=boot\[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/dirmngr[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/gpg-agent[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/gpg-agent-browser[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/gpg-agent-extra[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/gpg-agent-ssh[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/keyboxd[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/serial-getty[0m.
+[[0;32m  OK  [0m] Created slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Started [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+[[0;32m  OK  [0m] Set up automount [0;1;39mArbitrary Executa…ormats File System Automount Point[0m.
+         Expecting device [0;1;39m/dev/ttyS0[0m...
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal dm-clone Devices[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mImage Downloads[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal Integrity Protected Volumes[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal Verity Protected Volumes[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mDevice-mapper event daemon FIFOs[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mQuery the User Interactively for a Password[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mProcess Core Dump Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mCredential Encryption/Decryption[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mDisk Encryption Enrollment Service Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mFactory Reset Management[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mFirst Boot Settings Service Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mHostname Service Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Socket (/dev/log)[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Sockets[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mConsole Output Muting Service Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mNetwork Management Metrics Varlink Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mNetwork Management Varlink Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mNetwork Management Netlink Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mDisk Repartitioning Service Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mResolve Monitor Varlink Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mResolve Service Varlink Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mSimple Block Device Backed Storage Provider[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mSimple File System Backed Storage Provider[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mSystem Install Tool[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mSystem Updates[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mTime & Date Service Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Kernel Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Varlink Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mUser Database Manager Socket[0m.
+         Mounting [0;1;39mHuge Pages File System[0m...
+         Mounting [0;1;39mPOSIX Message Queue File System[0m...
+         Mounting [0;1;39mKernel Debug File System[0m...
+         Mounting [0;1;39mKernel Trace File System[0m...
+         Mounting [0;1;39mTemporary Directory /tmp[0m...
+         Starting [0;1;39mCreate List of Static Device Nodes[0m...
+         Mounting [0;1;39mKernel Configuration File System[0m...
+         Mounting [0;1;39mFUSE Control File System[0m...
+         Starting [0;1;39mJournal Service[0m...
+         Starting [0;1;39mLoad Kernel Modules[0m...
+         Starting [0;1;39mGenerate Network Units from Kernel Command Line[0m...
+         Starting [0;1;39mRemount Root and Kernel File Systems[0m...
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal Encrypted Volumes[0m.
+         Starting [0;1;39mLoad udev Rules from Credentials[0m...
+         Starting [0;1;39mColdplug All udev Devices[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39mHuge Pages File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mPOSIX Message Queue File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Debug File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Trace File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mTemporary Directory /tmp[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate List of Static Device Nodes[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Configuration File System[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mFUSE Control File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Modules[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mGenerate Network Units from Kernel Command Line[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRemount Root and Kernel File Systems[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad udev Rules from Credentials[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Network[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mNetwork Management Resolve Hook Socket[0m.
+         Starting [0;1;39mLoad/Save OS Random Seed[0m...
+         Starting [0;1;39mApply Kernel Variables[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev gracefully[0m...
+         Starting [0;1;39mSikistirilmis bellek (zra…inelerde tarayici rahat calissin[0m...
+[[0;32m  OK  [0m] Started [0;1;39mJournal Service[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad/Save OS Random Seed[0m.
+         Starting [0;1;39mFlush Journal to Persistent Storage[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mFlush Journal to Persistent Storage[0m.
+         Starting [0;1;39mUser Database Manager[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mSikistirilmis bellek (zra…akinelerde tarayici rahat calissin[0m.
+[[0;32m  OK  [0m] Started [0;1;39mUser Database Manager[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+         Starting [0;1;39mCreate System Users[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mColdplug All udev Devices[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate System Users[0m.
+         Starting [0;1;39mJournal Log Access Socket[0m...
+         Starting [0;1;39mNetwork Name Resolution[0m...
+         Starting [0;1;39mCreate Static Device Nodes in /dev[0m...
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Log Access Socket[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Local File Systems[0m.
+         Starting [0;1;39mRule-based Manager for Device Events and Files[0m...
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Name Resolution[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mHost and Network Name Lookups[0m.
+         Starting [0;1;39mNetwork Time Synchronization[0m...
+[[0;32m  OK  [0m] Started [0;1;39mRule-based Manager for Device Events and Files[0m.
+         Starting [0;1;39mNetwork Management[0m...
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Time Synchronization[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Time Set[0m.
+[[0;32m  OK  [0m] Found device [0;1;39m/dev/ttyS0[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mLoad/Save RF Kill Switch Status /dev/rfkill Watch[0m.
+         Starting [0;1;39mVirtual Console Setup[0m...
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Management[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mNetwork[0m.
+         Starting [0;1;39mEnable Persistent Storage in systemd-networkd[0m...
+[    3.685262] systemd-vconsole-setup[342]: [0;1;39mConfiguration of first virtual console was skipped, ignoring remaining ones.[0m
+[[0;32m  OK  [0m] Finished [0;1;39mVirtual Console Setup[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mEnable Persistent Storage in systemd-networkd[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal File Systems[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mBoot Loader Control Service Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mDisk Image Download Service Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mSystem Extension Image Management[0m.
+         Starting [0;1;39mSet Up Additional Binary Formats[0m...
+         Starting [0;1;39mCreate System Files and Directories[0m...
+         Starting [0;1;39mLoad JSON user/group Records from Credentials[0m...
+         Starting [0;1;39mTALA-OS kullanici dosyalarinin diski[0m...
+         Mounting [0;1;39mArbitrary Executable File Formats File System[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mLoad JSON user/group Records from Credentials[0m.
+[[0;32m  OK  [0m] Mounted [0;1;39mArbitrary Executable File Formats File System[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSet Up Additional Binary Formats[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mTALA-OS kullanici dosyalarinin diski[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate System Files and Directories[0m.
+         Starting [0;1;39mRebuild Journal Catalog[0m...
+         Starting [0;1;39mRecord System Boot/Shutdown in UTMP[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mRecord System Boot/Shutdown in UTMP[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRebuild Journal Catalog[0m.
+         Starting [0;1;39mUpdate is Completed[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mUpdate is Completed[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mAuthorization Manager Agent Helper[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mUser Login Management Varlink Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mVirtual Machine and C…tainer Registration Service Socket[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mVarlink Monitor Socket[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSocket Units[0m.
+         Starting [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Started [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mBasic System[0m.
+         Starting [0;1;39mUser Login Management[0m...
+         Starting [0;1;39mPermit User Sessions[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mPermit User Sessions[0m.
+[[0;32m  OK  [0m] Started [0;1;39mSerial Getty on ttyS0[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Started [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mMulti-User System[0m.
+[[0;32m  OK  [0m] Started [0;1;39mTALA-OS masaustu[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mGraphical Interface[0m.
+[!p]104\[0m[?7h[1G[0J[18t7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J[18t7[32766;32766H[6n8[    4.735459] dbus-broker-launch[379]: [0;1;33m[0;1;38:5:185mActivation request for 'org.freedesktop.home1' failed: The systemd unit 'dbus-org.freedesktop.home1.service' could not be found.[0m
+[    4.855908] oturum[391]: [0;1;39mekran kipi: tala.ekran=D[0m
+]3008;start=bf57c7f2676843848b315ab7c8f93a74;user=root;hostname=tala;machineid=7fa3b13246ca4071827d1ee69fc2ec37;bootid=3db067f8403f45369c99606c0782d7e9;pid=390;pidfdid=4161;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=172f43a3e3ae48b0b54077187634eee4;type=service\P+q6E616D65\[c[    5.066174] oturum[391]: [0;1;39mekran karti: simpledrm (sanal)[0m
+[    5.115923] oturum[391]: [0;1;39m00:00:00.169 [ERROR] [backend/drm/drm.c:993] connector Unknown-1: Failed to page-flip output: a page-flip is already pending[0m
+
+Arch Linux 7.3.11-arch1-2 (ttyS0)
+
+tala login: [    9.289590] sudo[462]: [0;1;39m    tala : PWD=/home/tala ; USER=root ; COMMAND=/usr/lib/tala/yonet saat otomatik[0m
+[    9.300262] systemd[1]: [0;1;39mReload requested from client PID 464 ('systemctl') (unit session-1.scope)...[0m
+[   15.411247] sudo[520]: [0;1;39m    tala : PWD=/home/tala ; USER=root ; COMMAND=/usr/lib/tala/yonet diskler[0m
+[   15.412216] sudo[516]: [0;1;39m    tala : PWD=/home/tala ; USER=root ; COMMAND=/usr/lib/tala/yonet ekran tamam[0m
+[   15.700328] sudo[591]: [0;1;39m    tala : PWD=/home/tala ; USER=root ; COMMAND=/usr/lib/tala/yonet dilim 3[0m
+[   15.951211] wireplumber[578]: [0;1;33m[0;1;38:5:185mdefault: Failed to get percentage from UPower: org.freedesktop.DBus.Error.NameHasNoOwner[0m
+[   15.951793] wireplumber[578]: [0;1;33m[0;1;38:5:185mspa.bluez5: BlueZ system service is not available[0m
+[   15.976917] wireplumber[578]: [0;1;39mwp-device: SPA handle 'api.libcamera.enum.manager' could not be loaded: Böyle bir dosya ya da dizin yok[0m
+[   15.977089] wireplumber[578]: [0;1;39ms-monitors-libcamera: PipeWire's libcamera SPA plugin is missing or broken. Some camera types may not be supported.[0m
+[   37.899150] sudo[897]: [0;1;39m    tala : TTY=pts/0 ; PWD=/home/tala ; USER=root ; COMMAND=/usr/bin/modprobe bochs[0m
+[   37.932599] oturum[391]: [0;1;39mtala-v3: backend/backend.c:51: wlr_backend_finish: Assertion `wl_list_empty(&backend->events.new_input.listener_list)' failed.[0m
+[   38.268974] systemd-coredump[912]: [0;1;31mProcess 391 (tala-v3) of user 1000 dumped core.
+
+Stack trace of thread 391:
+#0  0x00007fa34a5a530c n/a (libc.so.6 + 0x9a30c)
+#1  0x00007fa34a549590 raise (libc.so.6 + 0x3e590)
+#2  0x00007fa34a530685 abort (libc.so.6 + 0x25685)
+#3  0x00007fa34a531704 n/a (libc.so.6 + 0x26704)
+#4  0x00007fa34a541172 __assert_fail (libc.so.6 + 0x36172)
+#5  0x00007fa34aa78d39 n/a (libwlroots-0.20.so + 0x22d39)
+#6  0x00007fa34aabf644 n/a (libwlroots-0.20.so + 0x69644)
+#7  0x00007fa34aa49740 wl_signal_emit_mutable (libwayland-server.so.0 + 0x8740)
+#8  0x00007fa34aa9f660 wlr_backend_finish (libwlroots-0.20.so + 0x49660)
+#9  0x00007fa34aaa8812 n/a (libwlroots-0.20.so + 0x52812)
+#10 0x00007fa34aa49740 wl_signal_emit_mutable (libwayland-server.so.0 + 0x8740)
+#11 0x00007fa34aaa1166 n/a (libwlroots-0.20.so + 0x4b166)
+#12 0x00007fa34aa4b992 wl_event_loop_dispatch (libwayland-server.so.0 + 0xa992)
+#13 0x00005584bdf1aa8c efi_main (tala-v3 + 0xf1a8c)
+#14 0x00005584bdf1c732 tala_basla (tala-v3 + 0xf3732)
+#15 0x00005584bde3b7a5 main (tala-v3 + 0x127a5)
+#16 0x00007fa34a532775 n/a (libc.so.6 + 0x27775)
+#17 0x00007fa34a532829 __libc_start_main (libc.so.6 + 0x27829)
+#18 0x00005584bde3b995 _start (tala-v3 + 0x12995)
+
+Stack trace of thread 513:
+#0  0x00007fa34a5abad2 n/a (libc.so.6 + 0xa0ad2)
+#1  0x00007fa34a59fe19 n/a (libc.so.6 + 0x94e19)
+#2  0x00007fa34a5a268c pthread_cond_wait (libc.so.6 + 0x9768c)
+#3  0x00005584bde4383c isci (tala-v3 + 0x1a83c)
+#4  0x00007fa34a5a31e9 n/a (libc.so.6 + 0x981e9)
+#5  0x00007fa34a62be6c n/a (libc.so.6 + 0x120e6c)
+
+Stack trace of thread 512:
+#0  0x00007fa34a5abad2 n/a (libc.so.6 + 0xa0ad2)
+#1  0x00007fa34a59fe19 n/a (libc.so.6 + 0x94e19)
+#2  0x00007fa34a5a268c pthread_cond_wait (libc.so.6 + 0x9768c)
+#3  0x00005584bde4383c isci (tala-v3 + 0x1a83c)
+#4  0x00007fa34a5a31e9 n/a (libc.so.6 + 0x981e9)
+#5  0x00007fa34a62be6c n/a (libc.so.6 + 0x120e6c)
+
+Stack trace of thread 514:
+#0  0x00007fa34a5abad2 n/a (libc.so.6 + 0xa0ad2)
+#1  0x00007fa34a59fe19 n/a (libc.so.6 + 0x94e19)
+#2  0x00007fa34a5a268c pthread_cond_wait (libc.so.6 + 0x9768c)
+#3  0x00005584bde4383c isci (tala-v3 + 0x1a83c)
+#4  0x00007fa34a5a31e9 n/a (libc.so.6 + 0x981e9)
+#5  0x00007fa34a62be6c n/a (libc.so.6 + 0x120e6c)
+ELF object binary architecture: AMD x86-64
+[0m
+[   38.328435] systemd[1]: [0;1;33m[0;1;38:5:185mtala.service: Main process exited, code=dumped, status=6/ABRT[0m
+[   38.328671] systemd[1]: [0;1;33m[0;1;38:5:185mtala.service: Failed with result 'core-dump'.[0m
+[   39.603429] wireplumber[578]: [0;1;33m[0;1;38:5:185mdefault: Failed to get percentage from UPower: org.freedesktop.DBus.Error.NameHasNoOwner[0m
+[   39.608394] oturum[932]: [0;1;39mekran kipi: tala.ekran=D[0m
+[   39.608495] wireplumber[578]: [0;1;39mwp-device: SPA handle 'api.libcamera.enum.manager' could not be loaded: Böyle bir dosya ya da dizin yok[0m
+[   39.609468] wireplumber[578]: [0;1;39ms-monitors-libcamera: PipeWire's libcamera SPA plugin is missing or broken. Some camera types may not be supported.[0m
+[   39.611520] wireplumber[578]: [0;1;33m[0;1;38:5:185mspa.bluez5: BlueZ system service is not available[0m
+[   39.828902] oturum[932]: [0;1;39mekran karti: bochs-drm (sanal)[0m
+[   39.888346] oturum[932]: [0;1;39m00:00:00.233 [ERROR] [backend/drm/drm.c:993] connector Virtual-1: Failed to page-flip output: a page-flip is already pending[0m
