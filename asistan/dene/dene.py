@@ -17,6 +17,7 @@ from piper_tts import PiperVoice
 
 K = "/opt/tala-asistan"
 A = "http://127.0.0.1:7788"
+V = os.path.expanduser("~/.local/share/tala-asistan")
 hata = []
 
 
@@ -66,8 +67,17 @@ os.makedirs("/tmp/sahte", exist_ok=True)  # deneme makinesinde TALA-OS'un acicis
 with open("/tmp/sahte/tala-tarayici", "w") as f:
     f.write("#!/bin/sh\n")
 os.chmod("/tmp/sahte/tala-tarayici", 0o755)
-ses = PiperVoice.load(K + "/model/tr_TR-dfki-medium.onnx")
-p = subprocess.Popen([K + "/ortam/bin/python", K + "/sunucu.py"], env={**os.environ, "ASISTAN_BEKLE": "25", "PATH": "/tmp/sahte:" + os.environ["PATH"]})
+p = subprocess.Popen([K + "/ortam/bin/python", K + "/sunucu.py"], env={**os.environ, "ASISTAN_BEKLE": "25", "ASISTAN_AYIKLA": "", "ASISTAN_KAYNAK": os.environ.get("KAYNAK", "") or "http://127.0.0.1:9000", "PATH": "/tmp/sahte:" + os.environ["PATH"]})
+time.sleep(3)
+d = json.loads(iste("/durum")[1])
+denetle("ilk acilista model ister", d["eksik"] > 2.7e9 and not d["hazir"])
+iste("/indir", b"", Origin=A)
+t0 = time.time()
+while time.time() - t0 < 300 and (json.loads(iste("/durum")[1])["eksik"] or time.time() - t0 < 2):
+    time.sleep(1)
+d = json.loads(iste("/durum")[1])
+denetle("modelleri kendisi indirir", d["eksik"] == 0, f"{time.time() - t0:.0f} sn {d['hata']}")
+ses = PiperVoice.load(V + "/tr_TR-dfki-medium.onnx")
 t0 = time.time()
 while time.time() - t0 < 180:
     try:
@@ -102,6 +112,8 @@ denetle("kokenini gizlemez", "qwen" in r["yanit"].lower())
 r = sor("/yazi", "Bugün hava nasıl olacak?".encode())
 r = sor("/yazi", "Tarayıcıyı aç.".encode())
 denetle("uygulama acar", r["yanit"] == "Tarayıcı açılıyor.")
+r = sor("/yazi", "On iki çarpı on beş kaç eder?".encode())
+denetle("dogru hesaplar", "180" in r["yanit"])
 for s, b in (("İnternete girip biraz gezinmek istiyorum.", r"Tarayıcı açılıyor"), ("Vakit ne oldu acaba, geç mi kaldık?", r"Saat \d\d:\d\d"), ("Bana bir web sitesi göstermen lazım.", r"Tarayıcı açılıyor")):
     r = sor("/yazi", s.encode())
     denetle("niyeti anlar: " + s, bool(re.search(b, r["yanit"])))
@@ -114,7 +126,7 @@ denetle("tekrar yok", len(c) == len(set(c)))
 
 with open("/tmp/yanit.wav", "wb") as f:
     f.write(son["ses"][0])
-g = subprocess.run([K + "/bin/whisper-cli", "-m", K + "/model/ggml-small-q5_1.bin", "-l", "tr", "-nt", "-np", "-f", "/tmp/yanit.wav"], capture_output=True, text=True).stdout.strip()
+g = subprocess.run([K + "/bin/whisper-cli", "-m", V + "/ggml-small-q5_1.bin", "-l", "tr", "-nt", "-np", "-f", "/tmp/yanit.wav"], capture_output=True, text=True).stdout.strip()
 print("    seslendirilen cumle geri okununca:", g)
 denetle("ses anlasilir", len(g) > 5)
 b = sum(int(re.search(r"VmRSS:\s+(\d+)", open(f"/proc/{x}/status").read())[1]) for x in subprocess.run(["pgrep", "-f", "tala-asistan"], capture_output=True, text=True).stdout.split() if os.path.exists(f"/proc/{x}/status") and "VmRSS" in open(f"/proc/{x}/status").read())

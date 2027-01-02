@@ -17,6 +17,16 @@ for _ in range(60):
         time.sleep(1)
 sorun = []
 with sync_playwright() as w:
+    t = w.firefox.launch()
+    s = t.new_page(viewport={"width": 900, "height": 700})
+    s.goto(A)
+    s.wait_for_selector("#kur:not([hidden])", timeout=20000)
+    s.screenshot(path=f"{CIKTI}/0-kurulum.png")
+    s.click("#indir")
+    s.wait_for_timeout(6000)
+    s.screenshot(path=f"{CIKTI}/0-indiriyor.png")
+    s.wait_for_selector("#kur[hidden]", state="attached", timeout=300000)
+    t.close()
     for ad in ("chromium", "firefox"):
         if ad == "chromium":
             t = w.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", f"--use-file-for-fake-audio-capture={SORU}%noloop", "--autoplay-policy=no-user-gesture-required"])

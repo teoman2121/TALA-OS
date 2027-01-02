@@ -64,7 +64,7 @@ public final class Motor extends Service {
     private void kulakYukle() { if (kulak == 0 && kulakVar(this)) kulak = Ses.kulakAc(new File(klasor(this), KULAK).getPath()); }
     private void beyinYukle() { if (beyin == 0 && beyinVar(this)) beyin = Beyin.ac(new File(klasor(this), BEYIN).getPath(), IS, genis());
         /* yönerge bir kez hesaplanır ve saklanır; sonraki açılışlarda dosyadan gelir */
-        if (beyin != 0 && !isindi) { isindi = true; Beyin.isit(beyin, ("<|im_start|>system\n" + yonerge() + "\nBugün ").getBytes(StandardCharsets.UTF_8), new File(getCacheDir(), "asistan-yonerge-" + Integer.toHexString(yonerge().hashCode()) + ".bin").getPath()); }
+        if (beyin != 0 && !isindi) { isindi = true; Beyin.isit(beyin, yonerge().getBytes(StandardCharsets.UTF_8), new File(getCacheDir(), "asistan-yonerge-" + Integer.toHexString(yonerge().hashCode()) + ".bin").getPath()); }
     }
     private boolean isindi;
     private boolean genis() { android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo(); getSystemService(android.app.ActivityManager.class).getMemoryInfo(m); return m.totalMem > 7_000_000_000L && m.availMem > 3_600_000_000L; }
@@ -115,18 +115,18 @@ public final class Motor extends Service {
     /* ---- yanıt ---- */
     private String sistem; /* assets/asistan/sistem.txt: modelin niyeti nasıl anlayacağı orada yazar */
     private String yonerge() {
-        if (sistem == null) try (InputStream i = getAssets().open("asistan/sistem.txt")) { sistem = new String(Dosya.hepsi(i), StandardCharsets.UTF_8).trim(); } catch (IOException e) { sistem = ""; }
+        if (sistem == null) try (InputStream i = getAssets().open("asistan/sistem.txt")) { sistem = new String(Dosya.hepsi(i), StandardCharsets.UTF_8); } catch (IOException e) { sistem = ""; }
         return sistem;
     }
     private String sistem() {
-        return yonerge() + "\nBugün " + new java.text.SimpleDateFormat("d MMMM yyyy EEEE", new Locale("tr")).format(new Date()) + ".";
+        return yonerge() + "<|im_start|>system\nBugün " + new java.text.SimpleDateFormat("d MMMM yyyy EEEE", new Locale("tr")).format(new Date()) + ".";
     }
     private void sor(int t, String soru) {
         if (t != tur) return;
         beyinYukle();
         if (beyin == 0) { yolla(HATA, 0, "Yapay zekâ modeli açılamadı. Telefonda yeterli boş bellek olmayabilir."); return; }
-        StringBuilder m = new StringBuilder("<|im_start|>system\n").append(sistem()).append("<|im_end|>\n");
-        for (String[] g : gecmis) m.append("<|im_start|>").append(g[0]).append('\n').append(g[1]).append("<|im_end|>\n");
+        StringBuilder m = new StringBuilder(sistem()).append("<|im_end|>\n");
+        for (String[] g : gecmis) m.append("<|im_start|>").append(g[0]).append(g[0].equals("user") ? "\n" : "\n<think>\n\n</think>\n\n").append(g[1]).append("<|im_end|>\n");
         m.append("<|im_start|>user\n").append(soru.replace("<|", "")).append("<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n");
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         StringBuilder tum = new StringBuilder();
@@ -141,6 +141,7 @@ public final class Motor extends Service {
             return true;
         });
         if (t != tur) return;
+        if (k == -1 && !gecmis.isEmpty()) { gecmis.clear(); sor(t, soru); return; } /* konuşma uzadı: baştan */
         if (k < 0) { gecmis.clear(); yolla(HATA, 0, "Yanıt üretilemedi. Yeniden deneyin."); return; }
         String s = o.toString().replaceAll("[*_#`]", "");
         int arac = s.indexOf("<tool_call>");
