@@ -18,7 +18,7 @@ dur() {
   printf '\n\n  TALA-OS baslatilamadi: %s\n  Kabuk acildi; "reboot -f" yeniden baslatir.\n\n' "$1" > /dev/console
   exec sh < /dev/console > /dev/console 2>&1
 }
-mod loop squashfs overlay isofs vfat nls_cp437 nls_ascii nls_utf8 sd_mod sr_mod usb_storage uas
+mod loop squashfs overlay isofs vfat exfat ntfs3 nls_cp437 nls_ascii nls_utf8 sd_mod sr_mod usb_storage uas
 bul() {
   # bolumler diskin tamamindan once: disk baglanirsa cekirdek diger bolumlerini kullandirmaz
   for a in /dev/sr* /dev/sd*[0-9] /dev/vd*[0-9] /dev/nvme*n*p* /dev/mmcblk*p* /dev/sd[a-z] /dev/vd[a-z] /dev/nvme*n[0-9]; do
