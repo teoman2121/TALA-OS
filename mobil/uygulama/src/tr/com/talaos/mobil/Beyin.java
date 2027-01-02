@@ -7,7 +7,9 @@ final class Beyin {
     interface Geri { boolean parca(byte[] b); }
     static native long ac(String yol, int is, boolean genis);
     static native int sor(long h, byte[] istem, int enCok, Geri g);
-    /** her soruda aynı olan başlangıcı önceden hesaplar; dosya varsa oradan okur, yoksa yazar */
+    /** sürmekte olan hazırlığı keser (true) ya da yeniden izin verir (false) */
+    static native void dur(boolean d);
+    /** her soruda aynı olan başlangıcı önceden hesaplar; dosya varsa oradan okur, yarımsa kaldığı yerden sürer. false: kesildi */
     static native boolean isit(long h, byte[] bas, String dosya);
     static native void kapat(long h);
 }
