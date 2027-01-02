@@ -90,6 +90,7 @@ public final class Ev extends Taban {
         govde.addView(sayfalar, new FrameLayout.LayoutParams(-1, -1));
         hap = new Hap();
         hap.setOnClickListener(v -> spot.ac());
+        hap.setOnLongClickListener(v -> { startActivity(new Intent(this, Asistan.class)); return true; }); /* basılı tutunca Sesli Asistan */
         govde.addView(hap, Ui.fp(74, 30, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
         dock = new Dock(this);
         govde.addView(dock, Ui.fp(-1, 92, Gravity.TOP));
@@ -183,6 +184,7 @@ public final class Ev extends Taban {
         hucreH = Math.min((alt - ust) / sat, Ui.dpf(103));
         izgaraUst = ust + (alt - ust - hucreH * sat) / 2;
         if (duzen.l.isEmpty() && duzen.dock.isEmpty() || duzen.sat != sat) duzen.yukle(sat);
+        if (!Ayar.acik("asistan_ikon", false)) { Ayar.acik("asistan_ikon", true); if (!duzen.var("asistan")) { duzen.ekle(new Duzen.Y('u', "asistan"), 0); duzen.kaydet(); } } /* 1.9: ana ekrandaki ilk boş yere */
         sayfalar.yerlestir(false);
         dock.yerlestir(false);
         duvar();

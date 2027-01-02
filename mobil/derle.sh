@@ -22,11 +22,12 @@ yerel() { # $1 abi, $2 uclu: C yalnizca kaynaklar degisince yeniden derlenir
 }
 java_() {
   cp -R uygulama/assets/. $y/varlik/; mkdir -p $y/varlik/sys $y/varlik/dil
+  [ -f uygulama/asistan/tr_TR-dfki-medium.onnx ] && { mkdir -p $y/varlik/ses; cp uygulama/asistan/tr_TR-dfki-medium.onnx uygulama/asistan/LISANSLAR.md uygulama/asistan/LICENSE* $y/varlik/ses/; }
   cp masaustu/assets/ASSETS.BIN $y/varlik/sys/; cp masaustu/tools/dil/*.tsv $y/varlik/dil/; cp masaustu/assets/*.txt $y/varlik/yazi/
   # HAFIF=1: bildirim erisimi olmayan surum (bildirim dinleyici hizmeti manifestten cikar)
   if [ -n "${HAFIF:-}" ]; then perl -0pe 's{\s*<service android:name="\.Bildirimler".*?</service>}{}s' uygulama/AndroidManifest.xml > $y/AndroidManifest.xml; else cp uygulama/AndroidManifest.xml $y/; fi
   "$BT/aapt2" compile --dir uygulama/res -o $y/res.zip
-  "$BT/aapt2" link -I "$JAR" --manifest $y/AndroidManifest.xml -A $y/varlik -0 ttc --java $y/java -o $y/a.apk $y/res.zip
+  "$BT/aapt2" link -I "$JAR" --manifest $y/AndroidManifest.xml -A $y/varlik -0 ttc -0 onnx --java $y/java -o $y/a.apk $y/res.zip
   find uygulama/src ${EK_KAYNAK:-} $y/java -name '*.java' > $y/kaynak.txt
   "$JAVA_HOME/bin/javac" -encoding UTF-8 --release 11 -Xlint:-options -nowarn -cp "$JAR" -d $y/sinif @$y/kaynak.txt
   find $y/sinif -name '*.class' > $y/siniflar.txt
@@ -37,6 +38,8 @@ for m in $MIMARI; do yerel ${m%%:*} ${m##*:} & isler+=($!); done
 java_ & isler+=($!)
 for i in "${isler[@]}"; do wait "$i"; done
 for m in $MIMARI; do mkdir -p $y/apk/lib/${m%%:*}; cp $y/c/${m%%:*}/libtala.so $y/apk/lib/${m%%:*}/; done
+# Sesli Asistan kitapliklari (jni-asistan/derle.sh, .github/workflows/mobil-asistan.yml) yalnizca arm64
+case "$MIMARI" in *arm64*) [ -d uygulama/asistan/arm64-v8a ] && cp uygulama/asistan/arm64-v8a/*.so $y/apk/lib/arm64-v8a/;; esac
 cp $y/dex/classes.dex $y/apk/; (cd $y/apk && zip -q ../a.apk classes.dex && zip -q -0 ../a.apk $(find lib -name '*.so'))
 "$BT/zipalign" -P 16 -f 4 $y/a.apk $y/b.apk
 # imza: ilk derlemede uretilir, sonraki surumlerin ustune kurulabilmesi icin saklanmali

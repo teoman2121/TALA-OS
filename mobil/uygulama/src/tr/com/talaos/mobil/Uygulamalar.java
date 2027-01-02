@@ -29,7 +29,7 @@ final class Uygulamalar {
         {"posta", "Mail", UR, "a"}, {"haritalar", "Harita", "Seyahat", "a"}, {"kisiler", "Kişiler", SO, "a"}, {"magaza", "Mağaza", IZ, "a"},
         {"fotograflar", "Fotoğraflar", YA, "p"}, {"takvim", "Takvim", UR, "p"}, {"saat", "Saat", IZ, "p"}, {"notlar", "Notlar", UR, "p"}, {"animsatici", "Anımsatıcılar", UR, "p"},
         {"hava", "Hava Durumu", IZ, "p"}, {"hesap", "Hesap Makinesi", IZ, "p"}, {"dosyalar", "Dosyalar", UR, "p"}, {"pusula", "Pusula", IZ, "p"}, {"cizim", "Çizim", YA, "p"}, {"ayarlar", "Ayarlar", IZ, "p"},
-        {"metin", "Metin Düzenleyici", UR, "p"}, {"satranc", "Satranç", "Oyunlar", "p"}, {"terminal", "Terminal", IZ, "p"}, {"gorev", "Etkinlik Monitörü", IZ, "p"}, {"masa", "Masaüstü", IZ, "a"}, {"destek", "Destek", IZ, "p"}};
+        {"metin", "Metin Düzenleyici", UR, "p"}, {"satranc", "Satranç", "Oyunlar", "p"}, {"terminal", "Terminal", IZ, "p"}, {"gorev", "Etkinlik Monitörü", IZ, "p"}, {"masa", "Masaüstü", IZ, "a"}, {"destek", "Destek", IZ, "p"}, {"asistan", "Sesli Asistan", IZ, "a"}};
     static final List<U> liste = new ArrayList<>();
     static final Map<String, U> harita = new HashMap<>();
     private Uygulamalar() {}
@@ -40,7 +40,7 @@ final class Uygulamalar {
         for (String[] t : YERLI) {
             U u = new U();
             u.kimlik = t[0]; u.ad = t[1]; u.grup = t[2]; u.yerli = true; u.pencere = t[3].equals("p");
-            if (!u.pencere && !t[0].equals("masa")) { /* kısayolun gösterdiği Android uygulaması listede ikinci kez görünmez; rozeti kısayolda çıkar */
+            if (!u.pencere && !t[0].equals("masa") && !t[0].equals("asistan")) { /* kısayolun gösterdiği Android uygulaması listede ikinci kez görünmez; rozeti kısayolda çıkar */
                 Intent i = niyet(c, t[0]);
                 if (i == null) continue;
                 ComponentName b = i.getComponent();
@@ -108,6 +108,7 @@ final class Uygulamalar {
             case "kisiler": return sinif(p, Intent.CATEGORY_APP_CONTACTS);
             case "magaza": { Intent i = sinif(p, Intent.CATEGORY_APP_MARKET); if (i == null) i = baslatan(p, "com.android.vending"); return i != null ? i : baslatan(p, "org.fdroid.fdroid"); }
             case "masa": return new Intent(c, Masa.class);
+            case "asistan": return new Intent(c, Asistan.class);
             default: return null;
         }
     }

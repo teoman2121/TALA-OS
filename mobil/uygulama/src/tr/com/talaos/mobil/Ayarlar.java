@@ -115,6 +115,7 @@ final class Ayarlar extends Ekran {
         p.setBackground(Ui.satirZemin(0));
         p.setOnClickListener(v -> Ui.girdi(a, "Adınız", "Ad", ad, "Kaydet", x -> { Ayar.yaz("user", x.length() > 31 ? x.substring(0, 31) : x); doldur(); }));
         grup(p);
+        grup(Ui.satir(a, "person", Ui.mavi, "TALA Hesabı", null, Ui.deger(a, Hesabim.var() ? Hesabim.eposta() : Dil.c("Giriş yapın")), () -> git(new Hesabim())));
         if (!Ev.anaMi(a)) grup(Ui.satir(a, "home", Ui.mavi, Dil.c("TALA-OS’u Ana Ekran Yap"), Dil.c("İstediğiniz zaman geri alabilirsiniz."), null, this::anaYap));
         boolean ucak = genelAyar("airplane_mode_on") == 1;
         grup(dis("ucak", Ui.turuncu, "Uçak Modu", ucak ? "Açık" : "Kapalı", Settings.ACTION_AIRPLANE_MODE_SETTINGS), dis("wifi", Ui.mavi, "Wi-Fi", genelAyar("wifi_on") == 0 ? "Kapalı" : wifiBagli() ? "Bağlı" : "Bağlı Değil", Settings.ACTION_WIFI_SETTINGS),
